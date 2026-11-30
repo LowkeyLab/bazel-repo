@@ -26,7 +26,7 @@ single_version_override(
 bazel_dep(name = "rules_lint")
 git_override(
     module_name = "rules_lint",
-    commit = "3a8af718e82c27d476ec8b2f9dca06133b1dd5bb",
+    commit = "efe967caf1eee7da83d532305f8c932ff74cae86",
     patch_strip = 1,
     patches = [
         "//tools/lint:ktlint_exec_runtime.patch",
