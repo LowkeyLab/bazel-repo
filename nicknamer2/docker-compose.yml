@@ -28,7 +28,7 @@ services:
       timeout: 5s
       retries: 5
   casdoor:
-    image: casbin/casdoor:v4.32.0@sha256:f88e2e1343b3bcd8c5cf77107b400ab0dc77abd0e3e1ad3b2f0ad505df440bdd
+    image: casbin/casdoor:v4.33.0@sha256:46cd444c09e89a040feb30bf034e7276f4c351b4b1cfe1ca0769ff53c2f97fa4
     ports:
       - "8000:8000"
     environment:
