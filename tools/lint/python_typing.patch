@@ -1,41 +1,41 @@
 diff --git a/lint/ty.bzl b/lint/ty.bzl
 --- a/lint/ty.bzl
 +++ b/lint/ty.bzl
-@@ -15,6 +15,7 @@ ty = lint_ty_aspect(
+@@ -15,6 +15,7 @@
  ```
  """
  
 +load("@bazel_skylib//rules:common_settings.bzl", "BuildSettingInfo")
  load("@rules_python//python:defs.bzl", "PyInfo")
- load("//lint/private:lint_aspect.bzl", "LintOptionsInfo", "OPTIONAL_SARIF_PARSER_TOOLCHAIN", "OUTFILE_FORMAT", "filter_srcs", "noop_lint_action", "output_files", "parse_to_sarif_action", "should_visit")
+ load("//lint/private:lint_aspect.bzl", "LintOptionsInfo", "OPTIONAL_SARIF_PARSER_TOOLCHAIN", "OUTFILE_FORMAT", "PYTHON_SOURCE_ATTRIBUTES", "filter_srcs", "noop_lint_action", "output_files", "parse_to_sarif_action", "should_visit")
  
-@@ -185,6 +186,13 @@ def _ty_aspect_impl(target, ctx):
+@@ -185,6 +186,13 @@
+     import_paths = {
          ctx.bin_dir.path: True,
      }
- 
++
 +    # Include the current target's own import roots.
 +    if PyInfo in target:
 +        transitive_sources.append(target[PyInfo].transitive_sources)
 +        for import_path in target[PyInfo].imports.to_list():
 +            for path in _resolve_import_path(import_path, ctx.workspace_name, ctx.bin_dir.path):
 +                import_paths[path] = True
-+
+ 
      # Collect from deps, pyi_deps, and srcs attributes using PyInfo:
      # - pyi_deps provides type stub dependencies for rules_python targets.
-     # - When srcs contain labels to other targets (e.g., genrules that produce .py files),
-@@ -210,6 +218,11 @@ def _ty_aspect_impl(target, ctx):
-                         import_paths[dep.label.workspace_root] = True
-                         import_paths[ctx.bin_dir.path + "/" + dep.label.workspace_root] = True
+@@ -217,6 +225,11 @@
+             for e in _resolve_import_path(import_path, ctx.workspace_name, ctx.bin_dir.path):
+                 import_paths[e] = True
  
 +    python_version = ctx.attr._python_version[BuildSettingInfo].value
 +    if not python_version:
 +        fail("ty requires the repository Python selector")
 +    checker_args = ctx.attr._args + ["--python-version", python_version]
 +
-     files_to_lint = filter_srcs(ctx.rule)
+     files_to_lint = filter_srcs(ctx.rule, PYTHON_SOURCE_ATTRIBUTES)
      outputs, info = output_files(_MNEMONIC, target, ctx)
  
-@@ -222,10 +235,10 @@ def _ty_aspect_impl(target, ctx):
+@@ -229,10 +242,10 @@
      # Pass transitive sources to ty_action so ty can resolve imports from dependencies
      transitive_srcs_depset = depset(transitive = transitive_sources)
      extra_search_paths = import_paths.keys()
@@ -48,7 +48,7 @@ diff --git a/lint/ty.bzl b/lint/ty.bzl
  
      # Ideally we'd just use {"TY_OUTPUT_FORMAT": "sarif"} however it prints absolute paths; see https://github.com/astral-sh/ruff/issues/14985
      # This issue should also be resolved when the issue from ruff is fixed.
-@@ -254,6 +267,10 @@ def lint_ty_aspect(binary, config, rule_kinds = ["py_binary", "py_library", "py_
+@@ -261,6 +274,10 @@
                  default = "//lint:options",
                  providers = [LintOptionsInfo],
              ),

@@ -1,0 +1,129 @@
+diff --git a/MODULE.bazel b/MODULE.bazel
+--- a/MODULE.bazel
++++ b/MODULE.bazel
+@@ -21,12 +21,6 @@
+ bazel_dep(name = "aspect_bazel_lib", version = "2.20.0", dev_dependency = True)
+ bazel_dep(name = "protobuf", version = "33.4", dev_dependency = True)
+ bazel_dep(name = "stardoc", version = "0.7.2", dev_dependency = True, repo_name = "io_bazel_stardoc")
+-
+-# Use compatibility_proxy for Bazel 7 compatibility with rules_java 9.x
+-# For Bazel 8+, this uses rules_java implementations
+-# For Bazel 7, this falls back to native Java rules
+-compat_proxy = use_extension("@rules_java//java:rules_java_deps.bzl", "compatibility_proxy")
+-use_repo(compat_proxy, "compatibility_proxy")
+ 
+ maven = use_extension(":extensions.bzl", "maven")
+ 
+diff --git a/private/rules/coursier.bzl b/private/rules/coursier.bzl
+--- a/private/rules/coursier.bzl
++++ b/private/rules/coursier.bzl
+@@ -42,7 +42,7 @@
+ load("@bazel_skylib//rules:copy_file.bzl", "copy_file")
+ load("@package_metadata//rules:package_metadata.bzl", "package_metadata")
+ load("@rules_license//rules:package_info.bzl", "package_info")
+-load("@compatibility_proxy//:proxy.bzl", "java_binary", "java_library", "java_plugin")
++load("@rules_java//java:defs.bzl", "java_binary", "java_library", "java_plugin")
+ load("@rules_jvm_external//private/rules:pin_dependencies.bzl", "pin_dependencies")
+ load("@rules_jvm_external//private/rules:jvm_import.bzl", "jvm_import")
+ load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+diff --git a/private/rules/has_maven_deps.bzl b/private/rules/has_maven_deps.bzl
+--- a/private/rules/has_maven_deps.bzl
++++ b/private/rules/has_maven_deps.bzl
+@@ -1,4 +1,4 @@
+-load("@compatibility_proxy//:proxy.bzl", "JavaInfo")
++load("@rules_java//java:defs.bzl", "JavaInfo")
+ 
+ MavenInfo = provider(
+     fields = {
+diff --git a/private/rules/java_export.bzl b/private/rules/java_export.bzl
+--- a/private/rules/java_export.bzl
++++ b/private/rules/java_export.bzl
+@@ -1,4 +1,4 @@
+-load("@compatibility_proxy//:proxy.bzl", "java_library")
++load("@rules_java//java:defs.bzl", "java_library")
+ load("//:specs.bzl", "parse", _json = "json")
+ load(":javadoc.bzl", "javadoc")
+ load(":maven_bom_fragment.bzl", "maven_bom_fragment")
+diff --git a/private/rules/javadoc.bzl b/private/rules/javadoc.bzl
+--- a/private/rules/javadoc.bzl
++++ b/private/rules/javadoc.bzl
+@@ -1,4 +1,4 @@
+-load("@compatibility_proxy//:proxy.bzl", "JavaInfo")
++load("@rules_java//java:defs.bzl", "JavaInfo")
+ load(":maven_project_jar.bzl", "DEFAULT_EXCLUDED_WORKSPACES")
+ 
+ _JavadocInfo = provider(
+diff --git a/private/rules/jvm_import.bzl b/private/rules/jvm_import.bzl
+--- a/private/rules/jvm_import.bzl
++++ b/private/rules/jvm_import.bzl
+@@ -7,7 +7,7 @@
+ # [0]: https://github.com/square/bazel_maven_repository/pull/48
+ # [1]: https://github.com/bazelbuild/bazel/issues/4549
+ 
+-load("@compatibility_proxy//:proxy.bzl", "JavaInfo", "java_common")
++load("@rules_java//java:defs.bzl", "JavaInfo", "java_common")
+ load("@rules_license//rules:providers.bzl", "PackageInfo")
+ load("//private/lib:coordinates.bzl", "to_external_form", "to_purl", "unpack_coordinates")
+ load("//private/lib:urls.bzl", "scheme_and_host")
+diff --git a/private/rules/maven_bom_fragment.bzl b/private/rules/maven_bom_fragment.bzl
+--- a/private/rules/maven_bom_fragment.bzl
++++ b/private/rules/maven_bom_fragment.bzl
+@@ -1,4 +1,4 @@
+-load("@compatibility_proxy//:proxy.bzl", "JavaInfo")
++load("@rules_java//java:defs.bzl", "JavaInfo")
+ load(":has_maven_deps.bzl", "MavenInfo", "has_maven_deps")
+ load(":maven_utils.bzl", "process_label_keyed_exclusions")
+ 
+diff --git a/private/rules/maven_project_jar.bzl b/private/rules/maven_project_jar.bzl
+--- a/private/rules/maven_project_jar.bzl
++++ b/private/rules/maven_project_jar.bzl
+@@ -1,5 +1,5 @@
+ load("@bazel_skylib//lib:new_sets.bzl", "sets")
+-load("@compatibility_proxy//:proxy.bzl", "JavaInfo", "java_common")
++load("@rules_java//java:defs.bzl", "JavaInfo", "java_common")
+ load("@rules_license//rules:providers.bzl", "PackageInfo")
+ load("//private/lib:bzlmod.bzl", "get_module_name_of_owner_of_repo")
+ load("//private/lib:coordinates.bzl", "to_external_form", "to_purl", "unpack_coordinates")
+diff --git a/private/rules/pom_file.bzl b/private/rules/pom_file.bzl
+--- a/private/rules/pom_file.bzl
++++ b/private/rules/pom_file.bzl
+@@ -1,4 +1,4 @@
+-load("@compatibility_proxy//:proxy.bzl", "JavaInfo")
++load("@rules_java//java:defs.bzl", "JavaInfo")
+ load(":has_maven_deps.bzl", "MavenInfo", "calculate_artifact_jars", "has_maven_deps")
+ load(
+     ":maven_utils.bzl",
+diff --git a/tests/unit/aar_import/aar_import_test.bzl b/tests/unit/aar_import/aar_import_test.bzl
+--- a/tests/unit/aar_import/aar_import_test.bzl
++++ b/tests/unit/aar_import/aar_import_test.bzl
+@@ -1,5 +1,5 @@
+ load("@bazel_skylib//lib:unittest.bzl", "analysistest", "asserts")
+-load("@compatibility_proxy//:proxy.bzl", "JavaInfo")
++load("@rules_java//java:defs.bzl", "JavaInfo")
+ 
+ def _does_aar_import_have_srcjar_impl(ctx):
+     env = analysistest.begin(ctx)
+diff --git a/tests/unit/exports/exports_test.bzl b/tests/unit/exports/exports_test.bzl
+--- a/tests/unit/exports/exports_test.bzl
++++ b/tests/unit/exports/exports_test.bzl
+@@ -1,7 +1,7 @@
+ """Unit tests for exports."""
+ 
+ load("@bazel_skylib//lib:unittest.bzl", "analysistest", "asserts")
+-load("@compatibility_proxy//:proxy.bzl", "JavaInfo", "java_library")
++load("@rules_java//java:defs.bzl", "JavaInfo", "java_library")
+ load("//private/rules:has_maven_deps.bzl", "MavenInfo", "has_maven_deps")
+ load("//private/rules:maven_project_jar.bzl", "maven_project_jar")
+ 
+diff --git a/tests/unit/maven_info_provider/maven_info_test.bzl b/tests/unit/maven_info_provider/maven_info_test.bzl
+--- a/tests/unit/maven_info_provider/maven_info_test.bzl
++++ b/tests/unit/maven_info_provider/maven_info_test.bzl
+@@ -1,7 +1,7 @@
+ """Unit tests for java_export MavenInfo behavior."""
+ 
+ load("@bazel_skylib//lib:unittest.bzl", "analysistest", "asserts")
+-load("@compatibility_proxy//:proxy.bzl", "java_library")
++load("@rules_java//java:defs.bzl", "java_library")
+ load("//private/rules:has_maven_deps.bzl", "MavenInfo", "has_maven_deps")
+ 
+ def _maven_info_test_impl(ctx):

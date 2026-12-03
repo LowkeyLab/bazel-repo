@@ -6,14 +6,14 @@ in
 pkgs.rustPlatform.buildRustPackage (
   finalAttrs:
   let
-    patchedStarlark = pkgs.applyPatches {
-      name = "starlark-0.14.2-patched";
-      src = "${finalAttrs.cargoDeps}/starlark-0.14.2";
+    patchedCrate = crate: version: pkgs.applyPatches {
+      name = "${crate}-${version}-patched";
+      src = "${finalAttrs.cargoDeps}/${crate}-${version}";
       # The vendor entry is a store symlink; unpack a writable copy to patch.
       unpackCmd = ''
-        cp -RL --no-preserve=mode "$curSrc" starlark-0.14.2
+        cp -RL --no-preserve=mode "$curSrc" ${crate}-${version}
       '';
-      patches = [ "${aspectSrc}/patches/starlark+0.14.2.patch" ];
+      patches = [ "${aspectSrc}/patches/${crate}+${version}.patch" ];
     };
   in
   {
@@ -31,10 +31,13 @@ pkgs.rustPlatform.buildRustPackage (
       # Upstream's Cargo path override expects the copy normally prepared by
       # cargo patch-crate. Stage the source already patched by Nix.
       mkdir -p target/patch
-      cp -RL --no-preserve=mode "${patchedStarlark}" target/patch/starlark-0.14.2
+      cp -RL --no-preserve=mode "${patchedCrate "starlark" "0.14.2"}" target/patch/starlark-0.14.2
+      cp -RL --no-preserve=mode "${patchedCrate "wiggle-macro" "34.0.2"}" target/patch/wiggle-macro-34.0.2
+      cp -RL --no-preserve=mode "${patchedCrate "witx" "0.9.1"}" target/patch/witx-0.9.1
 
       # The integration-test daemon stand-in must exist in the Nix sandbox.
       substituteInPlace crates/aspect-cli/tests/exec_log_event.rs \
+        crates/aspect-cli/tests/no_change_set.rs \
         --replace-fail '"/bin/sleep"' '"${pkgs.coreutils}/bin/sleep"'
 
     '';
@@ -57,7 +60,11 @@ pkgs.rustPlatform.buildRustPackage (
       (pkgs.zstd.override { enableStatic = true; })
     ];
 
-    nativeCheckInputs = [ pkgs.git ];
+    nativeCheckInputs = [
+      pkgs.git
+      # The terminal integration tests inspect stopped children with ps.
+      pkgs.procps
+    ];
 
     preCheck = ''
       # The fixture's fallback builds basil without Nix's profile and target.

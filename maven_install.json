@@ -9,23 +9,23 @@
     "com.google.j2objc:j2objc-annotations": 2003271689,
     "com.h2database:h2": 1057280578,
     "com.jayway.jsonpath:json-path": -630573646,
-    "io.ktor:ktor-client-content-negotiation-jvm": -1714601598,
-    "io.ktor:ktor-client-websockets-jvm": 1347429465,
-    "io.ktor:ktor-serialization-kotlinx-json-jvm": -1317987822,
-    "io.ktor:ktor-server-call-id-jvm": 1423117399,
-    "io.ktor:ktor-server-call-logging-jvm": -1116511675,
-    "io.ktor:ktor-server-config-yaml-jvm": -2072847937,
-    "io.ktor:ktor-server-content-negotiation-jvm": 257767674,
-    "io.ktor:ktor-server-core-jvm": -1360035852,
-    "io.ktor:ktor-server-cors-jvm": 1605491202,
-    "io.ktor:ktor-server-di-jvm": 1242618842,
-    "io.ktor:ktor-server-host-common-jvm": 803816221,
-    "io.ktor:ktor-server-netty-jvm": -504871601,
-    "io.ktor:ktor-server-sessions-jvm": -2084941582,
-    "io.ktor:ktor-server-status-pages-jvm": 1197580414,
-    "io.ktor:ktor-server-test-host-jvm": 227808739,
-    "io.ktor:ktor-server-thymeleaf-jvm": -1027778776,
-    "io.ktor:ktor-server-websockets-jvm": 2115855841,
+    "io.ktor:ktor-client-content-negotiation-jvm": 772911235,
+    "io.ktor:ktor-client-websockets-jvm": -460024998,
+    "io.ktor:ktor-serialization-kotlinx-json-jvm": 1169525011,
+    "io.ktor:ktor-server-call-id-jvm": -384337064,
+    "io.ktor:ktor-server-call-logging-jvm": 1371001158,
+    "io.ktor:ktor-server-config-yaml-jvm": 414664896,
+    "io.ktor:ktor-server-content-negotiation-jvm": -1549686789,
+    "io.ktor:ktor-server-core-jvm": 1127476981,
+    "io.ktor:ktor-server-cors-jvm": -201963261,
+    "io.ktor:ktor-server-di-jvm": -564835621,
+    "io.ktor:ktor-server-host-common-jvm": -1003638242,
+    "io.ktor:ktor-server-netty-jvm": 1982641232,
+    "io.ktor:ktor-server-sessions-jvm": 402571251,
+    "io.ktor:ktor-server-status-pages-jvm": -609874049,
+    "io.ktor:ktor-server-test-host-jvm": -1579645724,
+    "io.ktor:ktor-server-thymeleaf-jvm": 1459734057,
+    "io.ktor:ktor-server-websockets-jvm": 308401378,
     "org.jetbrains.exposed:exposed-core": -286128052,
     "org.jetbrains.exposed:exposed-dao": -428481265,
     "org.jetbrains.exposed:exposed-jdbc": 797768872,
@@ -36,11 +36,11 @@
     "org.junit.jupiter:junit-jupiter-engine": 1139260123,
     "org.junit.jupiter:junit-jupiter-params": 1360583711,
     "org.junit.platform:junit-platform-console": -148505646,
-    "org.postgresql:postgresql": 1204219156,
+    "org.postgresql:postgresql": -603235307,
     "repositories": 65937588
   },
   "__RESOLVED_ARTIFACTS_HASH": {
-    "ch.qos.logback:logback-classic": 2069573700,
+    "ch.qos.logback:logback-classic": 1013459924,
     "ch.qos.logback:logback-classic:jar:javadoc": 309699755,
     "ch.qos.logback:logback-classic:jar:sources": 736177177,
     "ch.qos.logback:logback-core": -1047365552,
@@ -72,199 +72,199 @@
     "com.h2database:h2": -708777079,
     "com.h2database:h2:jar:javadoc": 1357096193,
     "com.h2database:h2:jar:sources": 857756152,
-    "com.jayway.jsonpath:json-path": 613734695,
+    "com.jayway.jsonpath:json-path": -442379081,
     "com.jayway.jsonpath:json-path:jar:javadoc": 169505908,
     "com.jayway.jsonpath:json-path:jar:sources": -2145126200,
     "com.squareup.okio:okio-jvm": 273505707,
     "com.squareup.okio:okio-jvm:jar:javadoc": -1859195063,
     "com.squareup.okio:okio-jvm:jar:sources": -493052410,
-    "com.typesafe:config": 163723576,
-    "com.typesafe:config:jar:javadoc": 1309560691,
-    "com.typesafe:config:jar:sources": 279947534,
-    "io.ktor:ktor-call-id-jvm": 92554270,
-    "io.ktor:ktor-call-id-jvm:jar:javadoc": -1197439242,
-    "io.ktor:ktor-call-id-jvm:jar:sources": 821669,
-    "io.ktor:ktor-client-apache5-jvm": 498520106,
-    "io.ktor:ktor-client-apache5-jvm:jar:javadoc": -1926117759,
-    "io.ktor:ktor-client-apache5-jvm:jar:sources": 662164443,
-    "io.ktor:ktor-client-cio-jvm": 149216889,
-    "io.ktor:ktor-client-cio-jvm:jar:javadoc": -2136411128,
-    "io.ktor:ktor-client-cio-jvm:jar:sources": -1710318149,
-    "io.ktor:ktor-client-content-negotiation-jvm": -580917355,
-    "io.ktor:ktor-client-content-negotiation-jvm:jar:javadoc": 365002717,
-    "io.ktor:ktor-client-content-negotiation-jvm:jar:sources": 948242037,
-    "io.ktor:ktor-client-core-jvm": -725938764,
-    "io.ktor:ktor-client-core-jvm:jar:javadoc": 1484989627,
-    "io.ktor:ktor-client-core-jvm:jar:sources": 1009477516,
-    "io.ktor:ktor-client-websockets-jvm": -557143728,
-    "io.ktor:ktor-client-websockets-jvm:jar:javadoc": 757747645,
-    "io.ktor:ktor-client-websockets-jvm:jar:sources": -2028737186,
-    "io.ktor:ktor-events-jvm": 699365200,
-    "io.ktor:ktor-events-jvm:jar:javadoc": -76164408,
-    "io.ktor:ktor-events-jvm:jar:sources": -1470864215,
-    "io.ktor:ktor-http-cio-jvm": 1665863295,
-    "io.ktor:ktor-http-cio-jvm:jar:javadoc": 1830007181,
-    "io.ktor:ktor-http-cio-jvm:jar:sources": -99190740,
-    "io.ktor:ktor-http-jvm": 233410214,
-    "io.ktor:ktor-http-jvm:jar:javadoc": -1372881158,
-    "io.ktor:ktor-http-jvm:jar:sources": 351056258,
-    "io.ktor:ktor-io-jvm": 1524690279,
-    "io.ktor:ktor-io-jvm:jar:javadoc": 2011882918,
-    "io.ktor:ktor-io-jvm:jar:sources": 860012813,
-    "io.ktor:ktor-network-jvm": 1299066253,
-    "io.ktor:ktor-network-jvm:jar:javadoc": -2077804828,
-    "io.ktor:ktor-network-jvm:jar:sources": 530796025,
-    "io.ktor:ktor-network-tls-certificates-jvm": 1076660919,
-    "io.ktor:ktor-network-tls-certificates-jvm:jar:javadoc": 1257573155,
-    "io.ktor:ktor-network-tls-certificates-jvm:jar:sources": 762877833,
-    "io.ktor:ktor-network-tls-jvm": -493162111,
-    "io.ktor:ktor-network-tls-jvm:jar:javadoc": -1592336504,
-    "io.ktor:ktor-network-tls-jvm:jar:sources": 1793188163,
-    "io.ktor:ktor-openapi-schema-jvm": 1094508942,
-    "io.ktor:ktor-openapi-schema-jvm:jar:javadoc": 1665917630,
-    "io.ktor:ktor-openapi-schema-jvm:jar:sources": -21964516,
-    "io.ktor:ktor-serialization-jvm": 256287683,
-    "io.ktor:ktor-serialization-jvm:jar:javadoc": -917986954,
-    "io.ktor:ktor-serialization-jvm:jar:sources": -824795393,
-    "io.ktor:ktor-serialization-kotlinx-json-jvm": 1506121291,
-    "io.ktor:ktor-serialization-kotlinx-json-jvm:jar:javadoc": 1999273094,
-    "io.ktor:ktor-serialization-kotlinx-json-jvm:jar:sources": 558537477,
-    "io.ktor:ktor-serialization-kotlinx-jvm": -1696383859,
-    "io.ktor:ktor-serialization-kotlinx-jvm:jar:javadoc": 1863561613,
-    "io.ktor:ktor-serialization-kotlinx-jvm:jar:sources": 956470433,
-    "io.ktor:ktor-server-auth-api-key-jvm": -425291524,
-    "io.ktor:ktor-server-auth-api-key-jvm:jar:javadoc": 598432496,
-    "io.ktor:ktor-server-auth-api-key-jvm:jar:sources": 417333885,
-    "io.ktor:ktor-server-auth-jvm": -460969009,
-    "io.ktor:ktor-server-auth-jvm:jar:javadoc": -1061004514,
-    "io.ktor:ktor-server-auth-jvm:jar:sources": -1956466758,
-    "io.ktor:ktor-server-call-id-jvm": 104516051,
-    "io.ktor:ktor-server-call-id-jvm:jar:javadoc": 299631599,
-    "io.ktor:ktor-server-call-id-jvm:jar:sources": -235553158,
-    "io.ktor:ktor-server-call-logging-jvm": -947774783,
-    "io.ktor:ktor-server-call-logging-jvm:jar:javadoc": 1885674888,
-    "io.ktor:ktor-server-call-logging-jvm:jar:sources": -1572037451,
-    "io.ktor:ktor-server-config-yaml-jvm": 1656458335,
-    "io.ktor:ktor-server-config-yaml-jvm:jar:javadoc": 377427442,
-    "io.ktor:ktor-server-config-yaml-jvm:jar:sources": 229660940,
-    "io.ktor:ktor-server-content-negotiation-jvm": -162046671,
-    "io.ktor:ktor-server-content-negotiation-jvm:jar:javadoc": -1094056922,
-    "io.ktor:ktor-server-content-negotiation-jvm:jar:sources": 824043194,
-    "io.ktor:ktor-server-core-jvm": -632100145,
-    "io.ktor:ktor-server-core-jvm:jar:javadoc": 1008091981,
-    "io.ktor:ktor-server-core-jvm:jar:sources": 1749171684,
-    "io.ktor:ktor-server-cors-jvm": 1191239031,
-    "io.ktor:ktor-server-cors-jvm:jar:javadoc": -1980159376,
-    "io.ktor:ktor-server-cors-jvm:jar:sources": -1536805484,
-    "io.ktor:ktor-server-csrf-jvm": 1810122301,
-    "io.ktor:ktor-server-csrf-jvm:jar:javadoc": -1792764169,
-    "io.ktor:ktor-server-csrf-jvm:jar:sources": 951671519,
-    "io.ktor:ktor-server-di-jvm": 1264761863,
-    "io.ktor:ktor-server-di-jvm:jar:javadoc": 2026880158,
-    "io.ktor:ktor-server-di-jvm:jar:sources": -347971910,
-    "io.ktor:ktor-server-host-common-jvm": 1374722318,
-    "io.ktor:ktor-server-host-common-jvm:jar:javadoc": 757747645,
-    "io.ktor:ktor-server-host-common-jvm:jar:sources": -1678874278,
-    "io.ktor:ktor-server-netty-jvm": -926214363,
-    "io.ktor:ktor-server-netty-jvm:jar:javadoc": -1069569028,
-    "io.ktor:ktor-server-netty-jvm:jar:sources": 1168479392,
-    "io.ktor:ktor-server-routing-openapi-jvm": 273450836,
-    "io.ktor:ktor-server-routing-openapi-jvm:jar:javadoc": 840942464,
-    "io.ktor:ktor-server-routing-openapi-jvm:jar:sources": 919783455,
-    "io.ktor:ktor-server-sessions-jvm": 1129920048,
-    "io.ktor:ktor-server-sessions-jvm:jar:javadoc": 2014343443,
-    "io.ktor:ktor-server-sessions-jvm:jar:sources": 110883721,
-    "io.ktor:ktor-server-status-pages-jvm": 1688367908,
-    "io.ktor:ktor-server-status-pages-jvm:jar:javadoc": -522002501,
-    "io.ktor:ktor-server-status-pages-jvm:jar:sources": 32778630,
-    "io.ktor:ktor-server-test-host-jvm": -333667171,
-    "io.ktor:ktor-server-test-host-jvm:jar:javadoc": 1805799159,
-    "io.ktor:ktor-server-test-host-jvm:jar:sources": -1233877035,
-    "io.ktor:ktor-server-thymeleaf-jvm": 416589222,
-    "io.ktor:ktor-server-thymeleaf-jvm:jar:javadoc": -244458835,
-    "io.ktor:ktor-server-thymeleaf-jvm:jar:sources": -27746725,
-    "io.ktor:ktor-server-websockets-jvm": -1364599699,
-    "io.ktor:ktor-server-websockets-jvm:jar:javadoc": -1307254074,
-    "io.ktor:ktor-server-websockets-jvm:jar:sources": -900349398,
-    "io.ktor:ktor-sse-jvm": 1578827511,
-    "io.ktor:ktor-sse-jvm:jar:javadoc": 136203891,
-    "io.ktor:ktor-sse-jvm:jar:sources": 1338507657,
-    "io.ktor:ktor-test-dispatcher-jvm": 2109863893,
-    "io.ktor:ktor-test-dispatcher-jvm:jar:javadoc": 2107137781,
-    "io.ktor:ktor-test-dispatcher-jvm:jar:sources": -2096464074,
-    "io.ktor:ktor-utils-jvm": -995249694,
-    "io.ktor:ktor-utils-jvm:jar:javadoc": -1722937842,
-    "io.ktor:ktor-utils-jvm:jar:sources": -1765324866,
-    "io.ktor:ktor-websocket-serialization-jvm": 336647791,
-    "io.ktor:ktor-websocket-serialization-jvm:jar:javadoc": 39945381,
-    "io.ktor:ktor-websocket-serialization-jvm:jar:sources": -157917732,
-    "io.ktor:ktor-websockets-jvm": -534628520,
-    "io.ktor:ktor-websockets-jvm:jar:javadoc": 1268191789,
-    "io.ktor:ktor-websockets-jvm:jar:sources": -1192752882,
-    "io.netty:netty-buffer": -294787265,
-    "io.netty:netty-buffer:jar:javadoc": 1887892379,
-    "io.netty:netty-buffer:jar:sources": 215136008,
-    "io.netty:netty-codec": 1748283074,
-    "io.netty:netty-codec-base": -709159638,
-    "io.netty:netty-codec-base:jar:javadoc": -511688937,
-    "io.netty:netty-codec-base:jar:sources": 1979917796,
-    "io.netty:netty-codec-classes-quic": -1544638973,
-    "io.netty:netty-codec-classes-quic:jar:javadoc": -99102204,
-    "io.netty:netty-codec-classes-quic:jar:sources": -275768555,
-    "io.netty:netty-codec-compression": 384728959,
-    "io.netty:netty-codec-compression:jar:javadoc": 1250712271,
-    "io.netty:netty-codec-compression:jar:sources": 1344608973,
-    "io.netty:netty-codec-http": -2010391696,
-    "io.netty:netty-codec-http2": 53926840,
-    "io.netty:netty-codec-http2:jar:javadoc": -2131172053,
-    "io.netty:netty-codec-http2:jar:sources": 1950776732,
-    "io.netty:netty-codec-http3": -2063348120,
-    "io.netty:netty-codec-http3:jar:javadoc": -621589168,
-    "io.netty:netty-codec-http3:jar:sources": 1044151022,
-    "io.netty:netty-codec-http:jar:javadoc": 1202082055,
-    "io.netty:netty-codec-http:jar:sources": 522436690,
-    "io.netty:netty-codec-marshalling": -1468730815,
-    "io.netty:netty-codec-marshalling:jar:javadoc": -1214703610,
-    "io.netty:netty-codec-marshalling:jar:sources": -1049201476,
-    "io.netty:netty-codec-native-quic:jar:javadoc": -1496388559,
-    "io.netty:netty-codec-native-quic:jar:linux-aarch_64": 899463394,
-    "io.netty:netty-codec-native-quic:jar:linux-x86_64": -2076757681,
-    "io.netty:netty-codec-native-quic:jar:osx-aarch_64": -594639343,
-    "io.netty:netty-codec-native-quic:jar:osx-x86_64": 1428574828,
-    "io.netty:netty-codec-native-quic:jar:sources": 177664293,
-    "io.netty:netty-codec-native-quic:jar:windows-x86_64": 1186437947,
-    "io.netty:netty-codec-protobuf": -1267882109,
-    "io.netty:netty-codec-protobuf:jar:javadoc": 685791961,
-    "io.netty:netty-codec-protobuf:jar:sources": -1205515660,
-    "io.netty:netty-codec:jar:javadoc": -140425259,
-    "io.netty:netty-codec:jar:sources": -140425259,
-    "io.netty:netty-common": 505449648,
-    "io.netty:netty-common:jar:javadoc": 900908984,
-    "io.netty:netty-common:jar:sources": -1661159920,
-    "io.netty:netty-handler": -2123705569,
-    "io.netty:netty-handler:jar:javadoc": 1000742790,
-    "io.netty:netty-handler:jar:sources": 969141860,
-    "io.netty:netty-resolver": -501408686,
-    "io.netty:netty-resolver:jar:javadoc": -1995569687,
-    "io.netty:netty-resolver:jar:sources": 1792511050,
-    "io.netty:netty-transport": 38456572,
-    "io.netty:netty-transport-classes-epoll": -1672653300,
-    "io.netty:netty-transport-classes-epoll:jar:javadoc": -696254984,
-    "io.netty:netty-transport-classes-epoll:jar:sources": 797967716,
-    "io.netty:netty-transport-classes-kqueue": -1235397058,
-    "io.netty:netty-transport-classes-kqueue:jar:javadoc": -676191150,
-    "io.netty:netty-transport-classes-kqueue:jar:sources": -632425817,
-    "io.netty:netty-transport-native-epoll": -974625454,
-    "io.netty:netty-transport-native-epoll:jar:javadoc": -1643771074,
-    "io.netty:netty-transport-native-epoll:jar:sources": 1401029473,
-    "io.netty:netty-transport-native-kqueue": -805371417,
-    "io.netty:netty-transport-native-kqueue:jar:javadoc": 206279610,
-    "io.netty:netty-transport-native-kqueue:jar:sources": 1834430380,
-    "io.netty:netty-transport-native-unix-common": 451886035,
-    "io.netty:netty-transport-native-unix-common:jar:javadoc": 131050573,
-    "io.netty:netty-transport-native-unix-common:jar:sources": -739174046,
-    "io.netty:netty-transport:jar:javadoc": 1458029944,
-    "io.netty:netty-transport:jar:sources": 623009408,
+    "com.typesafe:config": -1653212221,
+    "com.typesafe:config:jar:javadoc": -795654079,
+    "com.typesafe:config:jar:sources": 1743166879,
+    "io.ktor:ktor-call-id-jvm": 117670079,
+    "io.ktor:ktor-call-id-jvm:jar:javadoc": 1913631548,
+    "io.ktor:ktor-call-id-jvm:jar:sources": -701774170,
+    "io.ktor:ktor-client-apache5-jvm": -2147369470,
+    "io.ktor:ktor-client-apache5-jvm:jar:javadoc": 1522742976,
+    "io.ktor:ktor-client-apache5-jvm:jar:sources": -761870756,
+    "io.ktor:ktor-client-cio-jvm": -1107180787,
+    "io.ktor:ktor-client-cio-jvm:jar:javadoc": -1902562505,
+    "io.ktor:ktor-client-cio-jvm:jar:sources": 491238188,
+    "io.ktor:ktor-client-content-negotiation-jvm": -1002861780,
+    "io.ktor:ktor-client-content-negotiation-jvm:jar:javadoc": 1979510589,
+    "io.ktor:ktor-client-content-negotiation-jvm:jar:sources": 245646198,
+    "io.ktor:ktor-client-core-jvm": 400809508,
+    "io.ktor:ktor-client-core-jvm:jar:javadoc": -428595140,
+    "io.ktor:ktor-client-core-jvm:jar:sources": 197047481,
+    "io.ktor:ktor-client-websockets-jvm": 1299460302,
+    "io.ktor:ktor-client-websockets-jvm:jar:javadoc": 55151806,
+    "io.ktor:ktor-client-websockets-jvm:jar:sources": 1563634271,
+    "io.ktor:ktor-events-jvm": 438333820,
+    "io.ktor:ktor-events-jvm:jar:javadoc": -435545233,
+    "io.ktor:ktor-events-jvm:jar:sources": 2121507242,
+    "io.ktor:ktor-http-cio-jvm": 291052955,
+    "io.ktor:ktor-http-cio-jvm:jar:javadoc": 943157675,
+    "io.ktor:ktor-http-cio-jvm:jar:sources": 1313412933,
+    "io.ktor:ktor-http-jvm": 1538837564,
+    "io.ktor:ktor-http-jvm:jar:javadoc": 1495464522,
+    "io.ktor:ktor-http-jvm:jar:sources": -351539581,
+    "io.ktor:ktor-io-jvm": -322830570,
+    "io.ktor:ktor-io-jvm:jar:javadoc": -38202374,
+    "io.ktor:ktor-io-jvm:jar:sources": 157416974,
+    "io.ktor:ktor-network-jvm": 588573437,
+    "io.ktor:ktor-network-jvm:jar:javadoc": 1115951548,
+    "io.ktor:ktor-network-jvm:jar:sources": -171799814,
+    "io.ktor:ktor-network-tls-certificates-jvm": -498303893,
+    "io.ktor:ktor-network-tls-certificates-jvm:jar:javadoc": -1626718495,
+    "io.ktor:ktor-network-tls-certificates-jvm:jar:sources": 60281994,
+    "io.ktor:ktor-network-tls-jvm": -1772129037,
+    "io.ktor:ktor-network-tls-jvm:jar:javadoc": 489392942,
+    "io.ktor:ktor-network-tls-jvm:jar:sources": 1090592324,
+    "io.ktor:ktor-openapi-schema-jvm": 1990522894,
+    "io.ktor:ktor-openapi-schema-jvm:jar:javadoc": 2089583525,
+    "io.ktor:ktor-openapi-schema-jvm:jar:sources": -724560355,
+    "io.ktor:ktor-serialization-jvm": 1250152833,
+    "io.ktor:ktor-serialization-jvm:jar:javadoc": -1328341554,
+    "io.ktor:ktor-serialization-jvm:jar:sources": -1527391232,
+    "io.ktor:ktor-serialization-kotlinx-json-jvm": -836149347,
+    "io.ktor:ktor-serialization-kotlinx-json-jvm:jar:javadoc": -1151770695,
+    "io.ktor:ktor-serialization-kotlinx-json-jvm:jar:sources": -144058362,
+    "io.ktor:ktor-serialization-kotlinx-jvm": 1740914387,
+    "io.ktor:ktor-serialization-kotlinx-jvm:jar:javadoc": -1529815687,
+    "io.ktor:ktor-serialization-kotlinx-jvm:jar:sources": 253874594,
+    "io.ktor:ktor-server-auth-api-key-jvm": -1536586446,
+    "io.ktor:ktor-server-auth-api-key-jvm:jar:javadoc": 277074468,
+    "io.ktor:ktor-server-auth-api-key-jvm:jar:sources": -285261954,
+    "io.ktor:ktor-server-auth-jvm": 30960352,
+    "io.ktor:ktor-server-auth-jvm:jar:javadoc": 1696081564,
+    "io.ktor:ktor-server-auth-jvm:jar:sources": -1817228642,
+    "io.ktor:ktor-server-call-id-jvm": 231258359,
+    "io.ktor:ktor-server-call-id-jvm:jar:javadoc": 667141226,
+    "io.ktor:ktor-server-call-id-jvm:jar:sources": -938148997,
+    "io.ktor:ktor-server-call-logging-jvm": -2037078326,
+    "io.ktor:ktor-server-call-logging-jvm:jar:javadoc": -1328623942,
+    "io.ktor:ktor-server-call-logging-jvm:jar:sources": 2020334006,
+    "io.ktor:ktor-server-config-yaml-jvm": -1280588302,
+    "io.ktor:ktor-server-config-yaml-jvm:jar:javadoc": 6532190,
+    "io.ktor:ktor-server-config-yaml-jvm:jar:sources": -472934899,
+    "io.ktor:ktor-server-content-negotiation-jvm": -441621635,
+    "io.ktor:ktor-server-content-negotiation-jvm:jar:javadoc": 2124577747,
+    "io.ktor:ktor-server-content-negotiation-jvm:jar:sources": 121447355,
+    "io.ktor:ktor-server-core-jvm": -42943604,
+    "io.ktor:ktor-server-core-jvm:jar:javadoc": 1389274755,
+    "io.ktor:ktor-server-core-jvm:jar:sources": 1185045588,
+    "io.ktor:ktor-server-cors-jvm": -2088709500,
+    "io.ktor:ktor-server-cors-jvm:jar:javadoc": -1407977517,
+    "io.ktor:ktor-server-cors-jvm:jar:sources": 2055565973,
+    "io.ktor:ktor-server-csrf-jvm": 311749772,
+    "io.ktor:ktor-server-csrf-jvm:jar:javadoc": 1878591220,
+    "io.ktor:ktor-server-csrf-jvm:jar:sources": 249075680,
+    "io.ktor:ktor-server-di-jvm": 1059157330,
+    "io.ktor:ktor-server-di-jvm:jar:javadoc": 1988667449,
+    "io.ktor:ktor-server-di-jvm:jar:sources": -1050567749,
+    "io.ktor:ktor-server-host-common-jvm": -1097712749,
+    "io.ktor:ktor-server-host-common-jvm:jar:javadoc": 55151806,
+    "io.ktor:ktor-server-host-common-jvm:jar:sources": 1913497179,
+    "io.ktor:ktor-server-netty-jvm": -28181727,
+    "io.ktor:ktor-server-netty-jvm:jar:javadoc": 1843029083,
+    "io.ktor:ktor-server-netty-jvm:jar:sources": 1053930903,
+    "io.ktor:ktor-server-routing-openapi-jvm": -2029037254,
+    "io.ktor:ktor-server-routing-openapi-jvm:jar:javadoc": -2134456270,
+    "io.ktor:ktor-server-routing-openapi-jvm:jar:sources": 217187616,
+    "io.ktor:ktor-server-sessions-jvm": 1655117426,
+    "io.ktor:ktor-server-sessions-jvm:jar:javadoc": 1498815536,
+    "io.ktor:ktor-server-sessions-jvm:jar:sources": -591712118,
+    "io.ktor:ktor-server-status-pages-jvm": 335713728,
+    "io.ktor:ktor-server-status-pages-jvm:jar:javadoc": 1511177334,
+    "io.ktor:ktor-server-status-pages-jvm:jar:sources": -669817209,
+    "io.ktor:ktor-server-test-host-jvm": -1923399952,
+    "io.ktor:ktor-server-test-host-jvm:jar:javadoc": -604196845,
+    "io.ktor:ktor-server-test-host-jvm:jar:sources": -1936472874,
+    "io.ktor:ktor-server-thymeleaf-jvm": 2076890312,
+    "io.ktor:ktor-server-thymeleaf-jvm:jar:javadoc": 2079673594,
+    "io.ktor:ktor-server-thymeleaf-jvm:jar:sources": -730342564,
+    "io.ktor:ktor-server-websockets-jvm": -1064825663,
+    "io.ktor:ktor-server-websockets-jvm:jar:javadoc": 1450631915,
+    "io.ktor:ktor-server-websockets-jvm:jar:sources": -1602945237,
+    "io.ktor:ktor-sse-jvm": 1935185993,
+    "io.ktor:ktor-sse-jvm:jar:javadoc": 1820719865,
+    "io.ktor:ktor-sse-jvm:jar:sources": 635911818,
+    "io.ktor:ktor-test-dispatcher-jvm": -839465005,
+    "io.ktor:ktor-test-dispatcher-jvm:jar:javadoc": 1573864594,
+    "io.ktor:ktor-test-dispatcher-jvm:jar:sources": 1495907383,
+    "io.ktor:ktor-utils-jvm": -2107152535,
+    "io.ktor:ktor-utils-jvm:jar:javadoc": -588095325,
+    "io.ktor:ktor-utils-jvm:jar:sources": 1827046591,
+    "io.ktor:ktor-websocket-serialization-jvm": -218316613,
+    "io.ktor:ktor-websocket-serialization-jvm:jar:javadoc": 1630778932,
+    "io.ktor:ktor-websocket-serialization-jvm:jar:sources": -860513571,
+    "io.ktor:ktor-websockets-jvm": -1499329496,
+    "io.ktor:ktor-websockets-jvm:jar:javadoc": 1596884133,
+    "io.ktor:ktor-websockets-jvm:jar:sources": -1895348721,
+    "io.netty:netty-buffer": 194929880,
+    "io.netty:netty-buffer:jar:javadoc": 1517053403,
+    "io.netty:netty-buffer:jar:sources": 663342431,
+    "io.netty:netty-codec": -648071766,
+    "io.netty:netty-codec-base": -1471828612,
+    "io.netty:netty-codec-base:jar:javadoc": -759569594,
+    "io.netty:netty-codec-base:jar:sources": 503137614,
+    "io.netty:netty-codec-classes-quic": -207687917,
+    "io.netty:netty-codec-classes-quic:jar:javadoc": -1139212219,
+    "io.netty:netty-codec-classes-quic:jar:sources": 922894955,
+    "io.netty:netty-codec-compression": -356024987,
+    "io.netty:netty-codec-compression:jar:javadoc": -1425892944,
+    "io.netty:netty-codec-compression:jar:sources": 2138179243,
+    "io.netty:netty-codec-http": -1757381714,
+    "io.netty:netty-codec-http2": 826680400,
+    "io.netty:netty-codec-http2:jar:javadoc": 17589269,
+    "io.netty:netty-codec-http2:jar:sources": 1993343646,
+    "io.netty:netty-codec-http3": -1957028366,
+    "io.netty:netty-codec-http3:jar:javadoc": 854398915,
+    "io.netty:netty-codec-http3:jar:sources": -343249816,
+    "io.netty:netty-codec-http:jar:javadoc": -760301700,
+    "io.netty:netty-codec-http:jar:sources": 1460149809,
+    "io.netty:netty-codec-marshalling": 230705740,
+    "io.netty:netty-codec-marshalling:jar:javadoc": -1178399211,
+    "io.netty:netty-codec-marshalling:jar:sources": -997526183,
+    "io.netty:netty-codec-native-quic:jar:javadoc": -516896115,
+    "io.netty:netty-codec-native-quic:jar:linux-aarch_64": -1325438308,
+    "io.netty:netty-codec-native-quic:jar:linux-x86_64": -2015565509,
+    "io.netty:netty-codec-native-quic:jar:osx-aarch_64": -1247716045,
+    "io.netty:netty-codec-native-quic:jar:osx-x86_64": 1517727361,
+    "io.netty:netty-codec-native-quic:jar:sources": -1710460298,
+    "io.netty:netty-codec-native-quic:jar:windows-x86_64": 221661078,
+    "io.netty:netty-codec-protobuf": 1952463591,
+    "io.netty:netty-codec-protobuf:jar:javadoc": 721319702,
+    "io.netty:netty-codec-protobuf:jar:sources": 931471802,
+    "io.netty:netty-codec:jar:javadoc": 1364692927,
+    "io.netty:netty-codec:jar:sources": 1364692927,
+    "io.netty:netty-common": -1525903729,
+    "io.netty:netty-common:jar:javadoc": 554072703,
+    "io.netty:netty-common:jar:sources": 782053857,
+    "io.netty:netty-handler": -529744463,
+    "io.netty:netty-handler:jar:javadoc": -1855722897,
+    "io.netty:netty-handler:jar:sources": 1530511575,
+    "io.netty:netty-resolver": -1600241075,
+    "io.netty:netty-resolver:jar:javadoc": 1401218945,
+    "io.netty:netty-resolver:jar:sources": 1526761758,
+    "io.netty:netty-transport": 1348722655,
+    "io.netty:netty-transport-classes-epoll": 1481466454,
+    "io.netty:netty-transport-classes-epoll:jar:javadoc": 2111719811,
+    "io.netty:netty-transport-classes-epoll:jar:sources": 1232603478,
+    "io.netty:netty-transport-classes-kqueue": 1070740431,
+    "io.netty:netty-transport-classes-kqueue:jar:javadoc": -1828424581,
+    "io.netty:netty-transport-classes-kqueue:jar:sources": 1356526067,
+    "io.netty:netty-transport-native-epoll": -1519574834,
+    "io.netty:netty-transport-native-epoll:jar:javadoc": -1495879132,
+    "io.netty:netty-transport-native-epoll:jar:sources": -991130426,
+    "io.netty:netty-transport-native-kqueue": -2065028341,
+    "io.netty:netty-transport-native-kqueue:jar:javadoc": 646792688,
+    "io.netty:netty-transport-native-kqueue:jar:sources": -467571892,
+    "io.netty:netty-transport-native-unix-common": 1696334627,
+    "io.netty:netty-transport-native-unix-common:jar:javadoc": -744030428,
+    "io.netty:netty-transport-native-unix-common:jar:sources": -1718628960,
+    "io.netty:netty-transport:jar:javadoc": 1559429918,
+    "io.netty:netty-transport:jar:sources": 1988867824,
     "it.krzeminski:snakeyaml-engine-kmp-jvm": -795234246,
     "it.krzeminski:snakeyaml-engine-kmp-jvm:jar:javadoc": 886459384,
     "it.krzeminski:snakeyaml-engine-kmp-jvm:jar:sources": 799179586,
@@ -295,24 +295,24 @@
     "net.thauvin.erik.urlencoder:urlencoder-lib-jvm": 452607004,
     "net.thauvin.erik.urlencoder:urlencoder-lib-jvm:jar:javadoc": -129450015,
     "net.thauvin.erik.urlencoder:urlencoder-lib-jvm:jar:sources": -258030416,
-    "ognl:ognl": 153711538,
-    "ognl:ognl:jar:javadoc": -1345326419,
-    "ognl:ognl:jar:sources": 298486843,
-    "org.apache.httpcomponents.client5:httpclient5": 73112404,
-    "org.apache.httpcomponents.client5:httpclient5:jar:javadoc": -876377031,
-    "org.apache.httpcomponents.client5:httpclient5:jar:sources": 1992568014,
-    "org.apache.httpcomponents.core5:httpcore5": 332900645,
-    "org.apache.httpcomponents.core5:httpcore5-h2": -52989829,
-    "org.apache.httpcomponents.core5:httpcore5-h2:jar:javadoc": 1549049197,
-    "org.apache.httpcomponents.core5:httpcore5-h2:jar:sources": -988235276,
-    "org.apache.httpcomponents.core5:httpcore5:jar:javadoc": -391800272,
-    "org.apache.httpcomponents.core5:httpcore5:jar:sources": 760286222,
+    "ognl:ognl": 283904971,
+    "ognl:ognl:jar:javadoc": -703505817,
+    "ognl:ognl:jar:sources": -722948430,
+    "org.apache.httpcomponents.client5:httpclient5": 1303388609,
+    "org.apache.httpcomponents.client5:httpclient5:jar:javadoc": 9397142,
+    "org.apache.httpcomponents.client5:httpclient5:jar:sources": 1059290023,
+    "org.apache.httpcomponents.core5:httpcore5": -981545482,
+    "org.apache.httpcomponents.core5:httpcore5-h2": -1632298177,
+    "org.apache.httpcomponents.core5:httpcore5-h2:jar:javadoc": -649628067,
+    "org.apache.httpcomponents.core5:httpcore5-h2:jar:sources": -1571587122,
+    "org.apache.httpcomponents.core5:httpcore5:jar:javadoc": -1940394942,
+    "org.apache.httpcomponents.core5:httpcore5:jar:sources": 2114337047,
     "org.apiguardian:apiguardian-api": 1279798469,
     "org.apiguardian:apiguardian-api:jar:javadoc": 2015032937,
     "org.apiguardian:apiguardian-api:jar:sources": 729595858,
-    "org.attoparser:attoparser": 784153812,
-    "org.attoparser:attoparser:jar:javadoc": 755948575,
-    "org.attoparser:attoparser:jar:sources": -745600142,
+    "org.attoparser:attoparser": -672082190,
+    "org.attoparser:attoparser:jar:javadoc": 1750077436,
+    "org.attoparser:attoparser:jar:sources": -2066802271,
     "org.checkerframework:checker-qual": 1035058555,
     "org.checkerframework:checker-qual:jar:javadoc": 228276183,
     "org.checkerframework:checker-qual:jar:sources": -434493987,
@@ -325,16 +325,16 @@
     "org.hamcrest:hamcrest-core": 649657847,
     "org.hamcrest:hamcrest-core:jar:javadoc": -1441816421,
     "org.hamcrest:hamcrest-core:jar:sources": -1646511374,
-    "org.javassist:javassist": -1460003306,
-    "org.javassist:javassist:jar:javadoc": 1262034680,
-    "org.javassist:javassist:jar:sources": 200392990,
-    "org.jetbrains.exposed:exposed-core": -575191890,
+    "org.javassist:javassist": 940731595,
+    "org.javassist:javassist:jar:javadoc": 482610497,
+    "org.javassist:javassist:jar:sources": 1975572833,
+    "org.jetbrains.exposed:exposed-core": -998221946,
     "org.jetbrains.exposed:exposed-core:jar:javadoc": -1469693191,
     "org.jetbrains.exposed:exposed-core:jar:sources": 1242485852,
-    "org.jetbrains.exposed:exposed-dao": -46356300,
+    "org.jetbrains.exposed:exposed-dao": 1411691198,
     "org.jetbrains.exposed:exposed-dao:jar:javadoc": 778304817,
     "org.jetbrains.exposed:exposed-dao:jar:sources": 1448435540,
-    "org.jetbrains.exposed:exposed-jdbc": -85480325,
+    "org.jetbrains.exposed:exposed-jdbc": 1665868562,
     "org.jetbrains.exposed:exposed-jdbc:jar:javadoc": -1431772560,
     "org.jetbrains.exposed:exposed-jdbc:jar:sources": -1913904751,
     "org.jetbrains.kotlin:kotlin-reflect": -1734605400,
@@ -364,25 +364,25 @@
     "org.jetbrains.kotlinx:kotlinx-coroutines-debug": 1056428457,
     "org.jetbrains.kotlinx:kotlinx-coroutines-debug:jar:javadoc": -1422522475,
     "org.jetbrains.kotlinx:kotlinx-coroutines-debug:jar:sources": -616474547,
-    "org.jetbrains.kotlinx:kotlinx-coroutines-slf4j": 1229325546,
+    "org.jetbrains.kotlinx:kotlinx-coroutines-slf4j": 173211770,
     "org.jetbrains.kotlinx:kotlinx-coroutines-slf4j:jar:javadoc": 1003593542,
     "org.jetbrains.kotlinx:kotlinx-coroutines-slf4j:jar:sources": -2026885355,
     "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm": 2131909833,
     "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:jar:javadoc": 1003593542,
     "org.jetbrains.kotlinx:kotlinx-coroutines-test-jvm:jar:sources": 408607987,
-    "org.jetbrains.kotlinx:kotlinx-datetime-jvm": 14085775,
-    "org.jetbrains.kotlinx:kotlinx-datetime-jvm:jar:javadoc": -993856526,
-    "org.jetbrains.kotlinx:kotlinx-datetime-jvm:jar:sources": 2059131601,
-    "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm": 1626933815,
-    "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:jar:javadoc": 1644334896,
-    "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:jar:sources": -801941270,
-    "org.jetbrains.kotlinx:kotlinx-io-core-jvm": -26548456,
-    "org.jetbrains.kotlinx:kotlinx-io-core-jvm:jar:javadoc": -2036345833,
-    "org.jetbrains.kotlinx:kotlinx-io-core-jvm:jar:sources": 1170649623,
+    "org.jetbrains.kotlinx:kotlinx-datetime-jvm": -11684695,
+    "org.jetbrains.kotlinx:kotlinx-datetime-jvm:jar:javadoc": 890774462,
+    "org.jetbrains.kotlinx:kotlinx-datetime-jvm:jar:sources": -303460518,
+    "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm": 1519543126,
+    "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:jar:javadoc": -1033493818,
+    "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm:jar:sources": -1008643058,
+    "org.jetbrains.kotlinx:kotlinx-io-core-jvm": -1058193578,
+    "org.jetbrains.kotlinx:kotlinx-io-core-jvm:jar:javadoc": -669657219,
+    "org.jetbrains.kotlinx:kotlinx-io-core-jvm:jar:sources": 1506785583,
     "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm": -1346180077,
     "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:jar:javadoc": -56241539,
     "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:jar:sources": 1083107474,
-    "org.jetbrains.kotlinx:kotlinx-serialization-json-io-jvm": 295611327,
+    "org.jetbrains.kotlinx:kotlinx-serialization-json-io-jvm": 1434042476,
     "org.jetbrains.kotlinx:kotlinx-serialization-json-io-jvm:jar:javadoc": -1447767811,
     "org.jetbrains.kotlinx:kotlinx-serialization-json-io-jvm:jar:sources": 1228960583,
     "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm": -1800983191,
@@ -430,18 +430,18 @@
     "org.ow2.asm:asm": -1101379267,
     "org.ow2.asm:asm:jar:javadoc": -1828579052,
     "org.ow2.asm:asm:jar:sources": -1707020066,
-    "org.postgresql:postgresql": -38252756,
-    "org.postgresql:postgresql:jar:javadoc": 548722020,
-    "org.postgresql:postgresql:jar:sources": -940178470,
-    "org.slf4j:slf4j-api": 1965957737,
-    "org.slf4j:slf4j-api:jar:javadoc": 1446095562,
-    "org.slf4j:slf4j-api:jar:sources": 170272608,
-    "org.thymeleaf:thymeleaf": 1667968360,
-    "org.thymeleaf:thymeleaf:jar:javadoc": 1828019788,
-    "org.thymeleaf:thymeleaf:jar:sources": 164848019,
-    "org.unbescape:unbescape": -1765963033,
-    "org.unbescape:unbescape:jar:javadoc": 1393673138,
-    "org.unbescape:unbescape:jar:sources": 1350857716
+    "org.postgresql:postgresql": -1276408498,
+    "org.postgresql:postgresql:jar:javadoc": 868695045,
+    "org.postgresql:postgresql:jar:sources": 511280226,
+    "org.slf4j:slf4j-api": -736053657,
+    "org.slf4j:slf4j-api:jar:javadoc": 999967807,
+    "org.slf4j:slf4j-api:jar:sources": -72528589,
+    "org.thymeleaf:thymeleaf": -400591794,
+    "org.thymeleaf:thymeleaf:jar:javadoc": -1771667206,
+    "org.thymeleaf:thymeleaf:jar:sources": 504200701,
+    "org.unbescape:unbescape": 1014161983,
+    "org.unbescape:unbescape:jar:javadoc": -588966271,
+    "org.unbescape:unbescape:jar:sources": -1866059334
   },
   "conflict_resolution": {
     "com.google.j2objc:j2objc-annotations:2.8": "com.google.j2objc:j2objc-annotations:3.1"
@@ -552,495 +552,495 @@
     },
     "com.typesafe:config": {
       "shasums": {
-        "jar": "47d13e3196c84f2a8ccd014ae563738c3da5b7406b38e03505ec0601a2f4fc37",
-        "javadoc": "0e8af0b397a7f2cc102da1b7e93271dd1a9561fe2e2b38c481b1702768631e06",
-        "sources": "e7e7853b6db6056eb6affc33579502d81f266dfe4f0fdc9f62a1a3fca5f4423c"
+        "jar": "be03af55c9cba835e8afaf6eb0a39ba71ed3208d54b3919fb0bc95ce0bde0002",
+        "javadoc": "e7038bb6229fb4be3fbc5443eb1d1512883c0500acffca1fc8c7d3ec1b4806a0",
+        "sources": "45cb5dab1ec5358fee4c92f0846fe3955110aa8df8888c75a3b2f553f1614c1a"
       },
-      "version": "1.4.9"
+      "version": "1.4.10"
     },
     "io.ktor:ktor-call-id-jvm": {
       "shasums": {
-        "jar": "ec87ec286120d8f0cd2a07ea6df79f477aaf331ad67d3025c1c67fe4b594ca55",
-        "javadoc": "f317f86bbe91647ef257e7bf6e7c280381027f95f38cb8d0a41e6dd9b053aa7b",
+        "jar": "cc22354ca10766406f05563bbb350211cfeabe2a0cd7029b0d3b401d14c488ca",
+        "javadoc": "7fbfbb08600d419bd27e25358229abe95d064d752250225401550fc6b7ef4f4e",
         "sources": "982493df09a66dda4e16267265ee4774be1cda2e732aee4855ef6aaa4934786e"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-client-apache5-jvm": {
       "shasums": {
-        "jar": "6e4c9a13324121e9e8eb579b99a4dae93f9e5f1c1367e4e7fc67991a97943e5a",
-        "javadoc": "1a5dc85560c27d7cffa442a989336c7462617d6ba1cd50a6bd43d12d01ee004d",
-        "sources": "e792cdfe13816db0b964d41847207bb26a4dff7ce694f257200a5a311d2d80af"
+        "jar": "d69c739d53070776b1e603b1fefb4a1cf7756643140f67be04b6eefc19e50aa3",
+        "javadoc": "dc10da7b4394ce7841094ca82b7deec968eba7d9427364db7f4a8a2b5630132e",
+        "sources": "8ddd669baa06d310b600d9152e05ec8ebe1d49823c7a70b4141116384ca80a6e"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-client-cio-jvm": {
       "shasums": {
-        "jar": "6f2b3194e8fbb28250b84e8868b1064731b54f1a950379b2a1c6d83c59e1d018",
-        "javadoc": "c2705a2ae374ae09e6f918e07ef4857583ba26872bc6e6a652c5b5d7fe83a546",
-        "sources": "b349a1bb0d921d324628f64153274b46ffded1bba8d2275fe323774795121ee2"
+        "jar": "5e735de062c848c22d49d1c8236f95c4a853c6de41024cf179da6bb49cb5969e",
+        "javadoc": "24f1144555ceb046330a074704fc40797cf1061b360147b25baa2a3b7417146d",
+        "sources": "5b04008655e19bcfc025552714ff562fe2a7a4f6e1bba78bcb6ff064732c6ffb"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-client-content-negotiation-jvm": {
       "shasums": {
-        "jar": "ea973ec7fbd2fa4132f06a00dbe6d350b6dfe85c78fc9e6c594fc324ffa9a80e",
-        "javadoc": "bf936d01c4e8585d02cc65299d2026662954993b3004bdb7a31db7afde88ae87",
+        "jar": "e68f5c6359c2dae040674cac1ef8af1c40b7bcf0a6f54eae06ebbdf637213bfd",
+        "javadoc": "09528cc0462a9cc2682a11daf288cc66b7934edaf5b22ea61bc4f2d4af71ae33",
         "sources": "251c39e83d282f5286ef182955ba959f82e2559d06a6f5530776425b8b69ce83"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-client-core-jvm": {
       "shasums": {
-        "jar": "3a288b4d75a52d3b2460765067c2fc035bcd18ffcaa0a2296f4b9983cd2f041f",
-        "javadoc": "76a61420e674f6a4a32a3573f2102f7f22543dfc75f4d106eb2b13399676196d",
-        "sources": "3b93880823f30d533ff48b6dfaee134f4db3839d9c2c7ced01c1aacba426acf0"
+        "jar": "fb9e7b611c88f6d2e7ebcf0bc43b970747f6356d1cfff57eb91f2dbb27e14dd8",
+        "javadoc": "755447d7f526831a8bcab8df66d052aba31b5bc85a71b3d3196d67def2405bd7",
+        "sources": "848a82d3da4e44f91bf987d4b74be3bb40cc44fcea873dc1df2cacdc6f0633c6"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-client-websockets-jvm": {
       "shasums": {
-        "jar": "59a6aaa3cf20c17e98114571fa0a73078de1d78d93049b482c9542031f2851f9",
+        "jar": "521294a1d3243f36aee3294410f48f1c1d180cb2bb24d8fc022e66f89a437f25",
         "javadoc": "c6deada2fac53b8ea6523dbda77597b128006674616f140f04df23264c6d1aa3",
         "sources": "75d7ca238e3c1dd7fcc8929934521558abe14de2c3643766b9354b61fb8af5b6"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-events-jvm": {
       "shasums": {
-        "jar": "9759d0e39dcb8682479c5303625180b90b9cff94d70a5caf78081ba33f78d154",
-        "javadoc": "ee537f111df3157c3a9c30e10960760e02bf8bb5f495c1d28c21d5f1fc1d4e5c",
+        "jar": "ab538dc1d775579098bba4616e9d13d131af582dd50d3fbcaa011ab4bc4d6815",
+        "javadoc": "0fa05e1799da5916b930e39b86db92ac026e1973fcaeb5e88edcc7332747bcf7",
         "sources": "8a554c4345b158c71b845e459891118b6bc099a2a3c918771528dfb7c9dc2648"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-http-cio-jvm": {
       "shasums": {
-        "jar": "cef2c4f69393eea3937bf3deeca4622a048951b76f38f699ea1d706ef5f5d3b7",
-        "javadoc": "c0df015401a2b6eed9375bd4b4b0c87bfc4d21e616411d18518941f9a75420d8",
-        "sources": "105a2a37cfe121d5acba6baaac9c9234d0bcd858b2e8a0fcd567176b912280bb"
+        "jar": "ae0e277aabdd8457339b174228b8a2ee6600fce0331929ee490da21a3a81cd5a",
+        "javadoc": "ab45d932652e6bbc813368b666ba1f5853f9691d362def6f1164588e09838278",
+        "sources": "f3721671a4ec7b2a40c4c4a7f1766008f07ce465efc3142948d5f630456e944e"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-http-jvm": {
       "shasums": {
-        "jar": "77bcd2f92be9c226c2434bcda04c95edc5d407fc3d1b3774a6401b8d95b7f671",
-        "javadoc": "c2e8e54bfe032e30da48f5501a950fa936a0f5d23a3fd2479e5e7cca9c42c32a",
+        "jar": "aa2b6bc999db1621e6ecd1eb3a3c6c0318e7c3e559df7e97d64ac80f9a29f9b0",
+        "javadoc": "a095ce06e288cefe47c3dd09bf06e2eac04b7a82a71948ca0fbd4989d734b269",
         "sources": "1203e7a1cc77cd6808b9eb4f77f286f7a902496a13829843d596fe9f12c58abc"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-io-jvm": {
       "shasums": {
-        "jar": "94934d96b37c38f17dd7dfaaf9c50cd9c0255bea5ae60fd4cd2476838bd525d8",
-        "javadoc": "0f72b0488d47d2987d643f3d00b3843a7dca797d18ebbe7cefbb74b9ea131339",
+        "jar": "041be33ed29abe6fda729a79c1de580d78263df4d5b8d0f8b8695191679f289e",
+        "javadoc": "fc92d14bd48eb0d36fc394dfc2bdede3cf8f3286d54845e194532ea3f9c592b4",
         "sources": "11d78590620e512fbafcc09a6f155982348d20b5e92f538b6a86d13156029e40"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-network-jvm": {
       "shasums": {
-        "jar": "3d1c8dba07e2d8939015fdb8436e2d28f3c7465e578ab938f9ff67cba5a4f535",
-        "javadoc": "d9060a3219a56c6696de0a8cdac92cb5d152f4aa3e33c46852a9d2084015b4d4",
+        "jar": "9a76e41ed3d1c239cb75d3f7e3fb8e7820c022e5123aedea6a53a67c7b843b7e",
+        "javadoc": "253f7b64c84635e18bf33e3064097ee59ad36b727369357bf9fa4652f14ed2a7",
         "sources": "bd254bf8905fec4f4cda71e6d9f45b45a981e199eaff4abecb509526e12abf85"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-network-tls-certificates-jvm": {
       "shasums": {
-        "jar": "90a2d77d100fb14cebf9acc6938f0a504fdd977acdf82ac1f9993dc8037df242",
-        "javadoc": "d32e72b86a9e3d64e9bc034377d2f751c95a45a7ad8763a4a04304820d34b911",
+        "jar": "ea6410f75be478d199bad3bc28d574d7b280aa7114dabc86966428dcfe6e2628",
+        "javadoc": "555316c2d7ece53f314d0ca7adc01297bd07a98a353cebe93e976c09dc0a0bf0",
         "sources": "87e11a7d024f735dfc24f4053ecc223989609be231e1d564386be669f2d5e969"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-network-tls-jvm": {
       "shasums": {
-        "jar": "6491dfadbcd02cbe05660b42d841305044ad1a92d31f229037d2fe32a23550f8",
-        "javadoc": "61e7082de00406ee9ce2debe638d41f4393672f072b8ae48b28b3856bc365244",
+        "jar": "f1c3f743cd9db3ff93158fada7c4801144a7db66541eafe567164b9c70d56805",
+        "javadoc": "7c3374033c9b58dd78c777ff7908f6660454d49a6d50d9b55784bb7973dd9ed1",
         "sources": "4986af88df50738eca3ef972f1ea8cb5c8c7bdf6e3c56e256d15db9ef0a02261"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-openapi-schema-jvm": {
       "shasums": {
-        "jar": "6d543198b0454dbe6d6d671f2c6a5c41a4bbd377d73e17018add3a05ae45037f",
-        "javadoc": "3b0074bc00d88e36b5ba062314d3d5ffe3c604c27464492c1cb95499c4332495",
+        "jar": "8c56a52578acca05c4660fab3664c761299c696dd65a1c29e1331a28a5232491",
+        "javadoc": "1360a89bec19be69ef199ab8dd94610fea1889a53193d1627e17efae8c6497fa",
         "sources": "bdedeaed7719b3b988a9f6e2c4de6855b7e2b8902ae2c5117cb3eee4b73ac73e"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-serialization-jvm": {
       "shasums": {
-        "jar": "c453ea5c53456c10b0cca4c86477190885042cfd92c68596bd36e34832da4e57",
-        "javadoc": "8dc620281d765aef1ee746d3317ba0cc8ff4b2bff8e3ea428942035d4ad946d5",
+        "jar": "bb165cda3fd66a4fca26efbe81806f2cff75b20f83a645f785b29afc828efd05",
+        "javadoc": "d23a737d947f94279ec5aff8ace62eadabc45ea8d47c7a77a5fe476823669095",
         "sources": "59c8654bff6c1dd039ce1cb57b5b33d01ffe1af6603fac19b3fb74a8dad3d058"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-serialization-kotlinx-json-jvm": {
       "shasums": {
-        "jar": "73e2709659bf80e6e2a4d4ecc5208f4d8acf8dcd8c14266768bf255ead75b233",
-        "javadoc": "2a81ad81afbe6f4fbd9b73b0c9373390ca5bab38741f1c1bbcd85a60ee94a2d4",
+        "jar": "58d00d67698e6f079dd212967f04d2d0d992ef4884ded4b568ace1cdd095538d",
+        "javadoc": "96421c96c899aca9e4348985836b1a25b1812e5ed42e5bb29eab8cb6b37c6c01",
         "sources": "008fd753708e3a41cf47c9db09530236b06b8a753f75e050cc34fdaae38c2716"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-serialization-kotlinx-jvm": {
       "shasums": {
-        "jar": "6a163fad390ba4bc93ecfde2b570708065f904fe2ad24dd43784335e06418b44",
-        "javadoc": "939ffbcb03f0cc0489052400a9524b5d7d73e23136f93474934f176c26b5cd6b",
+        "jar": "d23984c8a5efb3571ed2b783f73f60f3afcccfea0274d5325ee681887d1bdd8a",
+        "javadoc": "1ca6707773511dbd2d48fefbe6156f5c776b73aea64d5a49457f4765bb2b5a68",
         "sources": "6b05e51a8fd75094167dbb73eec8462cffb1da215592828e40ca131e4d251221"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-auth-api-key-jvm": {
       "shasums": {
-        "jar": "347d322b33adaad6dce55d1fa3ce2c18e1aba1f2b999df5c9ac92433031c12b9",
-        "javadoc": "5f40e52626154537bcddc9bae46036ca81cd2f5605686fcca95b1c1e4f9ad94a",
+        "jar": "a3597a8ec03865ad23e842adbc096633ecf2fb4f90690d63dbe1c6ab4719c765",
+        "javadoc": "be934ef6de3fd6f9199322a51b90e40e3df4c773206c9465d9c74da62585d425",
         "sources": "bcdce066ea33c5cf4a592196a929d4f1c000ac95b631644d53b9eff53875046d"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-auth-jvm": {
       "shasums": {
-        "jar": "47dab95a14ee9afe5e5235d9dd150da16f2457a3e04c697eab7bc05f08cc7008",
-        "javadoc": "1d2bcc34657fbd8df7b4d3873a9c905ac5c26c18c7de6a95812d2b9c77603f71",
-        "sources": "a1643b1a083bd1a5ab4395999947ebb4ce15a459840b7ef6e808320573fb98b5"
+        "jar": "a3c74dfacfa1838dcb9d84431ec04bc76bc9bad2d56c84ca1eb7f12677538ff7",
+        "javadoc": "6eed3f74e6ddc58b19ff21caf9903c58c9680dad25abe2ee74d16fce36229597",
+        "sources": "a663e21bb8a71f8d89af5d7615d0ed07232f5573da4669e8de86d0b94820ef0f"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-call-id-jvm": {
       "shasums": {
-        "jar": "bba95711d5a1ae963cb11c211e31b98a16817d5b2a25de83d380ad8b5c8196bf",
-        "javadoc": "db87795e9c44d2e633fe1a75022fe877317842542cfdeb1b999a511740cefff1",
+        "jar": "093c56b4879eabbe1fb06b0cd60de21853e25fd4a0b12057c9179de934deec27",
+        "javadoc": "fd7ad8f8ee4907cbd0e3e39cb36a694fe6dab453771460b77869d6815df58487",
         "sources": "9aa26776d951112e59c6c2378aa2be4fbd1eb6c106b1bcef65d3e7f3ed39c0bc"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-call-logging-jvm": {
       "shasums": {
-        "jar": "17eea8847b35416bad440bacfc35f69f3bcc22df47ed256d00821376081d7081",
-        "javadoc": "6484185bd637adf8d7bcea6f7593d8d7b4185ae148053a7f8395fba364e315a0",
+        "jar": "b37d26ab2c45d30a2ee17a387ce5011c4350babb7a9c088ae160d0be1edce1dd",
+        "javadoc": "f476b82f2b0ee6b4a0d6f6a25ac287f9bd1f3b3aa0db3588a2df65ef79e5e2ef",
         "sources": "706b64db1cac2fab5719a5e48b3ec3a3d90b8ebf72e70ddd0bb86bd6e374f64e"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-config-yaml-jvm": {
       "shasums": {
-        "jar": "b2ec2b5508528389745f6f5fc0521e40eb2b9988336cbf1cdfc9785e17730186",
-        "javadoc": "7a6506c930737e432d022af2bf02a7c2f5a1c12d7bf1e06c4701952dedafe8ce",
+        "jar": "2f1fa322ac4c93f03f7c2e0806997ffbfcd7c3f33dc65a17e3fddeb5c400bad2",
+        "javadoc": "282d6af355cb5a17543f0a488de6fdfea8d25b468479cc8149b1ae9dbc1d6824",
         "sources": "b6fe96060b7456a2cc8644106f2e7f25e21d376d4161198c8138998eaa9d6980"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-content-negotiation-jvm": {
       "shasums": {
-        "jar": "63e2acbad0421791d4301cc5eacd96f498c9bbc3e57793da1665a5ab52e156db",
-        "javadoc": "47ca0c3b0b5a000f702f47fe6e35d5307fb4b3c4c11a5946420ce78da84bf315",
+        "jar": "31aa2289aae4d00e63fa45c0bdcbf3d61bd24c2c08eadfd5d4f40fb44ec73031",
+        "javadoc": "185670f16ef585c1232535cd6e846d86da3b7ad8d1931676992aee7170cd1e75",
         "sources": "393c76c68f43ddb98bcbae474c13e4924d6954869fbd01e216db747ce7b7d675"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-core-jvm": {
       "shasums": {
-        "jar": "273c891aab65cb5548734209b28d7e4220b5369b012ec4a56057103ed83ec272",
-        "javadoc": "42aaf89bfff687604e32587772676666657993579bbd2c3d1e5951de6f65da73",
-        "sources": "aa5372df8f7e47f3808654f4df514d8683451448034056fcca4de688370dd55f"
+        "jar": "5ce465fe4710d0802844dddc05a94b7675c8d42fc1d76905d2358893c5a45866",
+        "javadoc": "8e3a1716076079bda6579881fb647f986bed09c52d25d85c2da0f65008c3659d",
+        "sources": "f5a1df0841bda50426551dcf637d8f515640198e50b4fed640f42ff2fdeb4a7e"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-cors-jvm": {
       "shasums": {
-        "jar": "e020a30fcfc8c183507684e492fdbfe472e3d1cad0b7790bf7ca0148a36fbe9c",
-        "javadoc": "251a9bf0d9476c1dfa1c8a5399ddc65dbda6ef6c1a30485e87fed143d9308d81",
+        "jar": "48f43e79a401fba1cee54aa2e109ddb45e58d92fb5cfcd2683089ede3a3c7f95",
+        "javadoc": "88af48b4ee45ab03810d7dc4b746956acf36046566d39528cd1525f4ef6a6ac0",
         "sources": "45c80e3db73c0bef200220d850667f2768fe2e617cd1492ed9bcb89ebfce789d"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-csrf-jvm": {
       "shasums": {
-        "jar": "36a2a61da203eec8bff46626c166ece773841c3b8fa1cc0039fa1a9ec8a82260",
-        "javadoc": "991b211aa51062083c655d00687b881fb0e89602eef6779e77d40dfa2e3d723d",
+        "jar": "b413210ab577277b8c7e09b1d3c897d8e88c733dd03a0063af74a118d8cfc2c9",
+        "javadoc": "1b562dfa50292b3cf27fa1930c98e3e914655434708835b5d56e6745d3c0b448",
         "sources": "19dd8af58fe143b3857f9dfbaee630eb150306b3fb9fc302cd9a951093530449"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-di-jvm": {
       "shasums": {
-        "jar": "73a1ff38c9d613b610f5617c50d9fe24f1a4a4862d464f34831d69587188c6f7",
-        "javadoc": "629e703734e5d3394050007c67fe6f773bfeeb7f007aa39efe6ff17cec91cd6b",
+        "jar": "70268688026bc84b592e2b0897e61f772fea2a3e8466dc103e6c834077c695a1",
+        "javadoc": "01220d2bddbd982246822254f6ce7320e736e660ded1485eaaee9ec70d88b55b",
         "sources": "3016c59dc6346eca86bd06ae5bf1ffcd5800b1aa43881e896cf8cabc9b6f8937"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-host-common-jvm": {
       "shasums": {
-        "jar": "e23c287d83d377decd8b08c142c8e846814b7b45029833c17d311226116e9c0e",
+        "jar": "8028f55488b5e452a3dfea0b1e5ba0847463ad02351909c3a175b2f9aa2c4940",
         "javadoc": "c6deada2fac53b8ea6523dbda77597b128006674616f140f04df23264c6d1aa3",
         "sources": "8f1b77aa660fed1302454fd2a303ab07ab29a5d52029c98850cedff554c454f0"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-netty-jvm": {
       "shasums": {
-        "jar": "da3bdf81fc86f6129570132c04c2de565b963c8d748eaa8c42d295f79428bb49",
-        "javadoc": "24d35b10f1d55e74a96bea479fc04766beaa1ef85c32cafe9e0ecafd73d406dc",
-        "sources": "0f0d6e7910342cbf8bb7f9cecf5fe6a2b872a74c74bc10bb9c60819864031585"
+        "jar": "36ab99296e923d9f85d925fb602a9f9794f48ee3b67dc18fc75f635f2946d818",
+        "javadoc": "97f92bd59b557cc2faaf8979b5c4abbe7b4e9144881ee2967efff9b2e12ca2b5",
+        "sources": "29c0df1f90516ba08ac40f6429597804ac7fd6f42ef6af39b5312014054dd85e"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-routing-openapi-jvm": {
       "shasums": {
-        "jar": "b752c0dc144bd5921f7d6edf095fdbc7ecb0b1cf4e774f7e10a64e879c6b2d76",
-        "javadoc": "fe7ec422567e0733c16680ff3006850a65de0835826a1ad583ae45f3a4a0f7d4",
+        "jar": "1a5a0ebab4ed12fc60ff0b2f7f3e4edcc51f7b3a51184d483323d7bf2b99cc16",
+        "javadoc": "c106d3a768b5153b23bdd31228e218357be3b4aef3e52ccbe91cb75bf64e1536",
         "sources": "70e0484fade076cbb82a10b6cd914623a6e445632b354b36c64433afeeb89523"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-sessions-jvm": {
       "shasums": {
-        "jar": "ae04912ad16034c9fc83469cc2bdbe3b9b4d21c92e42deb835b95784e19f3594",
-        "javadoc": "8e9e324b828b99d7e21b186b32995507c16b1864a2592c666ec1b8051375aaf3",
+        "jar": "d648ffb403d04ae5fa433401c61b0daecf6942097a2e65a20a5ee1689500a590",
+        "javadoc": "1f2cd8b6d9cff908c5aa9f24a0d62772730e28834b59706bc92d624494fd1f95",
         "sources": "deb605aac4202fabcb083fe6b19aa0b5c087d5b943a4270f0db0bf083ce82112"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-status-pages-jvm": {
       "shasums": {
-        "jar": "43c425237efb6a0c1c07e9f14fe4e2905544be5f1b32fe8e912a03fbd9c62962",
-        "javadoc": "0f226b1dae5368dde116e2c012e27377678c5bcba51cb8fc1b423eb5d7c95c40",
+        "jar": "9bc38778a79a243e654c9d206be16ec517dcdf671464e7573c3dab191ba9ac04",
+        "javadoc": "305ad3b3f77c0fe01773e30abbaa67987832855299b0c917dc5826911e287399",
         "sources": "29cac07778fe00483f1a35d5ae1dd433a29ba9e43eec507f7bbe530a1498a1b6"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-test-host-jvm": {
       "shasums": {
-        "jar": "608ce4457e16c3344fdbca5e599ebbff67811f640837fb4e0346f659ac9f9b4b",
-        "javadoc": "34b35d0966b498e3d97d446744c515851d738fbe6e37d532a31f00a538550bc1",
+        "jar": "51c8512b9a17ed152339a4a884a21e255eb44036373617503634ac568b03979a",
+        "javadoc": "448ed04017188d2085dddf69a82a7c07493808ef63ee93d67a66dac96fd5a805",
         "sources": "db6056c5e5a2049faaa2f14150c32b5a02f4a9305fa9a43540d07aee7e99ee33"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-thymeleaf-jvm": {
       "shasums": {
-        "jar": "047fcf50d3b68e7c1a43ba967c115d0f2f2925d65c9bc9d3e295bcbd7ab28fe2",
-        "javadoc": "a3e21e1a1a2eb394318c8431be1e2bcdf70164bd6249810847c10465dd722e27",
+        "jar": "c4d0ee8f39a23ee9f00a7ee201f7f48e76a61b4632e987df087ec87dff9dfbd6",
+        "javadoc": "d91fbcd00960c659dbcaa297fc9b5154d1f99d7c1f6690d820c685e98a926d53",
         "sources": "7850b17eef24ecaccc31c74d31f5308c0921b60b69f419c999ed317f2eaca006"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-server-websockets-jvm": {
       "shasums": {
-        "jar": "58d843a1dde40f39082446a95aba014c2afe6970f91670cb57ea40a18f61d9eb",
-        "javadoc": "1abd63757a0685a8cbbdbe38df2e9b30afbcc1628e2451c11af84eec3404ea12",
+        "jar": "1d63a470cf4b2ab32b6859e84a68cf329a217daeba5319b530c33ac2c37b004c",
+        "javadoc": "869e56ff50680bfb19b94a9d3ced6c5093c84d8f02ff2f9615bfdd817e2f68d0",
         "sources": "bb1dd9335ca7cbb77a4aee0bb3ac1a7c533ad1b7cdddfb6e18eee0e45793aeac"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-sse-jvm": {
       "shasums": {
-        "jar": "365f54d957081de3a7c4d17937a9ece27ad8cc3140ae35a5e8159ea019508445",
-        "javadoc": "b877ddfc3b240f3d3a9fbc87d9682de9b89a41fe419baeb8baa7ccb1fcf5d995",
+        "jar": "ced1e08eaaaaca1aa6fc09f575c81025044604f038448d1105de478023f2ede6",
+        "javadoc": "083e7221dfaa10739bb2d0ffdf66c0e18e68a45b6f128ffe299d207cfea1b606",
         "sources": "18244ff2fe2bf8217f00328aa76164ef03932d37e19b221f2c30ad877d5bd13e"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-test-dispatcher-jvm": {
       "shasums": {
-        "jar": "9beb3ca21153b8057f367ff8ac2aa6502e942360bef21ec6b5578abd83e363a5",
-        "javadoc": "1ffff1d15f9f4e7b4fbfb28772085de3caa22ffd3fa58e68583eb8e4951e221d",
+        "jar": "eef6fa52850780e1a1c9fd90160c8f26f2e13668ae2c49acc2e61f75b949a07e",
+        "javadoc": "0494fd5fe45bd475858889ce061c296d48a6b7e322e22f69f6e27133477d49f1",
         "sources": "034cb86855aa996bc787a83924e6956337414884f45f8390b0316233e3fd6cfb"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-utils-jvm": {
       "shasums": {
-        "jar": "0df228f4d134facd49218a5a309fb20a16ff53759dbcdf52714b7129572beafc",
-        "javadoc": "60bc7eff926ffde3ddd507c8e96d1dc1fb54dbfa2d27f267b667bd59c2eab230",
+        "jar": "3958f64c15fbb42fe89b9d1cc4497bc6d84c1c00ab6e4eed75c78f308c4f4d64",
+        "javadoc": "6b3ee09dd4036ca4426b45d841bb58f464630b46d6d8aa010462d907474d9a8d",
         "sources": "8148a93a9992f1b362d85751f79409897e0ef5e0aa79c0e79cd997b4d64ab3d4"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-websocket-serialization-jvm": {
       "shasums": {
-        "jar": "d8dd32ed720cd6f940ef5df74a9f081a42c6c537e6b0a3762bc79f68730d868e",
-        "javadoc": "2d91273e902a23c0ad6810a6e0eeae1feceef3a118985a4ad4a49e0580f14b43",
+        "jar": "92a526b7e9b9a7e1acbc8539f84a3b6d69505365465991373fcb5212596b6d36",
+        "javadoc": "f7dff1a937f6617ac3245fca51b90d6ae90ec7c9cfec36efc0d5bbeb615ccb67",
         "sources": "028ea4fb0b1bf9e3bfadc977ee7e1fa71faffe93f4df70edb2e040394249f538"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.ktor:ktor-websockets-jvm": {
       "shasums": {
-        "jar": "58a3b887d3f220bfcf1e6405386409dbc8eccc5072ff9bb1e75c70cf6388fb2d",
-        "javadoc": "a4eee7bb6cfc0048cb3c512078e3a801167844dba1bd07f22b73fd52cd87cf57",
+        "jar": "39fbbc87b49595b2dbf061ebfe2c42657dffa0958d243a81f87e7a7f0c21087f",
+        "javadoc": "9ae8e35763b4a2bc7fa79514b6dfa64773ce51b3c3619eb76bab7a0f2277d243",
         "sources": "43d9daeb4986b09606bdbada32f0332b1e8f2e2d26c3c57cf427fce9f262f1c3"
       },
-      "version": "3.6.1"
+      "version": "3.6.2"
     },
     "io.netty:netty-buffer": {
       "shasums": {
-        "jar": "0d249178ec0204b35a6ad3e5ac8a6c2ecb3eb496c6cdae40b8eca4fa3cb6a0c7",
-        "javadoc": "056c862508ec33ede044b071de1dab9cbed604a59634f2aee42db4f014a08534",
-        "sources": "9028d0c6be13d77d4520e8bfd812a85242886a31901242954cdb5381a2e25768"
+        "jar": "794136fc6be78e44a286c2b1420a182e135c6d06eb8c397030c1551ee50acccd",
+        "javadoc": "3c22887c4e5fd6d034bd3bb2ba08bf3d740bfad66db8d53fafa86b881bb6b078",
+        "sources": "36c1869f58c24167180546acb933749bbe92391834eca219d3a155a719d21f26"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-codec": {
       "shasums": {
-        "jar": "ac76f972446a2f72818441f746d0e73c58519a4687bf680d2b687d7dc5e28e2e",
-        "javadoc": "8f3a5e69f4e0618ac990f76cb217ee5048efab78874615d672d1f4d00e82a655",
-        "sources": "8f3a5e69f4e0618ac990f76cb217ee5048efab78874615d672d1f4d00e82a655"
+        "jar": "f6616d7c26c6198c7fa3d94e20a1a0d17e8ef9fc2433de792f4009cf38b00c15",
+        "javadoc": "1506a304a30fca2ad116814309f5498882ba24f1331d6c7c7d00ebf94595fda9",
+        "sources": "1506a304a30fca2ad116814309f5498882ba24f1331d6c7c7d00ebf94595fda9"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-codec-base": {
       "shasums": {
-        "jar": "3b92bc3b7d231fa6f4889b2b9281cae6b634428b8121fb1b9b5fccba1543d352",
-        "javadoc": "6bcb6fb9fbe103a7254127d00d7b90d152206281e485af5066bd6bfdac977ea2",
-        "sources": "6ceeb96652e02933159e23de5d86b84d82353f3492c2e56e45a5707f006d1453"
+        "jar": "5a66da26b86d7eecedd9e0d8fe0e22ef1733bbf873e476cb9b860afbed22210c",
+        "javadoc": "a815f24d8598c4f47e484026e8b9d0a0e36d909bcc06a389a58eb63d7d971d47",
+        "sources": "4524e76d427e3caa2d64d1793c50790b9d37d135881d157b8d96509cc0eb8330"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-codec-classes-quic": {
       "shasums": {
-        "jar": "542e718fdd8fa4f6d57bef9f91a5fa01200940cb8b381fd4c21fb5c170276c71",
-        "javadoc": "24a6164de8e7165c5ce42e8e3269711d11728ecb20e447ce610608cd813addab",
-        "sources": "561ebd51eb7a4d33d4a8886d39b0c5e278c9c2049ccf1b7c5c62132f46f63b38"
+        "jar": "eb558b7906be9f37cfff0ef71acb0865aa3b7cf2e52ba0a646e6e79d487d1711",
+        "javadoc": "50c94b88f8d7bbbdd336f01c66f0d4a2b4cdc14d8d4aad5378b1e387fe86f8f4",
+        "sources": "e7a91026734a915f95cc798c3d07f876f1f1c9a8e4856899fd3c08faa12091d5"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-codec-compression": {
       "shasums": {
-        "jar": "425b287a1f36986a5c8edd76379a49decdf99d284f3454f3fa607a073bfb2c18",
-        "javadoc": "112113c97ecfb1273dcad7b1f9c08034778976004baaca9a29c52c483be5af93",
-        "sources": "ba92c60e168243ca415b7221c6b83754f77d654e719a2368bfd059d92fb9ac4c"
+        "jar": "7ebae4ac80c01e2d279d0e50d377bcdaf0cf8f2f65797e0578afc810a66ab57d",
+        "javadoc": "637862b76cd24c23c26f9ca405e29559e776fb74490083e5745bd3d203971688",
+        "sources": "179e9deb63e784017d3e8e0d294d03a738da46ad740bbf62ec38dc3d7e0636c7"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-codec-http": {
       "shasums": {
-        "jar": "a5bde91ac82ab90579df6559c0bd7ea6ae37460e3f18116ab4122194283b3669",
-        "javadoc": "d40c4697201bf216f792f91703f8e866548cf32f8197442b82f17a0e8f8b1e4b",
-        "sources": "741db7d729dedf51a6a98f577fedaf658001a74940d215028a9b6671d4eb3cf5"
+        "jar": "d08b0d473c48c61ebb2bc4d145111fa1777832aee4d2be1024891e904e36eaf5",
+        "javadoc": "82b47933014a6712ffd7539c533f9805838665bbda455814078e6ba173789e91",
+        "sources": "940bb861827decaf8d194740b14611b788142171ea5b0c89fdc05b07dd2f9914"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-codec-http2": {
       "shasums": {
-        "jar": "450af97424cf58d2d72ad4d476d9e290f2fdf69fa181c289a6e6dd176bb86a7b",
-        "javadoc": "a0e7915e8159f28ce3b9739f89b0998835a77c819686c7c49587a9b02ff2db6b",
-        "sources": "c1ccc67b32aab6e26c7cca2162d4f5b37d7e6c8512ace31e7b16885d343a5b44"
+        "jar": "168790c8d10d2e7cc53fa08906162e3d6c23b4528e7d062eea328d4a281484c6",
+        "javadoc": "21cdeae166b7009912844d2c32b0ebd94663dab80beffd7a09d8869ecc3a3b8a",
+        "sources": "8f5a23fe5ea32b0b45aad73af1e19a563d8176588a8a0c938c78332726ca1594"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-codec-http3": {
       "shasums": {
-        "jar": "9fcf9873e31b2899c407b42d320aaf6afeb69807e63d9a865c391b4339fa24c7",
-        "javadoc": "abcdafab826ee2b9fb865ad9b57047927887021fdd1f608c87bcce971ebe935b",
-        "sources": "0d02f191087cf9898148d4904bee2db49ce62b3cffc8836393336211ab73d337"
+        "jar": "9d3698b9787ddb46226c3e3e4d1d51415503b18eb3be9da19b4918b4cb6e63bf",
+        "javadoc": "76bb86e9ac289df42ff4e6d4b0d354abbebf0b390aadc816166f48acd03a865e",
+        "sources": "c4db8f649069376e75681e33ddd06f14512940478e25f01321df1059d9f4d93e"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-codec-marshalling": {
       "shasums": {
-        "jar": "ee5ffed638da6b7e2b4567559bd5f78b18f635cdaa4f3b6d23aa27ccf6cb57c2",
-        "javadoc": "2942c6bd0079c5797fd71d6de65b6be2985fe5e69443822991e941239025e6f8",
-        "sources": "c6d8d959a1639561ac7e55f80d69a020a91a5f6ee2a455cde9d04a215ad6c746"
+        "jar": "49ceb3f4f29f7f29a9acbb31b134b1c886d8fb843278d8dab530bf83cd6dfd0d",
+        "javadoc": "f04b5018608e4b4c35f4d9744bf99863b04d408e6f6c33ed5ec4644d000300bd",
+        "sources": "1a0ebe57e28190669efb8f3199c8445d6706ba8833ae6c35c060886d745b9956"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-codec-native-quic": {
       "shasums": {
-        "javadoc": "705bef3f3ab00e16d05c2b9002e022142385b58366fd0a475cad001e1da89af8",
-        "linux-aarch_64": "350ba4c87cb8d2066d895f511605e1479da2c25e2bf5c2cf5dcb4cd34fcaae75",
-        "linux-x86_64": "9225b069850e2238126359b6d3ad00df1c8c528ce5123682b8090c09ec37bdbf",
-        "osx-aarch_64": "a6b5bee555259e6b955ecc45f0425a000332d35d545a9a97e5730f0e939c0065",
-        "osx-x86_64": "d8c48589adfafd798d1c4b3996d9b19dc7bd9f1785524b821388e2db73a52dd2",
-        "sources": "ccd664bff8dec4b9ee561cb9627c1c83f585d732908fc565bc220f7556036a0f",
-        "windows-x86_64": "1540888c76d55eff98899d7f1cd109fddda137992e170ee4096871886e15f4b8"
+        "javadoc": "204df8eb5d05b4b0748993c0aff14602652283a8f1155751f48fa1a8200ed684",
+        "linux-aarch_64": "14d096f65bf5727bf2abe6f5cb74a8d1b85e185e5956235ee9ebd51bc0c7a89f",
+        "linux-x86_64": "6208c52346d7802b43f4d523dce64d25053c64d53e857d5e9ef43af046db0a5a",
+        "osx-aarch_64": "794da379e32791394ef1eab5093179b267e31418be7dde5988def345c88181c1",
+        "osx-x86_64": "76f43c0c3abebc083b764376d224bab76e0422023f44d3b93298594571c9ef21",
+        "sources": "65d7d1d423cdf98ff028111ba044e7ca4822c4f2c9af15c1ae188c3a915b404d",
+        "windows-x86_64": "d99b1946e93e278c52af3f049c20703b705a7f51f37badc8a6c0b951321dd10e"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-codec-protobuf": {
       "shasums": {
-        "jar": "44b2fcc4bc1d6c01edafe6ae6c8a7de7c3c5bad59697a93b6b879a45a78a5387",
-        "javadoc": "1fb8f8f6d63fe908900b26aa7749c762e62812b90efcfcd77275853b7ce3f875",
-        "sources": "03b8b23cc91f088c9075da60d7f43d9c42710b8a815b1428880b5ee90f0aab6b"
+        "jar": "dc995dcfc841c8593c482604d38aab0fa414e9a7c8ea49dc36ebf188064a6470",
+        "javadoc": "5e7d0f3578f8aef9c45ba2a5758a9c223aa644e938ecdbe3ffa51b7d237e80cf",
+        "sources": "1853905a6ce4198384ebbe4839df45ed5133b2a63472103f21c7e3897b6c5039"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-common": {
       "shasums": {
-        "jar": "502aae2a6680e9bca3558a3fa098f06dc4d87340b8b714e925a6d690871c092a",
-        "javadoc": "d960552fe4902fc78c6fd4a761f97585aca63aecefedf5b4759a650e6a32db7e",
-        "sources": "1031986cface34d2b85c956358e30930633e2be8dbccc0082786c88fb7fa6f1d"
+        "jar": "5807fef7eb619bc0a5d1c0e6c83199ea9bca8503203a3eb73cfdccec2d215743",
+        "javadoc": "43f70d814a726253136b5141fd3c937c4eb6405188ec1e7cff6b00b5873ca27a",
+        "sources": "e43ff1befac9e534dfd1ce99db6dc74d1317fde27b3e786371e471c69e4d9f88"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-handler": {
       "shasums": {
-        "jar": "4df11c7520b556c5e2c84b939182699d48fcbb09e97a6bb5e1c0b6835227d126",
-        "javadoc": "60b0a07b19714ed3474637847f8be64dc129d5bc3cabe37b703f2e61ca1b3773",
-        "sources": "aef5ab6dff6ab194ba950a07a32d0e301adab0e3323994e5a7d52b575089ac9d"
+        "jar": "211dbbba074298046b37f841ad9ca89ed91968f6b9e97400c99ab4e6177b1f96",
+        "javadoc": "8446b65ed0d0c34a5482b2a2697927e4e90c6dce85d13776eee88f3b586fb07f",
+        "sources": "b86221a443145d7a3ef2fbf202aab4bb1857e9662c64cf85ba1c5ba835019fd0"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-resolver": {
       "shasums": {
-        "jar": "7a4b599b9c0c29a505d3b7311f142df883fb27d0f67495a7cbaf533b0e456623",
-        "javadoc": "e16ed8fc2faf318b79cb6ff649eb8125710712f5e1321c7666efbb6dc52b7b8c",
-        "sources": "4664feb4826b7e7a64ac31c1478b2353956e6f008782242efbf0617f93afc53c"
+        "jar": "cb7a6027e4f366fb28dcea7e1f7088ca16bd23c2cc38e8ddfdac77a77bd144dc",
+        "javadoc": "6c9f3aefffa612b0f3b6f24bebe7b93dfe17fb83bd1beb17f28b70c9ace20281",
+        "sources": "d9e1a998ceabda6453668e34345f5f1c9633046a3394d7deff5441370b105142"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-transport": {
       "shasums": {
-        "jar": "d2409ce3a735cbab4188d0ea5d82abed823a6a07a8389f49af4a9e1243a562bc",
-        "javadoc": "8a05d37d6ebc5574303a83b6cb221d9ae831055b127ae2003931819c7e67f218",
-        "sources": "df26e134f607686089a07679f8265316dc9c87e6c1d70608473a8c098a6ecbbe"
+        "jar": "ff4f1f8158c714c1b485ef10cf2456fbd3c1b2930256b70287aeb7dc3ad94783",
+        "javadoc": "36d70c1c7afdadf013713e494552d4181dd6d6d28bfd331c0bfd51088ca7ee4e",
+        "sources": "43dc1a7f6b3fb6b84da079983e5d30ee4792d1bf0a6d96a6e633671495675ad3"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-transport-classes-epoll": {
       "shasums": {
-        "jar": "4e21d8a2e3429d9de967a716d58119f57585786bd2f7213bf5b27770425269de",
-        "javadoc": "c4e661f97390ec097a9a36eca3c7f3fcc191dcf7fcac53ee41061b5d079c5792",
-        "sources": "15c185de3c8cf2e8a2bb35c87fe668ac1c3456f477b7fd4730b3df40eea9823b"
+        "jar": "814438f990be4eddb997f4bee67617e19bab8554d9ee2c7bd8c9c8adb970bf69",
+        "javadoc": "5bc4e19cbfe7aa01e50884260de38c3fb86c2b30e2993f27b9d6373aacaad298",
+        "sources": "30dc6f46131329ee396da4d243f47f3f3ed3f05fac11acfcce2d017a3a20daa4"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-transport-classes-kqueue": {
       "shasums": {
-        "jar": "f0b2dd4757a22345b0b28e2856dc7ee44e5dea256cc520ddc27e4dce4ea9efb3",
-        "javadoc": "ccd4824604c8cbe8c27a4b9df3d33d2976529991a6e8b4cf00a385c56374d3f7",
-        "sources": "5d2f7036049471d1c54ec3699234e9d26aee3e8fba4d14014e59b7877e764baf"
+        "jar": "62be6151dfb8a76a3902e2f0b7ce410482e91015e8ecdc89ee9e0944c30cf6eb",
+        "javadoc": "99a86ac2bfef23972c36eb65fc4464062945a03a912b281cabcada72b1140842",
+        "sources": "821fd666e3110b9d65252eabe7d597cb11e8cd068425f660f3638e8497e0cac6"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-transport-native-epoll": {
       "shasums": {
-        "jar": "2ec723390beed7009d1083fa9890fba35ecd13fa66aba47dbf385aa134b91dae",
-        "javadoc": "425c748aa6ded3e9e9e2d6cbb6f8e8df21d6f73816c64da803cdd38e116be671",
-        "sources": "d0f3868204f2bfb1e03486d2a54476be1b1895dc8b457fa8640e03dbe0f9b78c"
+        "jar": "8a7080ecc4a54e81a5dcbfdd375b0eaf88e423028ebbd6409af4ba376fa79618",
+        "javadoc": "741b5e6635a527ec5ed06903ffa25dbff99b05929a0be3ebed84cdf3fe9b09f3",
+        "sources": "87f12312ff8c078ad7f98383ac116cb383cf77001933f0e6908da4ed05b8572a"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-transport-native-kqueue": {
       "shasums": {
-        "jar": "ee387808689fe8f1ea71c0e257e9944d0d6f30725da0d43abfd7074ba8875a63",
-        "javadoc": "d839e4116cded561df8dec002c6cd6adbc34b134b00035cf956c4ec6b5a03c8c",
-        "sources": "e162e1f3edd244272832c20db5668954a8cae918bd7868e5359563b529a581d2"
+        "jar": "c904a78bc46744d9d71b665282112cde876740570f54267d72ef40ae652eb8e7",
+        "javadoc": "652a5714b9cdc200cbd42db67866aef78dbb79a2e75b0b27c44d6a0be4dbf088",
+        "sources": "f69b702ecc024cfdafd327a027ad776ff28734da42c8400bc210f1e44af2f321"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "io.netty:netty-transport-native-unix-common": {
       "shasums": {
-        "jar": "e01aa467b9104de54a57c08c290f70b22e53ec97cf5583c87c112170ef5832cc",
-        "javadoc": "29b657502e59ea8869eda213ef0b55f3f6a035f328cf075bebe9f4a14248dc9b",
-        "sources": "f2d2503822aeea34087bdf7a817b266f3604bee2e61c9cf5dcbefe50a9a5689c"
+        "jar": "6f600d5cbd3ce39e50680de66b00d7e6a9652dac7d08a5b022101d717cb7fb52",
+        "javadoc": "67718d3cb92a9c4abdd8c9a99253a4c5bb2b6de32049252d42014a469c4d36dd",
+        "sources": "3d9906bff4df25e298c237f91761015b480dac0406a77faf96f931a34dfe77c6"
       },
-      "version": "4.2.17.Final"
+      "version": "4.2.20.Final"
     },
     "it.krzeminski:snakeyaml-engine-kmp-jvm": {
       "shasums": {
@@ -1124,35 +1124,35 @@
     },
     "ognl:ognl": {
       "shasums": {
-        "jar": "47fdd450407ff09b57df02f466f9b4c7d32818962d65f9d98e445c8b4d047603",
-        "javadoc": "10bc6b5edba55e2bd6f88e482f81868a852eb4d9ebe65531c9c81673078da2c1",
-        "sources": "389df54173ab6ba1d593de08f188d297a63358c10d2bf88cd7b4d89badcd6351"
+        "jar": "9929910f6352a6bbc188e945ca88342964b55a1b956296bf65df55565b45f0e8",
+        "javadoc": "ac02175b1bb5cbbae18c70cb19a764ead2ade0f8368284556af17d2f5ff8ca19",
+        "sources": "c9c73e1301e28df383b187565a1ba00912df223b8a59db6840cfdf8ba955f2ff"
       },
-      "version": "3.3.4"
+      "version": "3.4.17"
     },
     "org.apache.httpcomponents.client5:httpclient5": {
       "shasums": {
-        "jar": "bdef5f8841145cd76c4c605ff301bc840eea0d5292332b7b892a93316c0d8ee1",
-        "javadoc": "a5927394b3aca128342316b53769845737291b97a149e4335a3c425e2eab4e06",
-        "sources": "6739ab6a3ef576236c784efd94767248b2aad5549d433ff3562f3df76fabeb83"
+        "jar": "a10b555f7c85a720d1011a086d679d854b155816cde91a40198cc98c2b0867e8",
+        "javadoc": "096c6f9d912585337dfabe2159f0266b228e8fb042c5ab4094adc39491297e86",
+        "sources": "5bd4465cb4fe59f1e5829e9b285570d790d5574ad12f82b60f2f469c54295f72"
       },
-      "version": "5.6.4"
+      "version": "5.6.5"
     },
     "org.apache.httpcomponents.core5:httpcore5": {
       "shasums": {
-        "jar": "18bfbbabb478dfb67f31aeaf428c387f3c3df654582e1309f708ee1f3086830a",
-        "javadoc": "830b61b597e7e145a92cc795b490ede7e86a7386c5b0f1f872b7a51f92d6e527",
-        "sources": "1039d1c7d5f09d48fdd684b8268abfd7206648e9939930cccfe88b6b0d36c741"
+        "jar": "b08e3c3a440fec2029e89980134c7c787dd6796454641ad1eafb81478d7e8b0b",
+        "javadoc": "a44240e2efd7314c0c467e80e21cc83c70239b3e4db29065ddba0c1500bc5cee",
+        "sources": "932c9cde70737449ec7d57d312d383cff4abf0a0d3570717bdfe22fe889ad509"
       },
-      "version": "5.4.3"
+      "version": "5.4.4"
     },
     "org.apache.httpcomponents.core5:httpcore5-h2": {
       "shasums": {
-        "jar": "c7db7026b8e2dea39132b04a6069f6671e2858309b20a146ec5c7dd6ed73a0b6",
-        "javadoc": "8ac9860044c15f7e2cf58ebb54db5c074d59d530c34748864c06d65e9a5811c7",
-        "sources": "ca7bc36ef8d56f17fb5455596d9dd38b80f8eb8931f8e4e167868356458625fa"
+        "jar": "9a61441889f9b222ce99581977cc549b4dfca7ac9d2841582c1e57a31fa65b48",
+        "javadoc": "de31eccee3e4f4f812eb56e9ffb66bd1c3945032bebb6ed8dc219b361787d652",
+        "sources": "2e5a6813d6ce5ab0268e5a16e303e47d0f92597eb1286a13d96509ea07519ae4"
       },
-      "version": "5.4.3"
+      "version": "5.4.4"
     },
     "org.apiguardian:apiguardian-api": {
       "shasums": {
@@ -1164,11 +1164,11 @@
     },
     "org.attoparser:attoparser": {
       "shasums": {
-        "jar": "75dd1c045492bff8e1963aabb28bfe903c2064e11e27fe2f0f0aff1ad3d84476",
-        "javadoc": "fcbe8b654dcf8add07573ab8e24fb66217031bf04743336ec9370e5e0b8e9667",
-        "sources": "c8b1cb95bc65c4c13cd507b4e9f6dcfe20dcc0b841bd948890720e5a8df2c81b"
+        "jar": "8e85ebd7cd6a3e894c8745fe30779943c1d0a6214201f9a053238fc82e9893fa",
+        "javadoc": "5938fabd7f883be1438961bce734ff48896ad29281aac3bdd88219a0fabc1cc4",
+        "sources": "4969cf88419fc52d4938d586118d51ef1cb1b5dee170c7a94642d14b1c1382ee"
       },
-      "version": "2.0.7.RELEASE"
+      "version": "2.0.10.RELEASE"
     },
     "org.checkerframework:checker-qual": {
       "shasums": {
@@ -1204,11 +1204,11 @@
     },
     "org.javassist:javassist": {
       "shasums": {
-        "jar": "62d4065362e8969ce654f2b5541de1efb5b5bca6c146dbd38a595ea4df64cd31",
-        "javadoc": "b8653bb7c0468a1598a82e70cbeff0bc85eab6cdd0ed253a29317b00ab1d76f5",
-        "sources": "bde9d2b32c4f1a929eba077551f4741dacc25f68eb52f455583038b9e26a9c5d"
+        "jar": "1620478adc5f4d2eccd356e59513c270f1508bed53ce75deffb3107b7b43db2c",
+        "javadoc": "6837e1b2a444955a3dc3b6276fbfd9a0263e78d8a3c45f007e09349cd6dc9db6",
+        "sources": "0fc968dc9037a5d4f52477df5bce4c5e31aec385c7b134b45016f0c2c59cd26a"
       },
-      "version": "3.29.0-GA"
+      "version": "3.33.0-GA"
     },
     "org.jetbrains.exposed:exposed-core": {
       "shasums": {
@@ -1324,27 +1324,27 @@
     },
     "org.jetbrains.kotlinx:kotlinx-datetime-jvm": {
       "shasums": {
-        "jar": "c764cb4882bb30a5b4279e07324ef60ed4f82f23a7bb420ee62550266d0f6162",
-        "javadoc": "08c90799c8e6da0338b52fb2275a8cef956b8eb878fd2a71e214a24eaaded71c",
-        "sources": "d2d3e8cf389ab0f162c61a2cfdaec488fca766ee16b8da12ac81bd5d53500de2"
+        "jar": "cf9cdf7b3074044657a1a80bc1bb5280b58545a967ac7fe42b1aa3cf93305714",
+        "javadoc": "f38eb77006620fc05322ed49da287f3f266e1375a2feabb627ac10f814788d07",
+        "sources": "c9b064d79c497897174feb81252d048063c038a363dcdc8559a397c1ddc693f3"
       },
-      "version": "0.8.0-0.6.x-compat"
+      "version": "0.7.1-0.6.x-compat"
     },
     "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm": {
       "shasums": {
-        "jar": "8589de0b7c476bfdd02a24641685f609ade72f5e595cf2909c168acdba7e6ba4",
-        "javadoc": "7ebdb661e72d5e8a5e427720fbe0c77c37b077292244a2fb4f9efa9ee96d6ae9",
-        "sources": "483e02a686fbbba255eabfdf6b35e1d6408c8504c5f75e40f3d5e0a5d998a50c"
+        "jar": "1fbdd7ff70ea386a55846ce1fe3d8f6a80b315a9d75ab1098b5ee87e942b1a0c",
+        "javadoc": "d10e6cb57b6dbb8185bcb846bb9dabf3d0e3310437335d322745cbf6833a5ed4",
+        "sources": "bcbda5d93a97c393277eee389040a65b2678c382278342ba1c7186cd037e8954"
       },
-      "version": "0.9.1"
+      "version": "0.9.3"
     },
     "org.jetbrains.kotlinx:kotlinx-io-core-jvm": {
       "shasums": {
-        "jar": "765d8851d8ca694706931331b92386844800867e041b720f1f193dbda874d370",
-        "javadoc": "506bf5d161f6814c4be25e5e56419cb526a7321993f4bed39dbb77d2ba9c51eb",
-        "sources": "7d312485ba44ece3b874003829239fdd25c91ce8837b2956b741920dab24dbc7"
+        "jar": "a10e0a56aa4f0b3a1381d6747f493cd0fe0f1089a66175790f268c468327816e",
+        "javadoc": "72ee9fb088777e8a3801a9879a1fbecb71d0ead45f51456be5e8895dff0054ed",
+        "sources": "e39f93e66b2d1e108f77b55d95a3c452452a8bdd7c2ac39c6bfa72637af0b841"
       },
-      "version": "0.9.1"
+      "version": "0.9.3"
     },
     "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm": {
       "shasums": {
@@ -1484,35 +1484,35 @@
     },
     "org.postgresql:postgresql": {
       "shasums": {
-        "jar": "73914527305a40cce504b0d3d90b23caf565136912d607ae8ae7c5895512332c",
-        "javadoc": "0e3abd98970e19da586f42ba995bfce9c979713f8ed51daf34ad0bdfe3b7c4e7",
-        "sources": "c0cdfff01ebb10cc05f57d43bc16b9c9cad0c92bbd4946fe41a389cf57739193"
+        "jar": "9776fca62dfc84f312d5c1aff9791f6f3cf56d518a8eca4a3a8dca7a95ef8881",
+        "javadoc": "3cc95cec36a91e5313481abc6766af535baf6f823cf70a16d3ecaffaa9e644dd",
+        "sources": "7005f8e282dfcd38d0af5dc35357fdffe4c0a9266befb05406016e971735b8d3"
       },
-      "version": "42.7.14"
+      "version": "42.7.15"
     },
     "org.slf4j:slf4j-api": {
       "shasums": {
-        "jar": "e91ff6d720609e7a194ffe758c3ed5c84e798617ae07b0a0f6a4fe229741b4bb",
-        "javadoc": "229dc39692018181f90f1e54872427907586a0c74858671f526814ff23c5d9cc",
-        "sources": "5653861a44b3865dd6a2d42c0a7c953568c06c4e36a9b172328d0341e9aaab41"
+        "jar": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
+        "javadoc": "cf89e953d042b59c0964356ba5c7e6ccda6cbecea476d30d54b3c14f192a65f3",
+        "sources": "565e509928d095e20c5d93ca5e3a528e98fc7410c3ca4e84b05ccfadf21b40ba"
       },
-      "version": "2.0.19"
+      "version": "2.0.20"
     },
     "org.thymeleaf:thymeleaf": {
       "shasums": {
-        "jar": "4011795f8494dd69e764b7709443dd13d3068ba8ac37624f61d7084f4429cbe2",
-        "javadoc": "c65d594a5c97c1c38c3bb28789141353d25ea6014de89cf3b36aa1c4bb798d84",
-        "sources": "edea3a6715df4e3552de2f673da39db42a1a1bc70c565baae3fdf54ad33fd66e"
+        "jar": "3b10820d4b81f227c26a77426b376197fe2d2572dbae8007a7c48227a3cb5c02",
+        "javadoc": "6401ad4791cb90409fb872e78d65ce0a7d498df74d33efc535893fa47f1ff4de",
+        "sources": "280c7346e10e7e2a05bb6e553cb87f7c554036f673192fdfe74afe4eefc26046"
       },
-      "version": "3.1.5.RELEASE"
+      "version": "3.1.7.RELEASE"
     },
     "org.unbescape:unbescape": {
       "shasums": {
-        "jar": "597cf87d5b1a4f385b9d1cec974b7b483abb3ee85fc5b3f8b62af8e4bec95c2c",
-        "javadoc": "cf6542902d2606d459e5ae3abae0d3a28f840f6a267aaa0cc719350d04df2cec",
-        "sources": "da8928dca71c08097688c6c8ec8c4543ca6e5e78d07a43b8bca62a0fc1253a81"
+        "jar": "b02195dca9c3b83dcc74234f25ed7eedceacf8f75904f984bc54fc4bb0e926d0",
+        "javadoc": "6f6de3b7deac83d282f0bf3917f21a5a553dbc0dc46f91a64bd621304f6bb1d1",
+        "sources": "aadef3ace87fd28532a3b2ad882bc925561269cbe2f4380632d770955ed5c5ca"
       },
-      "version": "1.1.6.RELEASE"
+      "version": "1.1.8.RELEASE"
     }
   },
   "dependencies": {
@@ -1903,7 +1903,6 @@
       "io.netty:netty-buffer",
       "io.netty:netty-codec-base",
       "io.netty:netty-codec-classes-quic",
-      "io.netty:netty-codec-compression",
       "io.netty:netty-codec-http",
       "io.netty:netty-codec-native-quic:jar:linux-aarch_64",
       "io.netty:netty-codec-native-quic:jar:linux-x86_64",
@@ -1911,10 +1910,7 @@
       "io.netty:netty-codec-native-quic:jar:osx-x86_64",
       "io.netty:netty-codec-native-quic:jar:windows-x86_64",
       "io.netty:netty-common",
-      "io.netty:netty-handler",
-      "io.netty:netty-resolver",
-      "io.netty:netty-transport",
-      "io.netty:netty-transport-native-unix-common"
+      "io.netty:netty-transport"
     ],
     "io.netty:netty-codec-marshalling": [
       "io.netty:netty-buffer",
