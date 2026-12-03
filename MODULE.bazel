@@ -340,7 +340,7 @@ git_override(
 bazel_dep(name = "rules_angular")
 git_override(
     module_name = "rules_angular",
-    commit = "a6e335c5a0f60eca994bf83934d3fd1b33c186f0",
+    commit = "dd51f6a05409edc1a1fdf385804c83ab77657518",
     patch_args = ["-p1"],
     patches = [
         "//3rdparty/rules_angular:fix.patch",
