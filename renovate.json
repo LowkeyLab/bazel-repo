@@ -218,7 +218,8 @@
       "customType": "regex",
       "managerFilePatterns": [
         "/^MODULE\\.bazel$/",
-        "/^tools/format/BUILD\\.bazel$/"
+        "/^tools/topcoat/BUILD\\.bazel$/",
+        "/^tools/topcoat/format\\.bzl$/"
       ],
       "matchStrings": [
         "rustfmt_linux_x86_64_(?<major>\\d+)_(?<minor>\\d+)_(?<patch>\\d+)"

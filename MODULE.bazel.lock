@@ -74,7 +74,8 @@
     "https://bcr.bazel.build/modules/bazel_features/1.50.0/MODULE.bazel": "2083ef9c7a469f520890483ccf8e0189d6e71e2117e7752e15e6554433d5ae3e",
     "https://bcr.bazel.build/modules/bazel_features/1.54.1/MODULE.bazel": "026b77134bd460e2ca0f44c57f4f3a3a8593f27a497b4ee98336e065047834f5",
     "https://bcr.bazel.build/modules/bazel_features/1.55.0/MODULE.bazel": "6cd2e9a25e1f28957c87c94ebf7a5a730d2312582d97c24ec1e1e9a5e6aca596",
-    "https://bcr.bazel.build/modules/bazel_features/1.55.0/source.json": "0bc67827e4a293029523788d7c0099a14fd6e55ec44f539731dad00edf9c5ddc",
+    "https://bcr.bazel.build/modules/bazel_features/1.57.0/MODULE.bazel": "2e55e441cc5d6a0963ab56e05f5cde72d5dae8d01c1f4959efadf0af7da2d0b0",
+    "https://bcr.bazel.build/modules/bazel_features/1.57.0/source.json": "7ae140a351fa66825b65a296c8958ef606a8d2df36814515575d0379802bd2cc",
     "https://bcr.bazel.build/modules/bazel_features/1.9.0/MODULE.bazel": "885151d58d90d8d9c811eb75e3288c11f850e1d6b481a8c9f766adee4712358b",
     "https://bcr.bazel.build/modules/bazel_features/1.9.1/MODULE.bazel": "8f679097876a9b609ad1f60249c49d68bfab783dd9be012faf9d82547b14815a",
     "https://bcr.bazel.build/modules/bazel_lib/3.0.0-beta.1/MODULE.bazel": "407729e232f611c3270005b016b437005daa7b1505826798ea584169a476e878",
@@ -85,7 +86,8 @@
     "https://bcr.bazel.build/modules/bazel_lib/3.2.2/MODULE.bazel": "e2c890c8a515d6bca9c66d47718aa9e44b458fde64ec7204b8030bf2d349058c",
     "https://bcr.bazel.build/modules/bazel_lib/3.7.0/MODULE.bazel": "d7c10ed67f0f7f1fda179db8f86c22642581bd614882e1a50545fbe069525173",
     "https://bcr.bazel.build/modules/bazel_lib/3.8.0/MODULE.bazel": "ac892a5b9b1d6b755c915f1e82663cb71ebffb4183d57f95c6507fafc2cac53a",
-    "https://bcr.bazel.build/modules/bazel_lib/3.8.0/source.json": "45eb621b9efa8fbc4c1c9f2ea484fc0e330558a1d8e120b063f7463363adc854",
+    "https://bcr.bazel.build/modules/bazel_lib/3.9.0/MODULE.bazel": "d308e9b0ae9b3a53f5fca2ed2f8b5cd743ea8922ab1a96c105345b73b44db1c8",
+    "https://bcr.bazel.build/modules/bazel_lib/3.9.0/source.json": "757ae2c886e4a5901cc2e11b1920b9852c774569520ad94c069065aa3889dd16",
     "https://bcr.bazel.build/modules/bazel_worker_api/0.0.11/MODULE.bazel": "fe09a8d3fb25c95414249f72cb0936201bf7e3c3f0e302175b2fc81e68bc6069",
     "https://bcr.bazel.build/modules/bazel_worker_api/0.0.11/source.json": "7867c70965fccd202c57796de69fcbdf0555da34e3b09a14b06d74afb0f2f26d",
     "https://bcr.bazel.build/modules/bazel_worker_api/0.0.8/MODULE.bazel": "396c1ef53835aafe3d42ce6619080531ee770648303731f16cfaa33fa056bf0c",
@@ -115,8 +117,8 @@
     "https://bcr.bazel.build/modules/jq.bzl/0.1.0/MODULE.bazel": "2ce69b1af49952cd4121a9c3055faa679e748ce774c7f1fda9657f936cae902f",
     "https://bcr.bazel.build/modules/jq.bzl/0.4.0/MODULE.bazel": "a7b39b37589f2b0dad53fd6c1ccaabbdb290330caa920d7ef3e6aad068cd4ab2",
     "https://bcr.bazel.build/modules/jq.bzl/0.6.0/MODULE.bazel": "26ec5118e66a55fef36f8ea39d6415d55fc966671fe4d61a6b9ef0cd6bc7b6a1",
-    "https://bcr.bazel.build/modules/jq.bzl/0.7.2/MODULE.bazel": "565fe7719b172a4d7dddd2ebbbe9f5f3fb0b45e88bcbb70ae850fd586e564f47",
-    "https://bcr.bazel.build/modules/jq.bzl/0.7.2/source.json": "fd7fb0afe4813ab3581ca7b735ce4871b778530823b744a7986b53d8a9b52a3b",
+    "https://bcr.bazel.build/modules/jq.bzl/0.8.0/MODULE.bazel": "da44cc8c1e5a2dec77c3ce44298b04b43bd8a0e7fb415ce100d13df750761989",
+    "https://bcr.bazel.build/modules/jq.bzl/0.8.0/source.json": "2f534edbe948914d24c2008c797882e811e278ea886dc0829b9ef857dcb7f78e",
     "https://bcr.bazel.build/modules/jsoncpp/1.9.5/MODULE.bazel": "31271aedc59e815656f5736f282bb7509a97c7ecb43e927ac1a37966e0578075",
     "https://bcr.bazel.build/modules/jsoncpp/1.9.6/MODULE.bazel": "2f8d20d3b7d54143213c4dfc3d98225c42de7d666011528dc8fe91591e2e17b0",
     "https://bcr.bazel.build/modules/jsoncpp/1.9.6/source.json": "a04756d367a2126c3541682864ecec52f92cdee80a35735a3cb249ce015ca000",
@@ -152,6 +154,8 @@
     "https://bcr.bazel.build/modules/pybind11_bazel/2.13.6/MODULE.bazel": "2d746fda559464b253b2b2e6073cb51643a2ac79009ca02100ebbc44b4548656",
     "https://bcr.bazel.build/modules/pybind11_bazel/3.0.0/MODULE.bazel": "a2bfa6020ed603a00d944161c63173c7f109774e99bee0c2cd8dbf24159f8134",
     "https://bcr.bazel.build/modules/pybind11_bazel/3.0.0/source.json": "d8f5104d4c21d272bf327ebe44366fb0b4c036cdaa1f5cceb21a408ca4ef2ef8",
+    "https://bcr.bazel.build/modules/pypackaging.bzl/0.4.0/MODULE.bazel": "5fd3c92b01d18cb6ac6fb9581b633d75e094c63b5673935b26182439a6e30a5e",
+    "https://bcr.bazel.build/modules/pypackaging.bzl/0.4.0/source.json": "3d3aaa5de7e63fb1ab9953a60ddf7ade2183947003d37c1d5cc861b4f3278c5d",
     "https://bcr.bazel.build/modules/re2/2023-09-01/MODULE.bazel": "cb3d511531b16cfc78a225a9e2136007a48cf8a677e4264baeab57fe78a80206",
     "https://bcr.bazel.build/modules/re2/2024-07-02.bcr.1/MODULE.bazel": "b4963dda9b31080be1905ef085ecd7dd6cd47c05c79b9cdf83ade83ab2ab271a",
     "https://bcr.bazel.build/modules/re2/2024-07-02/MODULE.bazel": "0eadc4395959969297cbcf31a249ff457f2f1d456228c67719480205aa306daa",
@@ -188,7 +192,8 @@
     "https://bcr.bazel.build/modules/rules_cc/0.2.25/MODULE.bazel": "4a3d4f3606d3b3190be495dbc497acca552807d1d5540661ef0d1658472882e3",
     "https://bcr.bazel.build/modules/rules_cc/0.2.26/MODULE.bazel": "a9f7b7f4a52747910965bddb1f58fc1fef50604ed1980ebdd16ea6f446d92249",
     "https://bcr.bazel.build/modules/rules_cc/0.2.28/MODULE.bazel": "4b8e2e7400997a38717b943cb5aadc0137c2986cc079502a269d2e600ff0e557",
-    "https://bcr.bazel.build/modules/rules_cc/0.2.28/source.json": "a14b45d5c79a91705f1c758d89dde606c194b61eee7ebb3e8010c2d84454c90d",
+    "https://bcr.bazel.build/modules/rules_cc/0.2.29/MODULE.bazel": "181fc347b772916b7e93a5e9bdf1a5e6d76040d24d3a56a117009771b63dd589",
+    "https://bcr.bazel.build/modules/rules_cc/0.2.29/source.json": "a32d68ea48bb89bd3159b2a56cb5688e098e0f72ba37c838c011556780b3d943",
     "https://bcr.bazel.build/modules/rules_cc/0.2.4/MODULE.bazel": "1ff1223dfd24f3ecf8f028446d4a27608aa43c3f41e346d22838a4223980b8cc",
     "https://bcr.bazel.build/modules/rules_cc/0.2.8/MODULE.bazel": "f1df20f0bf22c28192a794f29b501ee2018fa37a3862a1a2132ae2940a23a642",
     "https://bcr.bazel.build/modules/rules_cc/0.2.9/MODULE.bazel": "34263f1dca62ea664265438cef714d7db124c03e1ed55ebb4f1dc860164308d1",
@@ -200,8 +205,10 @@
     "https://bcr.bazel.build/modules/rules_license/1.0.0/source.json": "a52c89e54cc311196e478f8382df91c15f7a2bfdf4c6cd0e2675cc2ff0b56efb",
     "https://bcr.bazel.build/modules/rules_multirun/0.9.0/MODULE.bazel": "32d628ef586b5b23f67e55886b7bc38913ea4160420d66ae90521dda2ff37df0",
     "https://bcr.bazel.build/modules/rules_multirun/0.9.0/source.json": "e882ba77962fa6c5fe68619e5c7d0374ec9a219fb8d03c42eadaf6d0243771bd",
-    "https://bcr.bazel.build/modules/rules_python_gazelle_plugin/2.5.1/MODULE.bazel": "c472e03a249c3e3dd37cbf70a138786537035fae5f8212e904e5318d548f3c55",
-    "https://bcr.bazel.build/modules/rules_python_gazelle_plugin/2.5.1/source.json": "6f275a1e81c6562286bd1a2afb14d4fe9f619c10118822fdde75c9b290ac1c3c",
+    "https://bcr.bazel.build/modules/rules_pkg_providers/0.0.1/MODULE.bazel": "3ab07a60d30d612cddd3a0ff468f3842cfcd35b397a91ddf4bebcc76c2e7cbc0",
+    "https://bcr.bazel.build/modules/rules_pkg_providers/0.0.1/source.json": "d11a88dc42c4d460024704fe9b70066de07eb6293ffc87e289127820e2b9a0ad",
+    "https://bcr.bazel.build/modules/rules_python_gazelle_plugin/2.5.2/MODULE.bazel": "85c6460da402c31f542d297f8527e1a5babdc6e6ad998bbe6cd36e78792f8575",
+    "https://bcr.bazel.build/modules/rules_python_gazelle_plugin/2.5.2/source.json": "67faf742ed42b707cfc4fdcfa3d78e71c209d90df6a4393673e0a01ba658955b",
     "https://bcr.bazel.build/modules/rules_robolectric/4.14.1.2/MODULE.bazel": "d44fec647d0aeb67b9f3b980cf68ba634976f3ae7ccd6c07d790b59b87a4f251",
     "https://bcr.bazel.build/modules/rules_robolectric/4.14.1.2/source.json": "37c10335f2361c337c5c1f34ed36d2da70534c23088062b33a8bdaab68aa9dea",
     "https://bcr.bazel.build/modules/rules_rust/0.73.0/MODULE.bazel": "25e3b077128612754c4add1b4c90d20a6be06566b623dee6e32038d0e8f93062",
@@ -221,6 +228,8 @@
     "https://bcr.bazel.build/modules/toml.bzl/0.3.0/MODULE.bazel": "5016e5dd1ad2200e119a4b28b2b3935e276c4b480f2fe3e952bea7eeba88f578",
     "https://bcr.bazel.build/modules/toml.bzl/0.4.1/MODULE.bazel": "6bc0b938f03ade8d58c2fca0ad5c3fa12b4764e1e1927ad50b0c860286db2167",
     "https://bcr.bazel.build/modules/toml.bzl/0.4.1/source.json": "86a90afd8b43c9b69ad31f5c03998c3adcf4b08175e621addb93e3a38eec538b",
+    "https://bcr.bazel.build/modules/toml2json/0.0.29/MODULE.bazel": "879ae5df78c731c7e77433bfda5bedfce473587460098b06e3decb329ea98aa1",
+    "https://bcr.bazel.build/modules/toml2json/0.0.29/source.json": "0727891ba580d34d3757491082a12b601a4efd6070a0c55b9ac18082ecd49089",
     "https://bcr.bazel.build/modules/toolchain_utils/1.0.2/MODULE.bazel": "9b8be503a4fcfd3b8b952525bff0869177a5234d5c35dc3e566b9f5ca2f755a1",
     "https://bcr.bazel.build/modules/toolchain_utils/1.0.2/source.json": "88769ec576dddacafd8cca4631812cf8eead89f10a29d9405d9f7a553de6bf87",
     "https://bcr.bazel.build/modules/upb/0.0.0-20220923-a547704/MODULE.bazel": "7298990c00040a0e2f121f6c32544bab27d4452f80d9ce51349b1a28f3005c43",
@@ -264,7 +273,7 @@
     },
     "@@aspect_rules_esbuild+//esbuild:extensions.bzl%esbuild": {
       "general": {
-        "bzlTransitiveDigest": "iEoPgZXMXkuSomG+PxtCYsdWShkflH3xPSQ7FLn5Ckw=",
+        "bzlTransitiveDigest": "1x34pauf2Jct5pZGVGnSHxxyKcvoaA+6x3DkBPRe4w8=",
         "usagesDigest": "zscLXmeKw3CswJvSNF5UkxkAt00c48BDnmYqvy/Xca4=",
         "recordedInputs": [
           "REPO_MAPPING:aspect_rules_esbuild+,aspect_rules_js rules_js+",
@@ -538,7 +547,7 @@
     },
     "@@rules_distroless+//apt:extensions.bzl%apt": {
       "general": {
-        "bzlTransitiveDigest": "OhvbOzkGFUQeiBZI50o9OdwKThb8fAA0VmQW/hkHsVY=",
+        "bzlTransitiveDigest": "cLty8j/yyZtWHp/INIBIKlhBSQTverH+xTwC0GYCbKA=",
         "usagesDigest": "vcJ9svut/UHnuJgFqm6o6W6JEbhSirUzAh78XOfiMO4=",
         "recordedInputs": [
           "REPO_MAPPING:,ubuntu_archive_keyring +http_file+ubuntu_archive_keyring",
@@ -3413,7 +3422,7 @@
     },
     "@@rules_rust+//crate_universe/private:internal_extensions.bzl%cu_nr": {
       "general": {
-        "bzlTransitiveDigest": "hO3BCPtaIbWKwd8O4hcHpzjMXJvNAGSsdjqYW6AP6xI=",
+        "bzlTransitiveDigest": "ZRGpJJ1chGNtv4Mzziq3Wk/+w+Kzphi8yCgWTtmDXHE=",
         "usagesDigest": "+1w4EnEfZLFpf8Ak18jhmCWsOTE75Noy2i16whyXYWs=",
         "recordedInputs": [
           "REPO_MAPPING:apple_support+,bazel_skylib bazel_skylib+",
@@ -3614,7 +3623,7 @@
     },
     "@@yq.bzl+//yq:extensions.bzl%yq": {
       "general": {
-        "bzlTransitiveDigest": "lH0oIGWeh0sI6/jlDMTxYo34YKkvNfvwdiMIhfM532I=",
+        "bzlTransitiveDigest": "pgbv9dyiKEm0N5Pmopw1Xy1bmyM0/pODLsIDtqzzgnk=",
         "usagesDigest": "uBW1Nl0n2WIesrPaqX2te5sOv4/XM2CJlVrmlKxewjY=",
         "recordedInputs": [
           "REPO_MAPPING:yq.bzl+,bazel_lib bazel_lib+"
@@ -3699,806 +3708,806 @@
   },
   "facts": {
     "@@aspect_rules_py+//py/unstable:extension.bzl%python_interpreters": {
-      "release_index_20261110_https://github.com/astral-sh/python-build-standalone/releases/download": {
+      "release_index_20261201_https://github.com/astral-sh/python-build-standalone/releases/download": {
         "3.11/aarch64-apple-darwin/install_only": {
-          "filename": "cpython-3.11.18+20261110-aarch64-apple-darwin-install_only.tar.gz",
+          "filename": "cpython-3.11.18+20261201-aarch64-apple-darwin-install_only.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "73f1ed14486aa278d331e95f7d6d452f5cfb69d90b418e26e62fd4846d53557d"
+          "sha256": "653584400c79b3c1049634c07c37cf84c4068667aa9557f3e9cf3c045cd19bce"
         },
         "3.11/aarch64-apple-darwin/install_only_stripped": {
-          "filename": "cpython-3.11.18+20261110-aarch64-apple-darwin-install_only_stripped.tar.gz",
+          "filename": "cpython-3.11.18+20261201-aarch64-apple-darwin-install_only_stripped.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "3afb0567b2a2b30b3a7341bd143cb4e8a69f3d8e95d4641218eaa45f0fabbd07"
+          "sha256": "8397e5fe7591681a0634ecaf77667dd0ed318929ffbe7c913551f4983d16c9e2"
         },
         "3.11/aarch64-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.11.18+20261110-aarch64-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.11.18+20261201-aarch64-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "2627dd511436b3f6e6db455907852dd260e62e6007dc43f9edfd967b2bf34a6b"
+          "sha256": "ab53bfe76f4ed005d02688cd13f991d5dc50b59790e353149090564f4820deb7"
         },
         "3.11/aarch64-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.11.18+20261110-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.11.18+20261201-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "6dbfec8ee90da5478132525cca8a78019c4e28774be71274ea4c74a0afcf6ec1"
+          "sha256": "15fd0ec853f3433dafcbbd499f17388fdeba5b972e90458b48ada4a9075ae7ff"
         },
         "3.11/aarch64-unknown-linux-gnu/install_only": {
-          "filename": "cpython-3.11.18+20261110-aarch64-unknown-linux-gnu-install_only.tar.gz",
+          "filename": "cpython-3.11.18+20261201-aarch64-unknown-linux-gnu-install_only.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "623a370be4489d8c35c7a274be02f3007a030618cda29025780beb416c6c8861"
+          "sha256": "31f663075b70b09f97363be3caa84dee1fc394735188f9db476355fe5fada6a9"
         },
         "3.11/aarch64-unknown-linux-gnu/install_only_stripped": {
-          "filename": "cpython-3.11.18+20261110-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+          "filename": "cpython-3.11.18+20261201-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "7e71f26a003949b57757e287f4f4b6689da07e7a229f5bbee7919c19ed77155d"
+          "sha256": "ae6cd69e97d52f5332a4ee3fe163e5c212a1630183d553a219f9c55db298e713"
         },
         "3.11/aarch64-unknown-linux-musl/install_only": {
-          "filename": "cpython-3.11.18+20261110-aarch64-unknown-linux-musl-install_only.tar.gz",
+          "filename": "cpython-3.11.18+20261201-aarch64-unknown-linux-musl-install_only.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "b5ea5fc21de3128965bc63a5f27601da666f87b3d07fbfc814222ae64521752b"
+          "sha256": "f02954b7bea5bcee21a09dc4fa46135347fd2e62543dc3bf9834ab41ccfc66a4"
         },
         "3.11/aarch64-unknown-linux-musl/install_only_stripped": {
-          "filename": "cpython-3.11.18+20261110-aarch64-unknown-linux-musl-install_only_stripped.tar.gz",
+          "filename": "cpython-3.11.18+20261201-aarch64-unknown-linux-musl-install_only_stripped.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "d07fe01cf2aebf153022d8aa892bd3bc9cefffe5e45a0047772165ece4f63f2e"
+          "sha256": "e1dbcc108282796a56e7aa66d106aefc95e9de06030ea5341790e16ffdec4a0a"
         },
         "3.11/i686-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.11.18+20261110-i686-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.11.18+20261201-i686-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "7a72ef4322d74d9b57dce532e6aaed00331fbc89cc82649ec579c0181860a164"
+          "sha256": "f34fb7bdc998cacfff6b00bd78c5f8da2cf0ad14d90fcdd053b0136f8281c88a"
         },
         "3.11/i686-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.11.18+20261110-i686-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.11.18+20261201-i686-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "116ab54df27cd4ed020732ebfe33df5c2aa3aee5c882b3825bc3e862070021a7"
+          "sha256": "95f66204b10071db1d65ecf11beccbcc35bbaa24be6f3b68bb57565cc9565b9f"
         },
         "3.11/x86_64-apple-darwin/install_only": {
-          "filename": "cpython-3.11.18+20261110-x86_64-apple-darwin-install_only.tar.gz",
+          "filename": "cpython-3.11.18+20261201-x86_64-apple-darwin-install_only.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "9ff3ea8df9037e692939a3f2348f5fd760239ab8eb9d0d2d11d099457dda63a0"
+          "sha256": "245f057a5bca4900f6b169d06a22f7a740aa7eed1740ed1c04020ac0c4b87a39"
         },
         "3.11/x86_64-apple-darwin/install_only_stripped": {
-          "filename": "cpython-3.11.18+20261110-x86_64-apple-darwin-install_only_stripped.tar.gz",
+          "filename": "cpython-3.11.18+20261201-x86_64-apple-darwin-install_only_stripped.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "c2e4b51e535ead2e526b8974909a1b1e00fbc2ebe2281087b9b8b14dad0cad5d"
+          "sha256": "bfd91068a368367026203f9a78b7992328bc573cc71f9177c551bcc7c7803939"
         },
         "3.11/x86_64-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.11.18+20261110-x86_64-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.11.18+20261201-x86_64-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "5ca7e23bbcc8933a75f4ae9c3a5e5d1ffae5fd143aec9a9d77cf5124cc6e0eef"
+          "sha256": "d43c7fd5ee3382cc92cdc4f7de18d075f9d8354565a7d47b2ca8d83ae0750e0d"
         },
         "3.11/x86_64-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.11.18+20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.11.18+20261201-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f"
+          "sha256": "2d16757ea05436136798e235dd87ba3f92fc8691d77c9898e6746f26379430c3"
         },
         "3.11/x86_64-unknown-linux-gnu/install_only": {
-          "filename": "cpython-3.11.18+20261110-x86_64-unknown-linux-gnu-install_only.tar.gz",
+          "filename": "cpython-3.11.18+20261201-x86_64-unknown-linux-gnu-install_only.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "ac0b758b6ae4ba1cb87f7091eb6bb17c9a383a9bcdb5c18493cdd4f34e35ae8c"
+          "sha256": "5d3be3d499b5b68b95f06e310a1d79fddaad5012b0b657f292e649bda355b749"
         },
         "3.11/x86_64-unknown-linux-gnu/install_only_stripped": {
-          "filename": "cpython-3.11.18+20261110-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+          "filename": "cpython-3.11.18+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "3288c54cea3db350052019b3f8b558dd8a3da8afa6fda573f5fd2bcb37635b4a"
+          "sha256": "7fd4150a294393de06f419a5b4f4b76ade73ca6f8e976efc3363e7fe5a2044b2"
         },
         "3.11/x86_64-unknown-linux-musl/install_only": {
-          "filename": "cpython-3.11.18+20261110-x86_64-unknown-linux-musl-install_only.tar.gz",
+          "filename": "cpython-3.11.18+20261201-x86_64-unknown-linux-musl-install_only.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "fa15a84daa4927a9fbe8b9fcc7f574c58003816b90ff8216f66f5d72007bf9b4"
+          "sha256": "75982d88b319f3be22036df58fe35ff11cfded2264321be2b2d6c891ce0aa8b0"
         },
         "3.11/x86_64-unknown-linux-musl/install_only_stripped": {
-          "filename": "cpython-3.11.18+20261110-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
+          "filename": "cpython-3.11.18+20261201-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
           "full_version": "3.11.18",
-          "sha256": "f77d4123fc77976cc54a77bdf06f5ee764177021b5a3719c590ce7bb4b9eee0f"
+          "sha256": "e733844ae616e8102b6ffcf526278d091ab94df9bc5b2c92e072f3926eb95f3a"
         },
         "3.12/aarch64-apple-darwin/install_only": {
-          "filename": "cpython-3.12.16+20261110-aarch64-apple-darwin-install_only.tar.gz",
+          "filename": "cpython-3.12.16+20261201-aarch64-apple-darwin-install_only.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "e956e60bc9465d577ef8062059aa05cd3a2665b4b8678a2ed24e432368330b8f"
+          "sha256": "0e261d16dc690890b864c7e4895dd353b2b90d53177822ad3c16c5949e1417c2"
         },
         "3.12/aarch64-apple-darwin/install_only_stripped": {
-          "filename": "cpython-3.12.16+20261110-aarch64-apple-darwin-install_only_stripped.tar.gz",
+          "filename": "cpython-3.12.16+20261201-aarch64-apple-darwin-install_only_stripped.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "2f11b8aa3726bdbd87dd9eb76568412faddf4f47e26913fa45d6a2e424972acd"
+          "sha256": "36a3944fac60849b70a557f7b3ae6bbe71ffd8776a903b836e9517067de83f65"
         },
         "3.12/aarch64-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.12.16+20261110-aarch64-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.12.16+20261201-aarch64-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "7122bf62a0cf601527ba62e19ca715d64db86b269765da23937e9ac7f968f39c"
+          "sha256": "7ffb7d79b434bfab843c3b7cdc4a9d23a723717735c21503dc3c3bae07a2dc99"
         },
         "3.12/aarch64-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.12.16+20261110-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.12.16+20261201-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "c1b334c7b1db8f962b37a333d8362cab0ba7ebda1a7cce917fae56a1e0c8cbe7"
+          "sha256": "78595db52b1583c4be3491581ec4116a0973e3ec22a8f216b6675fbac544fdfd"
         },
         "3.12/aarch64-unknown-linux-gnu/install_only": {
-          "filename": "cpython-3.12.16+20261110-aarch64-unknown-linux-gnu-install_only.tar.gz",
+          "filename": "cpython-3.12.16+20261201-aarch64-unknown-linux-gnu-install_only.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "4792f81750282597fb2a3389fe18b945ed2ba6aad5e45ad406d122c58cb33081"
+          "sha256": "e1ce94941e27f99e4cdbabdfe5e82d05a35b76afbae977b8531d4afcd35b2566"
         },
         "3.12/aarch64-unknown-linux-gnu/install_only_stripped": {
-          "filename": "cpython-3.12.16+20261110-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+          "filename": "cpython-3.12.16+20261201-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "b6a41defec4975d94b4ff1950236e7383e5c02ba40ea48c9ec33c66087a35aab"
+          "sha256": "75e8448caee1ad84d8ed3b923e7f48046da746b5f944acc9ff0834b5d27d4f67"
         },
         "3.12/aarch64-unknown-linux-musl/install_only": {
-          "filename": "cpython-3.12.16+20261110-aarch64-unknown-linux-musl-install_only.tar.gz",
+          "filename": "cpython-3.12.16+20261201-aarch64-unknown-linux-musl-install_only.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "d92d39867d6f16d81876b683c088373e2a965407c2011ad9979ffb4859a8bdcb"
+          "sha256": "2efd3ce507ed0f51ba07abf0cc104e316194928262aa36f85f50c504cc72d324"
         },
         "3.12/aarch64-unknown-linux-musl/install_only_stripped": {
-          "filename": "cpython-3.12.16+20261110-aarch64-unknown-linux-musl-install_only_stripped.tar.gz",
+          "filename": "cpython-3.12.16+20261201-aarch64-unknown-linux-musl-install_only_stripped.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "64bb304e59d5d6ed5eaae24e95e743a2420a8897d2f6c854b1438ff9cb47e432"
+          "sha256": "c796c6effc4a8dee6bd724b4558fda79515d555799a819a6f586a862c2bc2273"
         },
         "3.12/i686-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.12.16+20261110-i686-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.12.16+20261201-i686-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "3712f032d863b5982fc1068352cc94e66aa62c30292783541303a6d5366cb304"
+          "sha256": "2ee9d8233f2fb05a65b5dc428a4ac05e6d052bf6dca0d9c2340afb4d2cfce2b9"
         },
         "3.12/i686-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.12.16+20261110-i686-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.12.16+20261201-i686-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "e91a89d8b20860a1ce3fa3ff57fd482a54d297d4afac09369a815b246af984a5"
+          "sha256": "bdcb34bd12f3b646119c173452adad5e38d59e5a2ca416364583a24b03f078dd"
         },
         "3.12/x86_64-apple-darwin/install_only": {
-          "filename": "cpython-3.12.16+20261110-x86_64-apple-darwin-install_only.tar.gz",
+          "filename": "cpython-3.12.16+20261201-x86_64-apple-darwin-install_only.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "83f2922437e6d546d0fcdb8c11f150a8e52787e8d9ea8651b1974e20908eb1bc"
+          "sha256": "5f511089f588c511ed3c26bbbc1de5047dcbead229d2a715160f4dd159c0180e"
         },
         "3.12/x86_64-apple-darwin/install_only_stripped": {
-          "filename": "cpython-3.12.16+20261110-x86_64-apple-darwin-install_only_stripped.tar.gz",
+          "filename": "cpython-3.12.16+20261201-x86_64-apple-darwin-install_only_stripped.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "b78a4c479f1964ec484880bee567568266f68da102269fb93a05fe8716b45f91"
+          "sha256": "67787e702e1deee0e5b718668371b122ae3df669298890c47a5a1b03874b1607"
         },
         "3.12/x86_64-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.12.16+20261110-x86_64-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.12.16+20261201-x86_64-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "e23fe5b16926de1d81661b1a97352e89fb167549c55a6825796ccd0f32ec7f1b"
+          "sha256": "67d952ecde2c1e0b8d1ccc2912944e44399a7b6d67e5d23184d63c8ae6e8f4fa"
         },
         "3.12/x86_64-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.12.16+20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.12.16+20261201-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "355ee61b8207b91574491b1c6dc9b0ebb4408fc56bfafe498f3ef439314b52dc"
+          "sha256": "952f83b16f7e8023bac5e1c48dba9e4c1b9a14d63341eb5433c05869093acb97"
         },
         "3.12/x86_64-unknown-linux-gnu/install_only": {
-          "filename": "cpython-3.12.16+20261110-x86_64-unknown-linux-gnu-install_only.tar.gz",
+          "filename": "cpython-3.12.16+20261201-x86_64-unknown-linux-gnu-install_only.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "c2f87d4b4e8db3abddb0f116c6ccfc503d0cbdbb9ee8faacddad1b679ec12e99"
+          "sha256": "ed82eead6b80ced86c75b6c7ecaa204e2dc4cb5b780eea0475f68414595afe55"
         },
         "3.12/x86_64-unknown-linux-gnu/install_only_stripped": {
-          "filename": "cpython-3.12.16+20261110-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+          "filename": "cpython-3.12.16+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "6a9e62dad033790aef722dbd370e0ce76ce17b73627ba3ae679f537049350b39"
+          "sha256": "9c494efad4224aa6f6ed2e0083ff26abd2a743c6698451fd99758974b453a617"
         },
         "3.12/x86_64-unknown-linux-musl/install_only": {
-          "filename": "cpython-3.12.16+20261110-x86_64-unknown-linux-musl-install_only.tar.gz",
+          "filename": "cpython-3.12.16+20261201-x86_64-unknown-linux-musl-install_only.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "4f38d67f42dd29535e49b0ccdd6bc25ac7748b2c4550de78d8879ea4076ee9b3"
+          "sha256": "982f1b6c6e5a3d1ec0e0411881fdcde8e2cbd3c8f29dd22a9ecfe8dbd09eda1f"
         },
         "3.12/x86_64-unknown-linux-musl/install_only_stripped": {
-          "filename": "cpython-3.12.16+20261110-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
+          "filename": "cpython-3.12.16+20261201-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
           "full_version": "3.12.16",
-          "sha256": "e32685cf248d2f33b249816120774143b4b57578cb30de5b8dba3e54963765c3"
+          "sha256": "ad900e9a764790468b375d17864924907ff7d35cfeea9d43369f41cacfeddb2d"
         },
         "3.13/aarch64-apple-darwin/freethreaded+debug": {
-          "filename": "cpython-3.13.18+20261110-aarch64-apple-darwin-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.13.18+20261201-aarch64-apple-darwin-freethreaded+debug-full.tar.zst",
           "full_version": "3.13.18",
-          "sha256": "c11877747eab35aef3062ec3274c830207dc10cb73dac8d0dc6aa9db534e2d3b"
+          "sha256": "52c59c28ba21195bb315b90b0dc6d1cf1aa7540e48d62435039aa1e4660b8d7d"
         },
         "3.13/aarch64-apple-darwin/freethreaded+pgo+lto": {
-          "filename": "cpython-3.13.18+20261110-aarch64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.13.18+20261201-aarch64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.13.18",
-          "sha256": "4386bbf02c8f29c78a769d5074d7fc9d85bab627f6a4abaf6f53338f453ea744"
+          "sha256": "60ec1c5d66e5154a76cf97351e36b90c0cacad06491e4368b1a38be9bcabc6b1"
         },
         "3.13/aarch64-apple-darwin/install_only": {
-          "filename": "cpython-3.13.18+20261110-aarch64-apple-darwin-install_only.tar.gz",
+          "filename": "cpython-3.13.18+20261201-aarch64-apple-darwin-install_only.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "1afd3983237c2a10277345f235be730e9cb49a123e0574ed252dbf3a841a24e4"
+          "sha256": "2b0c3a141c5af9ea19383ecfc42fd52158e9ef74cfdaf5a18050534436bf27b1"
         },
         "3.13/aarch64-apple-darwin/install_only_stripped": {
-          "filename": "cpython-3.13.18+20261110-aarch64-apple-darwin-install_only_stripped.tar.gz",
+          "filename": "cpython-3.13.18+20261201-aarch64-apple-darwin-install_only_stripped.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "7a2384641584ab9984221fcb0fc9265df465922af71be71410529e2a9c3f0540"
+          "sha256": "268742d897c489ab565f7d6d00079ddf27cf5960abae4901dfb9abe51a774474"
         },
         "3.13/aarch64-pc-windows-msvc/freethreaded+debug": {
-          "filename": "cpython-3.13.18+20261110-aarch64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.13.18+20261201-aarch64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
           "full_version": "3.13.18",
-          "sha256": "cf66b4d7fcbd61b197dea080ef534247eeccb2be7fe0d7416b38c86a9646d665"
+          "sha256": "74713f6723eb97e5122499e174ca603788662f0a36969342bc58de9c85d1eb37"
         },
         "3.13/aarch64-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.13.18+20261110-aarch64-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.13.18+20261201-aarch64-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "f050f4df570616e75aac723a5d05319c0d69ea65243506071bcff162774050ca"
+          "sha256": "de58bd3391e4950085ad1886dee1969b0f290f7be6f81348e87e9606dc4f30bc"
         },
         "3.13/aarch64-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.13.18+20261110-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.13.18+20261201-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "0a8840071810ddb8565256cd406b466d4e9dc6dc523395a5477880dbc4f67eb3"
+          "sha256": "bd6bf7cf6b5f7761336a0ea42cd7c054fe305932a0b0d9a3395d71c08817b145"
         },
         "3.13/aarch64-unknown-linux-gnu/freethreaded+debug": {
-          "filename": "cpython-3.13.18+20261110-aarch64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.13.18+20261201-aarch64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
           "full_version": "3.13.18",
-          "sha256": "4d7eed45ac22c53a0c548ce464b8d6ca6349897655bf1b253e4d5910d8d2f3ff"
+          "sha256": "47180261fe1118e2b9d7cc1162e58ca47df59d8a5bd6376895bcc2c108c0a659"
         },
         "3.13/aarch64-unknown-linux-gnu/freethreaded+pgo+lto": {
-          "filename": "cpython-3.13.18+20261110-aarch64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.13.18+20261201-aarch64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.13.18",
-          "sha256": "044f87c6890eabc200b17714fe2b7418f292eca3d93127b81dede14caa7cfe82"
+          "sha256": "89e660a282ba3fbab76f9968fa8893d20334463b7592a7b6aceec8e9171f29bc"
         },
         "3.13/aarch64-unknown-linux-gnu/install_only": {
-          "filename": "cpython-3.13.18+20261110-aarch64-unknown-linux-gnu-install_only.tar.gz",
+          "filename": "cpython-3.13.18+20261201-aarch64-unknown-linux-gnu-install_only.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "d25a65036d5e149db902fa52ad65878d0c00e9301360ec197832f99063087e9e"
+          "sha256": "2607b2f0e8ba0147d54cd84ae1f046d5acaadf3f0450322fac9e03b35e87d283"
         },
         "3.13/aarch64-unknown-linux-gnu/install_only_stripped": {
-          "filename": "cpython-3.13.18+20261110-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+          "filename": "cpython-3.13.18+20261201-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "55c00325f7c1fddf325dfc621aabdfbbac4dc54adda224af88ec411dc12db239"
+          "sha256": "13df21530cd9a7b6eb08dc9ee3d8a20ddfc68bf4ab8b06c209d026d59a893291"
         },
         "3.13/aarch64-unknown-linux-musl/freethreaded+debug": {
-          "filename": "cpython-3.13.18+20261110-aarch64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.13.18+20261201-aarch64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
           "full_version": "3.13.18",
-          "sha256": "1325adad859d03c8138b1d392f39f5731f0fa3d5e45dd2d93739d5251118287e"
+          "sha256": "bd7f7484010094340766a50ab2b056e775141df593b2781aac457192cca41153"
         },
         "3.13/aarch64-unknown-linux-musl/install_only": {
-          "filename": "cpython-3.13.18+20261110-aarch64-unknown-linux-musl-install_only.tar.gz",
+          "filename": "cpython-3.13.18+20261201-aarch64-unknown-linux-musl-install_only.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "cbda367ec9db42b7f9c2bd7c1418c7c640c5d39ecf1c22feebe2d1bee6efd0d9"
+          "sha256": "34645525e4b5ba4b46c7ae35125720938f2fcc8fe935bc7dac825d41e7940b41"
         },
         "3.13/aarch64-unknown-linux-musl/install_only_stripped": {
-          "filename": "cpython-3.13.18+20261110-aarch64-unknown-linux-musl-install_only_stripped.tar.gz",
+          "filename": "cpython-3.13.18+20261201-aarch64-unknown-linux-musl-install_only_stripped.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "5616ed1d426cb12cc135e5998b42bfd665cf2f9e3f3f9f6c77c73f0ae26f7d03"
+          "sha256": "3f6c90a3c5e7d6ab229602cb5647bc928a97df9a3604e1b53507b8d3be396059"
         },
         "3.13/i686-pc-windows-msvc/freethreaded+debug": {
-          "filename": "cpython-3.13.18+20261110-i686-pc-windows-msvc-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.13.18+20261201-i686-pc-windows-msvc-freethreaded+debug-full.tar.zst",
           "full_version": "3.13.18",
-          "sha256": "11d20d798c766c887bd39fd7d113424a42b4af8397be3afb2439c38b2035b1f9"
+          "sha256": "dbe618902fa6d1c94cbf0e8238955f646ad44cac573f3636ab08bc700691f8a1"
         },
         "3.13/i686-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.13.18+20261110-i686-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.13.18+20261201-i686-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "357f6c6bf2c7d220f0c1e3bfb8bb87d3e4b2e92b60bcdbc85c05c976a9f7a58e"
+          "sha256": "cfc085c60c2b28b13eee74d2885743845ec5e3bae8e2082fb7ad6869b2134094"
         },
         "3.13/i686-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.13.18+20261110-i686-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.13.18+20261201-i686-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "bfd9078b0e5cfb1930236bb19b101233f0fc33b05d69586a13db333ab18479ee"
+          "sha256": "1f826ff751fe2e17fb05d1a4524cffc6de48e52bb063f88c037d50faaf0f3b2c"
         },
         "3.13/x86_64-apple-darwin/freethreaded+debug": {
-          "filename": "cpython-3.13.18+20261110-x86_64-apple-darwin-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.13.18+20261201-x86_64-apple-darwin-freethreaded+debug-full.tar.zst",
           "full_version": "3.13.18",
-          "sha256": "c30d862320a9f642d551d3afeda339dd34482dde895b5e1486f0f8b714d384f7"
+          "sha256": "1a29659a536a42a4a3f5786fb110fc259af1f4e11426091a2612d1dbfe0580ac"
         },
         "3.13/x86_64-apple-darwin/freethreaded+pgo+lto": {
-          "filename": "cpython-3.13.18+20261110-x86_64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.13.18+20261201-x86_64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.13.18",
-          "sha256": "19dee0727995cbdd90be1b31646262c21e3c0c5ee2a8c71415606a7c1eebf84c"
+          "sha256": "ac7a9da92131abff17b8751373b20b5757fe6f0fea1fdc289e48fdf770f5acb7"
         },
         "3.13/x86_64-apple-darwin/install_only": {
-          "filename": "cpython-3.13.18+20261110-x86_64-apple-darwin-install_only.tar.gz",
+          "filename": "cpython-3.13.18+20261201-x86_64-apple-darwin-install_only.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "a46bcdeecd28ba253522b321dcb3806da1b0ff581479fc1d27e9613e3ac44764"
+          "sha256": "2ed9f2af4634f6bf424ef4b0f931a8df5fca11c5f2bf102f1663b7c10dc5b423"
         },
         "3.13/x86_64-apple-darwin/install_only_stripped": {
-          "filename": "cpython-3.13.18+20261110-x86_64-apple-darwin-install_only_stripped.tar.gz",
+          "filename": "cpython-3.13.18+20261201-x86_64-apple-darwin-install_only_stripped.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "d27d59a722db9f69926eb6d9564071247221f45a04da920ea7f3001c97e32f9b"
+          "sha256": "da5273ffab2c8ea9dcade58c3f9fbf9df8cc43c7838b7d1e65b0a00b8c2e4e06"
         },
         "3.13/x86_64-pc-windows-msvc/freethreaded+debug": {
-          "filename": "cpython-3.13.18+20261110-x86_64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.13.18+20261201-x86_64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
           "full_version": "3.13.18",
-          "sha256": "23ed22fbc7980324fa027665b82c8052764e21c25e5edb824f26897113ca7ac9"
+          "sha256": "f241042fdc436ff21e70560ea10fe43b444298b13b1f53cde6aa5d16bc6a2777"
         },
         "3.13/x86_64-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.13.18+20261110-x86_64-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.13.18+20261201-x86_64-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "7e93813bd362c6413f30788b248590e2f169df2d17dcac81aafbcc7a6eeb542c"
+          "sha256": "f8d22ea1ca7274e0f48910911c0082b5b0562b1dd254d1aafa56887a2b4eee10"
         },
         "3.13/x86_64-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.13.18+20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.13.18+20261201-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "2e0fed09d48989f64c9305da9ff2d37a41c0d13ab2aa6283405b2b620dfbf805"
+          "sha256": "cf57a88854708ab4db73fbc025cad94bc690edf199302e64c6dcad5723417382"
         },
         "3.13/x86_64-unknown-linux-gnu/freethreaded+debug": {
-          "filename": "cpython-3.13.18+20261110-x86_64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.13.18+20261201-x86_64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
           "full_version": "3.13.18",
-          "sha256": "3941f3b13bcfe35db6daf8c106a4913af56cb98f7e14424d6ea83162724ebb4f"
+          "sha256": "4c46d31577d28ce3ffbed96a98a35c6877a8fd81477d48827a28a142ca14851a"
         },
         "3.13/x86_64-unknown-linux-gnu/freethreaded+pgo+lto": {
-          "filename": "cpython-3.13.18+20261110-x86_64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.13.18+20261201-x86_64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.13.18",
-          "sha256": "e0eb367293ac9471d776e615ac5c23331b5548549178eeef0fd9c9456d2619a0"
+          "sha256": "88ee4fa3e622e7e2127862e165ee18292b20f87eea6e880c935c49dc1a7c691f"
         },
         "3.13/x86_64-unknown-linux-gnu/install_only": {
-          "filename": "cpython-3.13.18+20261110-x86_64-unknown-linux-gnu-install_only.tar.gz",
+          "filename": "cpython-3.13.18+20261201-x86_64-unknown-linux-gnu-install_only.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "50c774f6674740739f791c05a9177ed03e2fe02abebda9bca3512eb7309b37cc"
+          "sha256": "74476ed07c13f985dec8d55715c71154c1b2e88c9bcd0ef3c3ed39e8e14fef0c"
         },
         "3.13/x86_64-unknown-linux-gnu/install_only_stripped": {
-          "filename": "cpython-3.13.18+20261110-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+          "filename": "cpython-3.13.18+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "f2d2199eb25880e07863b391cf7124e7ffa1338b0d65600dfcec117c4223a7fb"
+          "sha256": "6b9a3ca15bd1a14613d89ad374d7bd2e020e7a5ac7df2ad0159fd10d8605a182"
         },
         "3.13/x86_64-unknown-linux-musl/freethreaded+debug": {
-          "filename": "cpython-3.13.18+20261110-x86_64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.13.18+20261201-x86_64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
           "full_version": "3.13.18",
-          "sha256": "a56f61ba0186518d1441267769fa195777a1b1b5efdbd3d0a960341da314ba84"
+          "sha256": "f2fb8e8f5a3a02fad2fcdf34ce21888f1e989e5c0fb44257a8f6221bd6cc38fd"
         },
         "3.13/x86_64-unknown-linux-musl/install_only": {
-          "filename": "cpython-3.13.18+20261110-x86_64-unknown-linux-musl-install_only.tar.gz",
+          "filename": "cpython-3.13.18+20261201-x86_64-unknown-linux-musl-install_only.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "5c917c146e2ece56111666fde1299b65d6cbfba42fc6e795038c0cc763f82174"
+          "sha256": "d5c57c4009c94acf2d303a98b596f0b388081cefc438599b69332a15909b56d6"
         },
         "3.13/x86_64-unknown-linux-musl/install_only_stripped": {
-          "filename": "cpython-3.13.18+20261110-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
+          "filename": "cpython-3.13.18+20261201-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
           "full_version": "3.13.18",
-          "sha256": "a75bf409606303deed964d4769544f98b74e7b53d4efb44f4a95cb38e86ff403"
+          "sha256": "d9d9f92ac19ca1264122f22c887d019f7eef2d3a941c22a38bae286ca82ca058"
         },
         "3.14/aarch64-apple-darwin/freethreaded+debug": {
-          "filename": "cpython-3.14.10+20261110-aarch64-apple-darwin-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.14.10+20261201-aarch64-apple-darwin-freethreaded+debug-full.tar.zst",
           "full_version": "3.14.10",
-          "sha256": "9598f34f75d806c80aa6d619ed6a94bded9402998f7fbf4e07338f314d96a27d"
+          "sha256": "8828e06f87bf19c7cd642a71b2e63671e102fc92423ba97242fdce703f869f7b"
         },
         "3.14/aarch64-apple-darwin/freethreaded+pgo+lto": {
-          "filename": "cpython-3.14.10+20261110-aarch64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.14.10+20261201-aarch64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.14.10",
-          "sha256": "6c4749f805ff2448b78af83fb10fd110924ac8d277e271517e551384e2418999"
+          "sha256": "4694408250cc2b3793fcd5a0d74bf6be2ac69f5162fbd1e603c9aaf1670ecb0d"
         },
         "3.14/aarch64-apple-darwin/install_only": {
-          "filename": "cpython-3.14.10+20261110-aarch64-apple-darwin-install_only.tar.gz",
+          "filename": "cpython-3.14.10+20261201-aarch64-apple-darwin-install_only.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "42031ed5f0d38777335252c8c77d64708c8010dd67c128246bdec25000672666"
+          "sha256": "ade4bddbbe48904b26c1ac6fd2f54e68e6a33c90ff8dc3f2d45e441a8a950937"
         },
         "3.14/aarch64-apple-darwin/install_only_stripped": {
-          "filename": "cpython-3.14.10+20261110-aarch64-apple-darwin-install_only_stripped.tar.gz",
+          "filename": "cpython-3.14.10+20261201-aarch64-apple-darwin-install_only_stripped.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "f15ec3d15460dd66c2eb88639b152cd9040e7d1ece11e38bf89e8f53f0171e02"
+          "sha256": "3106ec6408d5b9ebbb759ca09a1206e5191223d571af57de5fb34fe8c30fa703"
         },
         "3.14/aarch64-pc-windows-msvc/freethreaded+debug": {
-          "filename": "cpython-3.14.10+20261110-aarch64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.14.10+20261201-aarch64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
           "full_version": "3.14.10",
-          "sha256": "44719c5272f2a6c20898241be6e8776d3c073d0d6cc698446fb40a078f3a4afa"
+          "sha256": "5cc4334edfa3dc858233e974f67da0ef7c3c98ed48efa646e9520157471d945c"
         },
         "3.14/aarch64-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.14.10+20261110-aarch64-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.14.10+20261201-aarch64-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "d1a855c3debb8c66e2ad684373f807d35ce9a2b5abf9241a846a8054d8ff2bdf"
+          "sha256": "b63d4c635af1555ac9df33d7064a7767e07d79b21d9b1949f7392852617f68a6"
         },
         "3.14/aarch64-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.14.10+20261110-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.14.10+20261201-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "0fc229d477a86e9797d4732b03a5bbc02c503cb81515c986b723038a12c520df"
+          "sha256": "aa7635583fd271db50458c1ba63b34353b5d728224a7fc5568602bfcd3cfff8b"
         },
         "3.14/aarch64-unknown-linux-gnu/freethreaded+debug": {
-          "filename": "cpython-3.14.10+20261110-aarch64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.14.10+20261201-aarch64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
           "full_version": "3.14.10",
-          "sha256": "aaa651b2e46632d0188ed5fe62220e7fa09d3efd3e391721e107f041257b741a"
+          "sha256": "0a4883e013a11119f95127566a1f10f0f8a04a4e6f955202d5116ca7dc4f9883"
         },
         "3.14/aarch64-unknown-linux-gnu/freethreaded+pgo+lto": {
-          "filename": "cpython-3.14.10+20261110-aarch64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.14.10+20261201-aarch64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.14.10",
-          "sha256": "4474b725cf54d52e45f5894591f3d4fecfe3468d8480a944896ab83d139bcb07"
+          "sha256": "560fdd46632b7bf45f0f4131fc69fac2e1ad032bae108ffc40367ff8e2d7f33b"
         },
         "3.14/aarch64-unknown-linux-gnu/install_only": {
-          "filename": "cpython-3.14.10+20261110-aarch64-unknown-linux-gnu-install_only.tar.gz",
+          "filename": "cpython-3.14.10+20261201-aarch64-unknown-linux-gnu-install_only.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "e59f83159984a55e719bb3805a0b2b5b281f645769222218084b78b92eedc07f"
+          "sha256": "f413a2ffa1d4eedac2e2a8bff20a9940fc1a7f8e7710a9519fee6268180de8ec"
         },
         "3.14/aarch64-unknown-linux-gnu/install_only_stripped": {
-          "filename": "cpython-3.14.10+20261110-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+          "filename": "cpython-3.14.10+20261201-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "38fd50f07170adc29d481913d1c30b17ecb538fbe290315fe1f83d84fdd5b694"
+          "sha256": "c621a9b25eeca6cd6f5d0d7c5b555c3a5d6035703986b0e14625cc181e83a34c"
         },
         "3.14/aarch64-unknown-linux-musl/freethreaded+debug": {
-          "filename": "cpython-3.14.10+20261110-aarch64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.14.10+20261201-aarch64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
           "full_version": "3.14.10",
-          "sha256": "94387bc82ed59dfbebc458621f1a4e3986dc6a74bc8e7b4292dac19230327b09"
+          "sha256": "d9c8f421068743fce80e21b48e084204aa8d3f83c8e47b3b71cfd9358dc1662c"
         },
         "3.14/aarch64-unknown-linux-musl/install_only": {
-          "filename": "cpython-3.14.10+20261110-aarch64-unknown-linux-musl-install_only.tar.gz",
+          "filename": "cpython-3.14.10+20261201-aarch64-unknown-linux-musl-install_only.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "04059957a8a5d4fb858f26191cc6d193428de6f914ebfbe0591aee0bd29ff13f"
+          "sha256": "a25c308aeb56f011991a5f4882888c932b385fd6e8b0557109f6437065eefc87"
         },
         "3.14/aarch64-unknown-linux-musl/install_only_stripped": {
-          "filename": "cpython-3.14.10+20261110-aarch64-unknown-linux-musl-install_only_stripped.tar.gz",
+          "filename": "cpython-3.14.10+20261201-aarch64-unknown-linux-musl-install_only_stripped.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "75c04e5fa8105d95f8c84cca05a32b122d000dbbeb4cb4a81a1da5009636a42d"
+          "sha256": "72c9726dfecc8f596cfbbd98284e668e03a8474c190e4f912f579c3dce0b35b2"
         },
         "3.14/i686-pc-windows-msvc/freethreaded+debug": {
-          "filename": "cpython-3.14.10+20261110-i686-pc-windows-msvc-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.14.10+20261201-i686-pc-windows-msvc-freethreaded+debug-full.tar.zst",
           "full_version": "3.14.10",
-          "sha256": "caae016335ac5c29cc5ac3cbca85f2ec90e5fee6ffb1bdc763c7216bcc2b5b1a"
+          "sha256": "88b9c475d0c26fa894d4fdf3002a6ca47aba70109cebbb50838339145e6d75d6"
         },
         "3.14/i686-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.14.10+20261110-i686-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.14.10+20261201-i686-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "bf362b2426d1574155711d3f43038ce18de7d8ba6618853a76593b8b6771c691"
+          "sha256": "a330622a4796c6ac0a970d6703b578daec6fc61c7008a8f182efdacb8c039f54"
         },
         "3.14/i686-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.14.10+20261110-i686-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.14.10+20261201-i686-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "c0ff646f65cd70c52aad3ed716072ebeb8668d5ce6f49ac10dde5378e9d136a2"
+          "sha256": "370f252c7735653acadfb6e2c872944b8f4920a27e3797231ec00157dfd03663"
         },
         "3.14/x86_64-apple-darwin/freethreaded+debug": {
-          "filename": "cpython-3.14.10+20261110-x86_64-apple-darwin-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.14.10+20261201-x86_64-apple-darwin-freethreaded+debug-full.tar.zst",
           "full_version": "3.14.10",
-          "sha256": "bd0a29d151a3d238c4165a7b172ee7230d03ba3933588043334891a2760dc817"
+          "sha256": "dbf018c521e95793619dd5b8ffdea144f2e7704d8063f4fe2c1120a6d4781b66"
         },
         "3.14/x86_64-apple-darwin/freethreaded+pgo+lto": {
-          "filename": "cpython-3.14.10+20261110-x86_64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.14.10+20261201-x86_64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.14.10",
-          "sha256": "7486dacafe3031acf2be384505cd4ce5fcac16518200f7c83a758e9d7a179a6f"
+          "sha256": "7304e87b82a6244923c9895fca66407e20c41328e36641ccfcce26a517da3cb4"
         },
         "3.14/x86_64-apple-darwin/install_only": {
-          "filename": "cpython-3.14.10+20261110-x86_64-apple-darwin-install_only.tar.gz",
+          "filename": "cpython-3.14.10+20261201-x86_64-apple-darwin-install_only.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "f6c82fcf867b4aaadd373ac97699ad95fbb9c96f9ecf9b25775943aa5458b87f"
+          "sha256": "a64526ad7a225fc47b48b299f537f9abccbc615709c6fa4eb0c4d97d4543af03"
         },
         "3.14/x86_64-apple-darwin/install_only_stripped": {
-          "filename": "cpython-3.14.10+20261110-x86_64-apple-darwin-install_only_stripped.tar.gz",
+          "filename": "cpython-3.14.10+20261201-x86_64-apple-darwin-install_only_stripped.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "85f8e54798e8e6aa58d2253f013d815c5616343cc0d15cbea882fca78bdfeae2"
+          "sha256": "644e71fbc22f61118444e0efaa3a20ef1d427c4ebe345916acded7f02f44d8ad"
         },
         "3.14/x86_64-pc-windows-msvc/freethreaded+debug": {
-          "filename": "cpython-3.14.10+20261110-x86_64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.14.10+20261201-x86_64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
           "full_version": "3.14.10",
-          "sha256": "db90a4684da39c0640d7641b149bd7ee2da81e014537d39f68eaf6b3cbe41ac2"
+          "sha256": "194c795ddf1f980709a8db4526a257f20639f956d13e0eae1e0bf0a6faa24e41"
         },
         "3.14/x86_64-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.14.10+20261110-x86_64-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.14.10+20261201-x86_64-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "b9bee0a6f590914a495a8305701951e543b4475bb620d11661b49052b990456b"
+          "sha256": "f47ace812a8d49a9a81e833e1b53c7115bc64d9202c71ac8a72fb20e49a68517"
         },
         "3.14/x86_64-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.14.10+20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.14.10+20261201-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "32b6cf90a03e2bc15fda8d2ab7ff78c4870f138887d612932650ce764efaab8f"
+          "sha256": "9da2532eff1a9e6615487c342e62dfc023ade01e7c1d55e87ad68b2a034599d3"
         },
         "3.14/x86_64-unknown-linux-gnu/freethreaded+debug": {
-          "filename": "cpython-3.14.10+20261110-x86_64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.14.10+20261201-x86_64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
           "full_version": "3.14.10",
-          "sha256": "bd4b47afb5f927a6f53941a1aa2b075bc5c8e8c3e52d94927ed5b3d32507402b"
+          "sha256": "385baf5a00359672bec81499fb5aa2bd5be0fbe88e552a77c630d1d21d28452e"
         },
         "3.14/x86_64-unknown-linux-gnu/freethreaded+pgo+lto": {
-          "filename": "cpython-3.14.10+20261110-x86_64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.14.10+20261201-x86_64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.14.10",
-          "sha256": "5b2993595a7461c9bfe535e82b8233987407acef61aa0bd60c5901badb14a667"
+          "sha256": "b23dc5ab419c89655931f79b6a508f61406ace635ebe50b401e8c56941dff534"
         },
         "3.14/x86_64-unknown-linux-gnu/install_only": {
-          "filename": "cpython-3.14.10+20261110-x86_64-unknown-linux-gnu-install_only.tar.gz",
+          "filename": "cpython-3.14.10+20261201-x86_64-unknown-linux-gnu-install_only.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "3fe0d7c0538eb5d190c34582992d26230532551355cbd789fabc6591621cfc07"
+          "sha256": "aba74de36483922c75f15c424def465a0024885e5b01bf53cb56e465329af83c"
         },
         "3.14/x86_64-unknown-linux-gnu/install_only_stripped": {
-          "filename": "cpython-3.14.10+20261110-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+          "filename": "cpython-3.14.10+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "c2ff2e97422f5d3896a16e0317fd212ba977bbf2688d93a6f7a03d817506bd30"
+          "sha256": "5fb0ad8fb10728de5e0edc7d70b816263cbeed6760cea9d0bcd9846fd2039589"
         },
         "3.14/x86_64-unknown-linux-musl/freethreaded+debug": {
-          "filename": "cpython-3.14.10+20261110-x86_64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.14.10+20261201-x86_64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
           "full_version": "3.14.10",
-          "sha256": "1e96e49cef2b73feec54946ff03a874fb72cd4552359d380d473e13e9c88ebdf"
+          "sha256": "e9226379bfac8e1d2ad5c2e4dbf7000bf2af21e7aea2a0faa53e476e52886eec"
         },
         "3.14/x86_64-unknown-linux-musl/install_only": {
-          "filename": "cpython-3.14.10+20261110-x86_64-unknown-linux-musl-install_only.tar.gz",
+          "filename": "cpython-3.14.10+20261201-x86_64-unknown-linux-musl-install_only.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "f62b3abda3feae720ace6a9180ef4ea761a62e60917247d6b622cf69caab239d"
+          "sha256": "5634c55bf56198bcf29845ff57981ba7aef76baf6d4245720fe79cfb1e5ff485"
         },
         "3.14/x86_64-unknown-linux-musl/install_only_stripped": {
-          "filename": "cpython-3.14.10+20261110-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
+          "filename": "cpython-3.14.10+20261201-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
           "full_version": "3.14.10",
-          "sha256": "eff469445ef67410c1bea2370c9d3032dcacb639e9711c891d92b846a7dc5ec3"
+          "sha256": "9ecf72d5d85a8365e2d981eeb36bc6a9d16c1de371ef7c3fb9d07eee0ee4f6e0"
         },
         "3.15/aarch64-apple-darwin/freethreaded+debug": {
-          "filename": "cpython-3.15.2+20261110-aarch64-apple-darwin-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.15.2+20261201-aarch64-apple-darwin-freethreaded+debug-full.tar.zst",
           "full_version": "3.15.2",
-          "sha256": "fb182bfaec906fdfc888159f0eb0ce99a0cf666c98f4226c8ef6ba76ca0be8eb"
+          "sha256": "3cd11c318c3d1ea895b27cb6ed43ae07d158bca64c9512813182398056a1a88e"
         },
         "3.15/aarch64-apple-darwin/freethreaded+pgo+lto": {
-          "filename": "cpython-3.15.2+20261110-aarch64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.15.2+20261201-aarch64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.15.2",
-          "sha256": "15f6854163d50e2c628de06f22c39a4c1e1f24c56bf9f0dda03482cf72254883"
+          "sha256": "bb4560b5183ab798043c9476985258b0b6aa3425679a618b244175020337d5d5"
         },
         "3.15/aarch64-apple-darwin/install_only": {
-          "filename": "cpython-3.15.2+20261110-aarch64-apple-darwin-install_only.tar.gz",
+          "filename": "cpython-3.15.2+20261201-aarch64-apple-darwin-install_only.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "6767ca67fdcfa3a966b6fb77fc3d4dd4020063fce27ac1e9425fab653195cbab"
+          "sha256": "f29fe3f13c4f939806e1c28bf3da86068b91c93f5dc9c27811cda8371d43f354"
         },
         "3.15/aarch64-apple-darwin/install_only_stripped": {
-          "filename": "cpython-3.15.2+20261110-aarch64-apple-darwin-install_only_stripped.tar.gz",
+          "filename": "cpython-3.15.2+20261201-aarch64-apple-darwin-install_only_stripped.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "7e58607647b5b4832092a339ff1c55eeeccee128221232509b8fc8d27957065e"
+          "sha256": "ac90c9e182067ede2a0d1d7009002a10863d3c3ae2ed1a6bf89335c5b055455c"
         },
         "3.15/aarch64-pc-windows-msvc/freethreaded+debug": {
-          "filename": "cpython-3.15.2+20261110-aarch64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.15.2+20261201-aarch64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
           "full_version": "3.15.2",
-          "sha256": "6757e86ac6f7349aa6c0aa384eaefafe5ab109d9cf382c1284bf4d9c734f578a"
+          "sha256": "bca3df952e4a57d5bd32dc3dc480e9aa3468f5f74b48a6b3d808304988d9ff69"
         },
         "3.15/aarch64-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.15.2+20261110-aarch64-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.15.2+20261201-aarch64-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "9f08b2ff987300f05aec566d1aad718036e5ce4eddbcf300ead1d8cab6242c5e"
+          "sha256": "86c39d1e8a3a082bbea3c01ebc79423378a621a1649ca5e6eb29d8dde55248f5"
         },
         "3.15/aarch64-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.15.2+20261110-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.15.2+20261201-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "f53641fd0bc1d0b0946069647a5c2c44b5acb33aed53be2855e9a674b8585b20"
+          "sha256": "0f9ea75219cd67b5d3c5e2aa940e2a3b12f4fc3393ec724579e21d465b2f5d56"
         },
         "3.15/aarch64-unknown-linux-gnu/freethreaded+debug": {
-          "filename": "cpython-3.15.2+20261110-aarch64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.15.2+20261201-aarch64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
           "full_version": "3.15.2",
-          "sha256": "9387bffd69ee3ae7998c11298a861fc0a70ce44033344661f34dd3acd2568640"
+          "sha256": "40633911968d6c76eaa86b3ef7cbf1a3d424b2756e2083c654a17db29e72abe8"
         },
         "3.15/aarch64-unknown-linux-gnu/freethreaded+pgo+lto": {
-          "filename": "cpython-3.15.2+20261110-aarch64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.15.2+20261201-aarch64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.15.2",
-          "sha256": "c353633696c74d330643cdfe5e7951a0ee5e29c674f7a5e4b0a1472e6fe5675c"
+          "sha256": "7d39ae5b2135bda1740285646df24b4baf617dc216fb965d819e93ca321e512b"
         },
         "3.15/aarch64-unknown-linux-gnu/install_only": {
-          "filename": "cpython-3.15.2+20261110-aarch64-unknown-linux-gnu-install_only.tar.gz",
+          "filename": "cpython-3.15.2+20261201-aarch64-unknown-linux-gnu-install_only.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "362378c07e01f1d7b18406760ace75e794c21dfff3693535b1bbffe88eec2e52"
+          "sha256": "3cc2cca54d2fb9caeae3f0730f5b555c4fe1a46cf4009c0f0583cfdae49abbaf"
         },
         "3.15/aarch64-unknown-linux-gnu/install_only_stripped": {
-          "filename": "cpython-3.15.2+20261110-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+          "filename": "cpython-3.15.2+20261201-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "d1367a6c3cd86a9e35712072841f1376859f3b47a2a54e224421a0f9fd169047"
+          "sha256": "ed8f7de4fd83959d83d58b520ef1eba66362215f391b57dc0f06e531053af66d"
         },
         "3.15/aarch64-unknown-linux-musl/freethreaded+debug": {
-          "filename": "cpython-3.15.2+20261110-aarch64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.15.2+20261201-aarch64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
           "full_version": "3.15.2",
-          "sha256": "a164cdbe8af1746669b8402cc8069a685aa38bb76ed871cfeb12ea81296ad8c7"
+          "sha256": "c456568cc81e7517917d4796bcbd55281525e1b29a0fb411c72abac74f4a2b14"
         },
         "3.15/aarch64-unknown-linux-musl/install_only": {
-          "filename": "cpython-3.15.2+20261110-aarch64-unknown-linux-musl-install_only.tar.gz",
+          "filename": "cpython-3.15.2+20261201-aarch64-unknown-linux-musl-install_only.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "eb589933a5a0c66813859e1641a703cacb0a49c622e31e51b5eb25397b547b1b"
+          "sha256": "c4ac2588300118b89f5f6c0343dbd8756f24e25162fbd4675b156d99b5e663ec"
         },
         "3.15/aarch64-unknown-linux-musl/install_only_stripped": {
-          "filename": "cpython-3.15.2+20261110-aarch64-unknown-linux-musl-install_only_stripped.tar.gz",
+          "filename": "cpython-3.15.2+20261201-aarch64-unknown-linux-musl-install_only_stripped.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "27bb686eaf315c231a94e3056b1b0d51ba0f436e83e54605fdda63fa12bd4798"
+          "sha256": "18f60eab06c1bee89a55d6fa150b9365701a92b743918d3ef1e0574abc50f4ec"
         },
         "3.15/i686-pc-windows-msvc/freethreaded+debug": {
-          "filename": "cpython-3.15.2+20261110-i686-pc-windows-msvc-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.15.2+20261201-i686-pc-windows-msvc-freethreaded+debug-full.tar.zst",
           "full_version": "3.15.2",
-          "sha256": "42f8da80daf9690381ce9f5d83c196bf1c45d148a6a8dd7c176a10daaa809207"
+          "sha256": "ba3110363efd12b0965c1271f1a0466bf55d228fab8dbc9712fb7dd92012de09"
         },
         "3.15/i686-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.15.2+20261110-i686-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.15.2+20261201-i686-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "c84098ee8afc76a6bc5f2c9df554357bc66fbbfe4108507bd7f2d803a012f114"
+          "sha256": "1283847d9fc5cfc0d17adb6ce4debc44df2b9bdae284a1b5dec419868975bccc"
         },
         "3.15/i686-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.15.2+20261110-i686-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.15.2+20261201-i686-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "67607fc4bc9393f368d41abde6fd39593cd8b4a4200b566887a1379c59551090"
+          "sha256": "7909e2da8330b07b06a83271eca243d7910faeacfc3ade5da24c701cc54d9309"
         },
         "3.15/x86_64-apple-darwin/freethreaded+debug": {
-          "filename": "cpython-3.15.2+20261110-x86_64-apple-darwin-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.15.2+20261201-x86_64-apple-darwin-freethreaded+debug-full.tar.zst",
           "full_version": "3.15.2",
-          "sha256": "f0bedbe5dbd061b4bf205fd0129cbcbd476669b607919a7d1f61ed9862fdf312"
+          "sha256": "b8fd16306d3e89e16a33b21ed8b53fdc6fc9fe38ab91b71ee7867983120af8ed"
         },
         "3.15/x86_64-apple-darwin/freethreaded+pgo+lto": {
-          "filename": "cpython-3.15.2+20261110-x86_64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.15.2+20261201-x86_64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.15.2",
-          "sha256": "1b3adf18086c8f6b1288cb650659e56510cd547ce322f67045640c84e1325127"
+          "sha256": "b9ee797370aa69ab539d685ad71b361e2bb05f4ab3066d8c7ca06c0901796f09"
         },
         "3.15/x86_64-apple-darwin/install_only": {
-          "filename": "cpython-3.15.2+20261110-x86_64-apple-darwin-install_only.tar.gz",
+          "filename": "cpython-3.15.2+20261201-x86_64-apple-darwin-install_only.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "b9cff41dd36566bece864959f0104e6ddc233dfd4d92b3a9ccbb12d6eff38a7b"
+          "sha256": "805c76fab7b344179da0c77f8ce8fd9f95a774f0dc5de4178c12d50d667290bc"
         },
         "3.15/x86_64-apple-darwin/install_only_stripped": {
-          "filename": "cpython-3.15.2+20261110-x86_64-apple-darwin-install_only_stripped.tar.gz",
+          "filename": "cpython-3.15.2+20261201-x86_64-apple-darwin-install_only_stripped.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "11143c2a2556b14619e8241d3f74bb43ad97181c0eb4909bab87d7aad1154e49"
+          "sha256": "509706470d5e0a253d2e1b0c3fecca2d784c2179d39bca328a4b24795ad6de66"
         },
         "3.15/x86_64-pc-windows-msvc/freethreaded+debug": {
-          "filename": "cpython-3.15.2+20261110-x86_64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.15.2+20261201-x86_64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
           "full_version": "3.15.2",
-          "sha256": "81c74f599472fa7dd59ef352242bf64bfc6270d986c02381f622a5ae8a5820f1"
+          "sha256": "8f7d96b3ca5c06c326503351f679a40665ef3956d093bb72b2d0ddb408182b04"
         },
         "3.15/x86_64-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.15.2+20261110-x86_64-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.15.2+20261201-x86_64-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "a0e4e14d152efbd2a66e4873efe0b4ab42e1ee759441dbc23af034236d7a09cd"
+          "sha256": "15514be1c882f7a00956f34343ff18a5ba02410fb3c610deff24a504fbe94be6"
         },
         "3.15/x86_64-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.15.2+20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.15.2+20261201-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "ecd90d78accb906e3d47f6cdb409a610da10475f94d15ebdd8cb2e0561b71df6"
+          "sha256": "7090d58def76409618387254c06a0201a2a6edc87c6cda1e3b743d2449293b8b"
         },
         "3.15/x86_64-unknown-linux-gnu/freethreaded+debug": {
-          "filename": "cpython-3.15.2+20261110-x86_64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.15.2+20261201-x86_64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
           "full_version": "3.15.2",
-          "sha256": "94ca7bf21d23715881bc50bf8ca6c396e76c67e61b85e87aeb4cc37ccb394c23"
+          "sha256": "98454fd40105ced681b224eb70bcfa9c62c28fe2723240eba3945f3135eaff3d"
         },
         "3.15/x86_64-unknown-linux-gnu/freethreaded+pgo+lto": {
-          "filename": "cpython-3.15.2+20261110-x86_64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.15.2+20261201-x86_64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.15.2",
-          "sha256": "d317da8ce2bc3ccdd70a8fd4e266d1556c32757337034c6dc68380c1bfeeaaee"
+          "sha256": "a4251759dc0ab79a4133de71572d343f23760eb1b8aea763876641e8067ff630"
         },
         "3.15/x86_64-unknown-linux-gnu/install_only": {
-          "filename": "cpython-3.15.2+20261110-x86_64-unknown-linux-gnu-install_only.tar.gz",
+          "filename": "cpython-3.15.2+20261201-x86_64-unknown-linux-gnu-install_only.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "182e7adf7e4f0e32dafac5143f00d466afd20eef45918ea170f78884e503ac18"
+          "sha256": "cf892429024476896c5493734be893cef607b0e71b76dde28a84dbad83b1d574"
         },
         "3.15/x86_64-unknown-linux-gnu/install_only_stripped": {
-          "filename": "cpython-3.15.2+20261110-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+          "filename": "cpython-3.15.2+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "ad23d1b73fac26440b0306ae06911031344c49a90ec19716c8362e7fa40cae43"
+          "sha256": "45b4e4173efa8ffffa57af181517e4d62fed031c26e6dcff7962b356a0e34e21"
         },
         "3.15/x86_64-unknown-linux-musl/freethreaded+debug": {
-          "filename": "cpython-3.15.2+20261110-x86_64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.15.2+20261201-x86_64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
           "full_version": "3.15.2",
-          "sha256": "833240390a12f6c3b78278e92e6602ba2456a139f6eefd9211bf4db0fece4939"
+          "sha256": "55356325d85fc0f4bfad657fa0c1015504f7a13f9ba74976c7282758d0ff150a"
         },
         "3.15/x86_64-unknown-linux-musl/install_only": {
-          "filename": "cpython-3.15.2+20261110-x86_64-unknown-linux-musl-install_only.tar.gz",
+          "filename": "cpython-3.15.2+20261201-x86_64-unknown-linux-musl-install_only.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "04c41dbfec9214cc8859eed2a3e238866d38af19e14e19ba29a814edce2b3504"
+          "sha256": "23db4b8f301b1c8abeb79c1fea396d9c67ee59783511926279230a26d72a74b0"
         },
         "3.15/x86_64-unknown-linux-musl/install_only_stripped": {
-          "filename": "cpython-3.15.2+20261110-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
+          "filename": "cpython-3.15.2+20261201-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
           "full_version": "3.15.2",
-          "sha256": "8facdccdfd299cd691f6dc86ebb9836672fb273277d677eb255aa2f35109b421"
+          "sha256": "c6451acb97a6dea3c9f2c2a4c19296b784875371a66666a54d2058ff83ae3eee"
         },
         "3.16/aarch64-apple-darwin/freethreaded+debug": {
-          "filename": "cpython-3.16.0a2+20261110-aarch64-apple-darwin-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.16.0a2+20261201-aarch64-apple-darwin-freethreaded+debug-full.tar.zst",
           "full_version": "3.16.0a2",
-          "sha256": "9dccc0974720bd201b410b49d23a0d86cf683dda5b88b241f1b182e95ab42d3d"
+          "sha256": "e5e935ef4d26de7547d416719de592cb1fcf36df9e638e17a6ffaa5459b010b0"
         },
         "3.16/aarch64-apple-darwin/freethreaded+pgo+lto": {
-          "filename": "cpython-3.16.0a2+20261110-aarch64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.16.0a2+20261201-aarch64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.16.0a2",
-          "sha256": "419e2dc72b134734cf4e63cfc0742a797adb7356f9a39bf33d8209f526acad7d"
+          "sha256": "2f75ebffa57a65a534d45594066e281eb71017c09686cd53041272654a0110df"
         },
         "3.16/aarch64-apple-darwin/install_only": {
-          "filename": "cpython-3.16.0a2+20261110-aarch64-apple-darwin-install_only.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-aarch64-apple-darwin-install_only.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "d6a075e9e7604b4e713e8e54d56d5f852031c661dafa62b15bfacf6a591738ab"
+          "sha256": "4e3270541508507d555c871b355d15548f0f311d0c7ceefa8fcabbff9722c91a"
         },
         "3.16/aarch64-apple-darwin/install_only_stripped": {
-          "filename": "cpython-3.16.0a2+20261110-aarch64-apple-darwin-install_only_stripped.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-aarch64-apple-darwin-install_only_stripped.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "fab6c060de94630e7e0b6e5f61c27da0c41236ed5fb94a31f34b62c3cfce8796"
+          "sha256": "33707713b0f9d9fc9c28a29ebca0550b0fbeca3652fc6424eaed432f39e0b7ab"
         },
         "3.16/aarch64-pc-windows-msvc/freethreaded+debug": {
-          "filename": "cpython-3.16.0a2+20261110-aarch64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.16.0a2+20261201-aarch64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
           "full_version": "3.16.0a2",
-          "sha256": "b4efca1cd32e2974dc666940a739fcae87a37ae90880e2e4e145eb17bde50fd4"
+          "sha256": "ff68443095215fac60c7e095f2d8ef3a9bc70a77c139a507440dc6a7b9336dda"
         },
         "3.16/aarch64-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.16.0a2+20261110-aarch64-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-aarch64-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "a76bdc110274b3bdb2e355b6bb6e561b40a413bd12b594617f1197dbba6c4b77"
+          "sha256": "5551afd6ce3de5b7b107d1eae8750cdba1e9021f866db998fc15b56028980cec"
         },
         "3.16/aarch64-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.16.0a2+20261110-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-aarch64-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "3b4626bbcf87366e60c70100b01cd4e8460d32373e8ab0fb38cdb60a1e832e81"
+          "sha256": "5170ea5c1a3c5c562bbaf8063a15377256b4870a78f60cb42a51c26d5165882f"
         },
         "3.16/aarch64-unknown-linux-gnu/freethreaded+debug": {
-          "filename": "cpython-3.16.0a2+20261110-aarch64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.16.0a2+20261201-aarch64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
           "full_version": "3.16.0a2",
-          "sha256": "ba88200dfeddc8dbeed4f6796900b221128c447c2e9195ecd706fda90bf2d5be"
+          "sha256": "b05579ff9755572677c228a788aca8826726210d3a2d1225792e1fbb8202acf7"
         },
         "3.16/aarch64-unknown-linux-gnu/freethreaded+pgo+lto": {
-          "filename": "cpython-3.16.0a2+20261110-aarch64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.16.0a2+20261201-aarch64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.16.0a2",
-          "sha256": "8435af56d09715a3b841d55e407f1dffdc6bbceb29129aec9a3504ce3a64f324"
+          "sha256": "18cc4037d712e1e755bdbb582f87e8ab0d043c67ac0e9197526c0fe72780ae9a"
         },
         "3.16/aarch64-unknown-linux-gnu/install_only": {
-          "filename": "cpython-3.16.0a2+20261110-aarch64-unknown-linux-gnu-install_only.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-aarch64-unknown-linux-gnu-install_only.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "16087eb7141ea7417620130175fd7447b4bd6ec0d4a4ff0e8b516acc80930498"
+          "sha256": "06a0613c31f12f6141158e844ffd1e62157777cfb20af6cd64f0e96098b2dfa7"
         },
         "3.16/aarch64-unknown-linux-gnu/install_only_stripped": {
-          "filename": "cpython-3.16.0a2+20261110-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-aarch64-unknown-linux-gnu-install_only_stripped.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "d3b44a4737ac0eeaac4b6d3694b4a25c83a1568aa6f146b90864305417114b79"
+          "sha256": "af5074e070312e564f415c63c830112c9d235f4644abf442c5e90e3d515003f7"
         },
         "3.16/aarch64-unknown-linux-musl/freethreaded+debug": {
-          "filename": "cpython-3.16.0a2+20261110-aarch64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.16.0a2+20261201-aarch64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
           "full_version": "3.16.0a2",
-          "sha256": "23863131d15b2335062b5258ea7a8c0ecb90991dd6d403a897a5a6ab08a5d9ed"
+          "sha256": "a0834c26ec0380962452f14bb5c9afebd89dca7bd14cb3f58d34c0bd00531b65"
         },
         "3.16/aarch64-unknown-linux-musl/install_only": {
-          "filename": "cpython-3.16.0a2+20261110-aarch64-unknown-linux-musl-install_only.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-aarch64-unknown-linux-musl-install_only.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "9b3e89d90d14d4ba7dfebea4463598d56e4ed0fd642e42f99a0d58b126d91be0"
+          "sha256": "c3e9c01d9d846187d979f324881349a76bac469168a26d575e393857cb110df2"
         },
         "3.16/aarch64-unknown-linux-musl/install_only_stripped": {
-          "filename": "cpython-3.16.0a2+20261110-aarch64-unknown-linux-musl-install_only_stripped.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-aarch64-unknown-linux-musl-install_only_stripped.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "0f2a208c5ff6365c1b57f78cee01f9ea77acde01db403c2d8c3965d4ff005056"
+          "sha256": "7abce0640a941926c324d308b7716db4e23be5e29d7b9b525168387c66889b04"
         },
         "3.16/i686-pc-windows-msvc/freethreaded+debug": {
-          "filename": "cpython-3.16.0a2+20261110-i686-pc-windows-msvc-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.16.0a2+20261201-i686-pc-windows-msvc-freethreaded+debug-full.tar.zst",
           "full_version": "3.16.0a2",
-          "sha256": "8b9625b32053ac86437fd3fc9cfe6dc5aba34df4543ecfa135b352dec648064d"
+          "sha256": "1115521ef2dd9f3bda0be6cac5168b9b92563fa4eb8c06c17d39e5dff7489db8"
         },
         "3.16/i686-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.16.0a2+20261110-i686-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-i686-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "16ef206cf5b4192f53ec8b2d7648ced7469990393732d581094ccb9a0531be3b"
+          "sha256": "5d9fd78aa80a369fe8e5779b0de03e59606358103c15ab0f21ad0bbe3d38b320"
         },
         "3.16/i686-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.16.0a2+20261110-i686-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-i686-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "db260fd3f31c50e5309ba9c6aeb6b3a97b74f4cd633d7da9327ed0e0e3d50213"
+          "sha256": "5ce49deabc627e6fbf36551b898925df7e83daecb9e3512018e86edc2034310b"
         },
         "3.16/x86_64-apple-darwin/freethreaded+debug": {
-          "filename": "cpython-3.16.0a2+20261110-x86_64-apple-darwin-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.16.0a2+20261201-x86_64-apple-darwin-freethreaded+debug-full.tar.zst",
           "full_version": "3.16.0a2",
-          "sha256": "ca543fdd789b99e672501b641209949cfde10bb38fcde7f676c3ae521d24ff65"
+          "sha256": "1684e911aa911ce6922e4613714e015cc7e9f099f22d1f31d0e8bf49cb3d0eb9"
         },
         "3.16/x86_64-apple-darwin/freethreaded+pgo+lto": {
-          "filename": "cpython-3.16.0a2+20261110-x86_64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.16.0a2+20261201-x86_64-apple-darwin-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.16.0a2",
-          "sha256": "15e2c8fe94c48a1ea323fc534a455f3b853cca382577e02e8b153d9133a791e9"
+          "sha256": "ef46863830f1da75852ba3771600e9e55c80f88fe764ef16eb138ce48764cf12"
         },
         "3.16/x86_64-apple-darwin/install_only": {
-          "filename": "cpython-3.16.0a2+20261110-x86_64-apple-darwin-install_only.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-x86_64-apple-darwin-install_only.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "fe3d2894d80206abc62fa4248e511349c850b45175048ea1177c89e41c9f62cd"
+          "sha256": "e9e09d5ceeabb51e22feaaef71df47b6be79f772efb6c03588e368c160a515e9"
         },
         "3.16/x86_64-apple-darwin/install_only_stripped": {
-          "filename": "cpython-3.16.0a2+20261110-x86_64-apple-darwin-install_only_stripped.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-x86_64-apple-darwin-install_only_stripped.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "5b8a380009e8095d89ccb6b070edca07bac335b41ec343b526d074b0a2542f76"
+          "sha256": "e9e96fb98405a958044cbdccb8492165665156f114ee91a3efd9a3f4efc77ba0"
         },
         "3.16/x86_64-pc-windows-msvc/freethreaded+debug": {
-          "filename": "cpython-3.16.0a2+20261110-x86_64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.16.0a2+20261201-x86_64-pc-windows-msvc-freethreaded+debug-full.tar.zst",
           "full_version": "3.16.0a2",
-          "sha256": "be7d038248165f7586b3fb356ad04abbb22d7fd0fc0f16e62fa9dbdd9f2bc70d"
+          "sha256": "028f2615a66833e7a643be3faf60f401ceb1199607a8d72fe2bc2e43490d13ff"
         },
         "3.16/x86_64-pc-windows-msvc/install_only": {
-          "filename": "cpython-3.16.0a2+20261110-x86_64-pc-windows-msvc-install_only.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-x86_64-pc-windows-msvc-install_only.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "ba905da512dc8898a5cc931b0a502a7e274e00a0a9aae9f63a9ff3825831988d"
+          "sha256": "a219ae4ebcd106efbe4286bcb9f37e72bada3fc72259a29246285c06274ad530"
         },
         "3.16/x86_64-pc-windows-msvc/install_only_stripped": {
-          "filename": "cpython-3.16.0a2+20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "9a27a73049c77d7c189c708dee00d54d1e3a46b4dc6a648e5731b8c7afbe8c01"
+          "sha256": "d4cdd5d8ecdc9106c1a488b2f463a070895af55620d1ce749c6b2f6232032721"
         },
         "3.16/x86_64-unknown-linux-gnu/freethreaded+debug": {
-          "filename": "cpython-3.16.0a2+20261110-x86_64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.16.0a2+20261201-x86_64-unknown-linux-gnu-freethreaded+debug-full.tar.zst",
           "full_version": "3.16.0a2",
-          "sha256": "3ccbb5f61fa6a48b104222e697670f3690f98e8ebfcd153dbf72278d1e66569c"
+          "sha256": "1639446d3673de4a479973341e3129634dcc442ac6df5043be58a12590e5cfef"
         },
         "3.16/x86_64-unknown-linux-gnu/freethreaded+pgo+lto": {
-          "filename": "cpython-3.16.0a2+20261110-x86_64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
+          "filename": "cpython-3.16.0a2+20261201-x86_64-unknown-linux-gnu-freethreaded+pgo+lto-full.tar.zst",
           "full_version": "3.16.0a2",
-          "sha256": "120841755248c24da3dce047ed130a5a5bc76ffcfc21137481c168074c99ce33"
+          "sha256": "8546874233468ea97a5109c77b12a48e79322eb2742a23a1042062ebc5c7edc8"
         },
         "3.16/x86_64-unknown-linux-gnu/install_only": {
-          "filename": "cpython-3.16.0a2+20261110-x86_64-unknown-linux-gnu-install_only.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-x86_64-unknown-linux-gnu-install_only.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "ff0af5fecf4037511402d79fcc2a453b109510e3ceb041819e0b66d8c30350b6"
+          "sha256": "5cae3437961ff9b33479129bd3e41d7f689a3ee50b08663306a9ad8792697b78"
         },
         "3.16/x86_64-unknown-linux-gnu/install_only_stripped": {
-          "filename": "cpython-3.16.0a2+20261110-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-x86_64-unknown-linux-gnu-install_only_stripped.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "b89f3f4b0b167a10343a5707624897631d5436b733741abb6f5d5a8816f60797"
+          "sha256": "6cdcacaa7ebcaac09cd421323139254ace8f84edee4aa0100d6ca8a3bbf5189c"
         },
         "3.16/x86_64-unknown-linux-musl/freethreaded+debug": {
-          "filename": "cpython-3.16.0a2+20261110-x86_64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
+          "filename": "cpython-3.16.0a2+20261201-x86_64-unknown-linux-musl-freethreaded+debug-full.tar.zst",
           "full_version": "3.16.0a2",
-          "sha256": "8e9df9ce785ac56b7a044fa6e1757984fd8ef466712cc2151ddda6d61a7a0b3a"
+          "sha256": "2d357c5ad1f57339eca39948a330a44f6b4dfa9c73d83cd66d7a9c567b61f094"
         },
         "3.16/x86_64-unknown-linux-musl/install_only": {
-          "filename": "cpython-3.16.0a2+20261110-x86_64-unknown-linux-musl-install_only.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-x86_64-unknown-linux-musl-install_only.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "1f54c365abcaa0380b300716e1d911dcbf3173784df80b983ee515b1c9ad62fe"
+          "sha256": "c262698650053fd638436311f2b5e47e351c341e2f70178605759955d250f823"
         },
         "3.16/x86_64-unknown-linux-musl/install_only_stripped": {
-          "filename": "cpython-3.16.0a2+20261110-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
+          "filename": "cpython-3.16.0a2+20261201-x86_64-unknown-linux-musl-install_only_stripped.tar.gz",
           "full_version": "3.16.0a2",
-          "sha256": "dc96aebd2ead63502adcc49a5fa208da4716cc490aa10306753ce28bea1c5735"
+          "sha256": "a7312940b95138623476184b6b93501c46cab9c7e12a19e7ccb8bdff833f5845"
         }
       }
     },
@@ -4581,6 +4590,11 @@
           "importpath": "golang.org/x/xerrors",
           "sum": "h1:noIWHXmPHxILtqtCOPIhSt0ABwskkZKjD3bXGnZGpNY=",
           "version": "v0.0.0-20240903120638-7835f813f4da"
+        },
+        {
+          "importpath": "github.com/golang-jwt/jwt/v5",
+          "sum": "h1:jJN4zDEjOuLrf58D7fEGYMrWDiGczMt+IavHmCc8lvM=",
+          "version": "v5.4.0"
         }
       ],
       "required_mod_files_v1": [
@@ -4607,7 +4621,7 @@
         {
           "importpath": "github.com/golang-jwt/jwt/v5",
           "sha256": "ce98fa479154259db056ded8254a6ae9c66f2b42e613e76ba0f026699b5e542f",
-          "version": "v5.3.1"
+          "version": "v5.4.0"
         },
         {
           "importpath": "github.com/golang-migrate/migrate/v4",
@@ -5755,21 +5769,6 @@
           "version": "v1.7.0-rc.1"
         },
         {
-          "importpath": "golang.org/x/crypto",
-          "sha256": "93438fc90cca15b1b253be9df648ca54fb80838400239cc294f794ca2f242575",
-          "version": "v0.57.0"
-        },
-        {
-          "importpath": "golang.org/x/net",
-          "sha256": "f7034587fa012c43de66d8c276ddab161032931abf116a629daa8d66f1c80023",
-          "version": "v0.59.0"
-        },
-        {
-          "importpath": "golang.org/x/tools",
-          "sha256": "9b1d543349c9346f85900c656a566d1780d59ff479cf0d888b9516d21ec7df7b",
-          "version": "v0.51.0"
-        },
-        {
           "importpath": "google.golang.org/genproto",
           "sha256": "6b3c74c4629f3aca5ce59d7b5f43b366bea51c49220ed752b1fb3e7ff6c94f46",
           "version": "v0.0.0-20250115164207-1a7da9e5054f"
@@ -5798,26 +5797,6 @@
           "importpath": "google.golang.org/protobuf",
           "sha256": "a75c105a852fbd8da8d8cfac09c2eab9a206cfd27ed37c973737e23f632ca96e",
           "version": "v1.36.10"
-        },
-        {
-          "importpath": "golang.org/x/mod",
-          "sha256": "fc5b64ef51fd92f4b8763ebbd6fa95a70069d299c7de0f7c66661ef24283eb0c",
-          "version": "v0.41.0"
-        },
-        {
-          "importpath": "golang.org/x/sync",
-          "sha256": "febf4fed5dc12c0de24528f7065bf071cc74a2424070194aaf24617b91066cda",
-          "version": "v0.23.0"
-        },
-        {
-          "importpath": "golang.org/x/sys",
-          "sha256": "9522f4c9806d1c26586ea80fa56292929bd295865e71981927f52996c6b1c831",
-          "version": "v0.48.0"
-        },
-        {
-          "importpath": "golang.org/x/text",
-          "sha256": "4756c4b8eeeae2a20cb43c198c10701d20c53493bd90b91c6632153c9cbac240",
-          "version": "v0.42.0"
         },
         {
           "importpath": "github.com/bazel-contrib/bazel-gazelle/v2",
@@ -7537,172 +7516,6 @@
           "a2d2ec1b3759552bdd9cdf58858f91dfbfd6ab3a472f00b5255acbed30b1aa41"
         ]
       },
-      "1.23.9": {
-        "aix_ppc64": [
-          "go1.23.9.aix-ppc64.tar.gz",
-          "3c4c4a52914a9114222a65d6c3abcc5521a3e9f4502da4c5bfc4f695c77c6b6f"
-        ],
-        "darwin_amd64": [
-          "go1.23.9.darwin-amd64.tar.gz",
-          "50200cba5173100a6e880098cf3b2db4063394beaf7374e9766b6c19bb18012d"
-        ],
-        "darwin_arm64": [
-          "go1.23.9.darwin-arm64.tar.gz",
-          "2bf624b6399e41248255858b2d61abae2703eecafad39808449951f3f1ab3766"
-        ],
-        "dragonfly_amd64": [
-          "go1.23.9.dragonfly-amd64.tar.gz",
-          "410dd1af74133452bcc0f7380b000362ead267ca02bcdae1b82416e0582b02a2"
-        ],
-        "freebsd_386": [
-          "go1.23.9.freebsd-386.tar.gz",
-          "2ec88ecebd609768d0b2a19f5ae6df333f60e7ae1b06dab3562d21ac41d2f837"
-        ],
-        "freebsd_amd64": [
-          "go1.23.9.freebsd-amd64.tar.gz",
-          "d939dd297a4ced4999147be03c22e3b667cee5479078373ed7bf7ccd1a777c83"
-        ],
-        "freebsd_arm": [
-          "go1.23.9.freebsd-arm.tar.gz",
-          "790e8b5d83b509ee3b5c3abd1dbc90aa72348ade2b1e10fb702242ee4e42f3ac"
-        ],
-        "freebsd_arm64": [
-          "go1.23.9.freebsd-arm64.tar.gz",
-          "a2d01870891f9bd531e3ac4b9a1a0768fb9c3aeab69986f79d965ddb618b5c1a"
-        ],
-        "freebsd_riscv64": [
-          "go1.23.9.freebsd-riscv64.tar.gz",
-          "eec460900861c9386556e56ac256ba0e86ed87dfe00930ed1a0a485871e1f1ae"
-        ],
-        "illumos_amd64": [
-          "go1.23.9.illumos-amd64.tar.gz",
-          "7bee8b04ff2406272dc6ba27f7423ba0720bf5181dd01fcda20322e755d29a1a"
-        ],
-        "linux_386": [
-          "go1.23.9.linux-386.tar.gz",
-          "9145095dead1209fd4ce554cd5a18ac42861b168efcd849faf85b8639782f0f9"
-        ],
-        "linux_amd64": [
-          "go1.23.9.linux-amd64.tar.gz",
-          "de03e45d7a076c06baaa9618d42b3b6a0561125b87f6041c6397680a71e5bb26"
-        ],
-        "linux_arm64": [
-          "go1.23.9.linux-arm64.tar.gz",
-          "3dc4dd64bdb0275e3ec65a55ecfc2597009c7c46a1b256eefab2f2172a53a602"
-        ],
-        "linux_armv6l": [
-          "go1.23.9.linux-armv6l.tar.gz",
-          "ade33880caacb8919b48767e0957e9880f2cdf634e137402a6f22552504136dd"
-        ],
-        "linux_loong64": [
-          "go1.23.9.linux-loong64.tar.gz",
-          "50b08d8b3a7fb027608db01ff63152001b33710b2ec9acad995adbb63bd8a02a"
-        ],
-        "linux_mips": [
-          "go1.23.9.linux-mips.tar.gz",
-          "f467012d9ce5e43744f3dd1a351c71e3f9990c543c7ab5e6775846cedd09e0b6"
-        ],
-        "linux_mips64": [
-          "go1.23.9.linux-mips64.tar.gz",
-          "23486ac0530ea88e8ca88a3e286c51922fdc21a40ac9f0eeed1ee2b35acce940"
-        ],
-        "linux_mips64le": [
-          "go1.23.9.linux-mips64le.tar.gz",
-          "fef65b253a2339453249bb90c65b02a2eb7a2c3c788b941fbc2a10a0eb9f41b2"
-        ],
-        "linux_mipsle": [
-          "go1.23.9.linux-mipsle.tar.gz",
-          "d29059c2e82d4a655c5e4135436358ea41cc98e5584a18bb6085404950c65cd4"
-        ],
-        "linux_ppc64": [
-          "go1.23.9.linux-ppc64.tar.gz",
-          "ed52941d8779cbea9579eccc20fc16e03de9f1b4a78ac3dded4d1fa61d87cff7"
-        ],
-        "linux_ppc64le": [
-          "go1.23.9.linux-ppc64le.tar.gz",
-          "4e23059029552ece0f37e626208caacfe088b7178409797be75280f6e850e98b"
-        ],
-        "linux_riscv64": [
-          "go1.23.9.linux-riscv64.tar.gz",
-          "e9027dfeb00a482271c2d068d2d0fd5d75aa5b49fa86542d8409cac3cd0c977f"
-        ],
-        "linux_s390x": [
-          "go1.23.9.linux-s390x.tar.gz",
-          "25e7cb524f97f52369b6162e2440c87be128ed8e9ad9bd076e0706bba4f73817"
-        ],
-        "netbsd_386": [
-          "go1.23.9.netbsd-386.tar.gz",
-          "9d76093db116645e1a649b6b6b179c85e83832622958405c0e4420a4466c755b"
-        ],
-        "netbsd_amd64": [
-          "go1.23.9.netbsd-amd64.tar.gz",
-          "12594b9f0fa3e1111b85acd75977d29244fcf371c901fc915115ccf1a44cae44"
-        ],
-        "netbsd_arm": [
-          "go1.23.9.netbsd-arm.tar.gz",
-          "25d2a58a0c7692aeedaa30e3164ed197a5f5e75f6a483c16d4a2691bb5872c4f"
-        ],
-        "netbsd_arm64": [
-          "go1.23.9.netbsd-arm64.tar.gz",
-          "43c32a4a190453dc63254e1a57d4c283cfffef967ec0c2e2672b4e570437fe12"
-        ],
-        "openbsd_386": [
-          "go1.23.9.openbsd-386.tar.gz",
-          "d54729b2e4ba99d39cfbfe7be2811b3762dd4d58afa532d2817582df85b096c9"
-        ],
-        "openbsd_amd64": [
-          "go1.23.9.openbsd-amd64.tar.gz",
-          "2c973ca79fcad9c7f993d89231563ea91e058adc5c42466c568518e678154303"
-        ],
-        "openbsd_arm": [
-          "go1.23.9.openbsd-arm.tar.gz",
-          "254e43c6b0337076db5da6ab4da7a4f5b3ee9ff63e13e862a0ab5d92fb290f97"
-        ],
-        "openbsd_arm64": [
-          "go1.23.9.openbsd-arm64.tar.gz",
-          "073b1a196f6277aaf6f58d6d8cf5a874e122481b90bd3b22136f8c3e4f3a2b74"
-        ],
-        "openbsd_ppc64": [
-          "go1.23.9.openbsd-ppc64.tar.gz",
-          "90294d4138c8893eaf36e545c1817bf5a4bc6b0483890b84556b9a8ec52b49e9"
-        ],
-        "openbsd_riscv64": [
-          "go1.23.9.openbsd-riscv64.tar.gz",
-          "4a9cadff5543bc2f3fa21c24050a38234710a32ab59a282d96a104dddf8f71f5"
-        ],
-        "plan9_386": [
-          "go1.23.9.plan9-386.tar.gz",
-          "fb3bea9e9f35bc7fba57f4419d5c49feb1922b85ae59fc9d3fd4d16e6f4ab4e7"
-        ],
-        "plan9_amd64": [
-          "go1.23.9.plan9-amd64.tar.gz",
-          "124e00f3394ce3a8af8e6fba4f68a87293501d703fa712e1bfb9c66efd1ddb39"
-        ],
-        "plan9_arm": [
-          "go1.23.9.plan9-arm.tar.gz",
-          "76a89a0ed9cd27f36c10121a3d29d0e287c93e61fe2c36ef8e9320e895fe414d"
-        ],
-        "solaris_amd64": [
-          "go1.23.9.solaris-amd64.tar.gz",
-          "417c35d0cc09bbaadb360738a9731018dcef9bd38247ba5a55d742546b791a70"
-        ],
-        "windows_386": [
-          "go1.23.9.windows-386.zip",
-          "1c2c713161a46012fbe46e46cd3d13b1f14330eea1713507ce065845ecae3d48"
-        ],
-        "windows_amd64": [
-          "go1.23.9.windows-amd64.zip",
-          "16409aa244b672de037389e9e39115cbf82633e5fa0d4db6ec1a9191ca00a1e1"
-        ],
-        "windows_arm": [
-          "go1.23.9.windows-arm.zip",
-          "30b775108eb7a716804c209cab4cc6e0e7e10f2cbf1483e1cb5da5b4215b98ba"
-        ],
-        "windows_arm64": [
-          "go1.23.9.windows-arm64.zip",
-          "a6cccd938dea6c24b7277be5d70cae2d4c2893ae41db72aad55be1915710bdca"
-        ]
-      },
       "1.24.12": {
         "aix_ppc64": [
           "go1.24.12.aix-ppc64.tar.gz",
@@ -8389,9 +8202,9 @@
       "cipher_0.4.4": "{\"dependencies\":[{\"name\":\"blobby\",\"optional\":true,\"req\":\"^0.3\"},{\"name\":\"crypto-common\",\"req\":\"^0.1.6\"},{\"name\":\"inout\",\"req\":\"^0.1\"},{\"default_features\":false,\"name\":\"zeroize\",\"optional\":true,\"req\":\"^1.5\"}],\"features\":{\"alloc\":[],\"block-padding\":[\"inout/block-padding\"],\"dev\":[\"blobby\"],\"rand_core\":[\"crypto-common/rand_core\"],\"std\":[\"alloc\",\"crypto-common/std\",\"inout/std\"]}}",
       "clap_4.6.0": "{\"dependencies\":[{\"kind\":\"dev\",\"name\":\"automod\",\"req\":\"^1.0.16\"},{\"default_features\":false,\"kind\":\"dev\",\"name\":\"clap-cargo\",\"req\":\"^0.15.2\"},{\"default_features\":false,\"name\":\"clap_builder\",\"req\":\"=4.6.0\"},{\"name\":\"clap_derive\",\"optional\":true,\"req\":\"=4.6.0\"},{\"kind\":\"dev\",\"name\":\"jiff\",\"req\":\"^0.2.23\"},{\"kind\":\"dev\",\"name\":\"rustversion\",\"req\":\"^1.0.22\"},{\"kind\":\"dev\",\"name\":\"semver\",\"req\":\"^1.0.27\"},{\"kind\":\"dev\",\"name\":\"shlex\",\"req\":\"^1.3.0\"},{\"features\":[\"term-svg\"],\"kind\":\"dev\",\"name\":\"snapbox\",\"req\":\"^1.1.0\"},{\"kind\":\"dev\",\"name\":\"trybuild\",\"req\":\"^1.0.116\"},{\"default_features\":false,\"features\":[\"color-auto\",\"diff\",\"examples\"],\"kind\":\"dev\",\"name\":\"trycmd\",\"req\":\"^1.1.1\"}],\"features\":{\"cargo\":[\"clap_builder/cargo\"],\"color\":[\"clap_builder/color\"],\"debug\":[\"clap_builder/debug\",\"clap_derive?/debug\"],\"default\":[\"std\",\"color\",\"help\",\"usage\",\"error-context\",\"suggestions\"],\"deprecated\":[\"clap_builder/deprecated\",\"clap_derive?/deprecated\"],\"derive\":[\"dep:clap_derive\"],\"env\":[\"clap_builder/env\"],\"error-context\":[\"clap_builder/error-context\"],\"help\":[\"clap_builder/help\"],\"std\":[\"clap_builder/std\"],\"string\":[\"clap_builder/string\"],\"suggestions\":[\"clap_builder/suggestions\"],\"unicode\":[\"clap_builder/unicode\"],\"unstable-derive-ui-tests\":[],\"unstable-doc\":[\"clap_builder/unstable-doc\",\"derive\"],\"unstable-ext\":[\"clap_builder/unstable-ext\"],\"unstable-markdown\":[\"clap_derive/unstable-markdown\"],\"unstable-styles\":[\"clap_builder/unstable-styles\"],\"unstable-v5\":[\"clap_builder/unstable-v5\",\"clap_derive?/unstable-v5\",\"deprecated\"],\"usage\":[\"clap_builder/usage\"],\"wrap_help\":[\"clap_builder/wrap_help\"]}}",
       "clap_4.6.1": "{\"dependencies\":[{\"kind\":\"dev\",\"name\":\"automod\",\"req\":\"^1.0.16\"},{\"default_features\":false,\"kind\":\"dev\",\"name\":\"clap-cargo\",\"req\":\"^0.15.2\"},{\"default_features\":false,\"name\":\"clap_builder\",\"req\":\"=4.6.0\"},{\"name\":\"clap_derive\",\"optional\":true,\"req\":\"=4.6.1\"},{\"kind\":\"dev\",\"name\":\"jiff\",\"req\":\"^0.2.23\"},{\"kind\":\"dev\",\"name\":\"rustversion\",\"req\":\"^1.0.22\"},{\"kind\":\"dev\",\"name\":\"semver\",\"req\":\"^1.0.27\"},{\"kind\":\"dev\",\"name\":\"shlex\",\"req\":\"^1.3.0\"},{\"features\":[\"term-svg\"],\"kind\":\"dev\",\"name\":\"snapbox\",\"req\":\"^1.2.0\"},{\"kind\":\"dev\",\"name\":\"trybuild\",\"req\":\"^1.0.116\"},{\"default_features\":false,\"features\":[\"color-auto\",\"diff\",\"examples\"],\"kind\":\"dev\",\"name\":\"trycmd\",\"req\":\"^1.2.0\"}],\"features\":{\"cargo\":[\"clap_builder/cargo\"],\"color\":[\"clap_builder/color\"],\"debug\":[\"clap_builder/debug\",\"clap_derive?/debug\"],\"default\":[\"std\",\"color\",\"help\",\"usage\",\"error-context\",\"suggestions\"],\"deprecated\":[\"clap_builder/deprecated\",\"clap_derive?/deprecated\"],\"derive\":[\"dep:clap_derive\"],\"env\":[\"clap_builder/env\"],\"error-context\":[\"clap_builder/error-context\"],\"help\":[\"clap_builder/help\"],\"std\":[\"clap_builder/std\"],\"string\":[\"clap_builder/string\"],\"suggestions\":[\"clap_builder/suggestions\"],\"unicode\":[\"clap_builder/unicode\"],\"unstable-derive-ui-tests\":[],\"unstable-doc\":[\"clap_builder/unstable-doc\",\"derive\"],\"unstable-ext\":[\"clap_builder/unstable-ext\"],\"unstable-markdown\":[\"clap_derive/unstable-markdown\"],\"unstable-styles\":[\"clap_builder/unstable-styles\"],\"unstable-v5\":[\"clap_builder/unstable-v5\",\"clap_derive?/unstable-v5\",\"deprecated\"],\"usage\":[\"clap_builder/usage\"],\"wrap_help\":[\"clap_builder/wrap_help\"]}}",
-      "clap_4.6.9": "{\"dependencies\":[{\"kind\":\"dev\",\"name\":\"automod\",\"req\":\"^1.0.17\"},{\"default_features\":false,\"kind\":\"dev\",\"name\":\"clap-cargo\",\"req\":\"^0.15.2\"},{\"default_features\":false,\"name\":\"clap_builder\",\"req\":\"=4.6.7\"},{\"name\":\"clap_derive\",\"optional\":true,\"req\":\"=4.6.9\"},{\"kind\":\"dev\",\"name\":\"jiff\",\"req\":\"^0.2.45\"},{\"kind\":\"dev\",\"name\":\"rustversion\",\"req\":\"^1.0.23\"},{\"kind\":\"dev\",\"name\":\"semver\",\"req\":\"^1.0.28\"},{\"kind\":\"dev\",\"name\":\"shlex\",\"req\":\"^2.0.1\"},{\"features\":[\"term-svg\"],\"kind\":\"dev\",\"name\":\"snapbox\",\"req\":\"^1.2.2\"},{\"kind\":\"dev\",\"name\":\"trybuild\",\"req\":\"^1.0.119\"},{\"default_features\":false,\"features\":[\"color-auto\",\"diff\",\"examples\"],\"kind\":\"dev\",\"name\":\"trycmd\",\"req\":\"^1.2.1\"}],\"features\":{\"cargo\":[\"clap_builder/cargo\"],\"color\":[\"clap_builder/color\"],\"debug\":[\"clap_builder/debug\",\"clap_derive?/debug\"],\"default\":[\"std\",\"color\",\"help\",\"usage\",\"error-context\",\"suggestions\"],\"deprecated\":[\"clap_builder/deprecated\",\"clap_derive?/deprecated\"],\"derive\":[\"dep:clap_derive\"],\"env\":[\"clap_builder/env\"],\"error-context\":[\"clap_builder/error-context\"],\"help\":[\"clap_builder/help\"],\"std\":[\"clap_builder/std\"],\"string\":[\"clap_builder/string\"],\"suggestions\":[\"clap_builder/suggestions\"],\"unicode\":[\"clap_builder/unicode\"],\"unstable-derive-ui-tests\":[],\"unstable-doc\":[\"clap_builder/unstable-doc\",\"derive\"],\"unstable-ext\":[\"clap_builder/unstable-ext\"],\"unstable-markdown\":[\"clap_derive/unstable-markdown\"],\"unstable-styles\":[\"clap_builder/unstable-styles\"],\"unstable-v5\":[\"clap_builder/unstable-v5\",\"clap_derive?/unstable-v5\",\"deprecated\"],\"usage\":[\"clap_builder/usage\"],\"wrap_help\":[\"clap_builder/wrap_help\"]}}",
+      "clap_4.6.10": "{\"dependencies\":[{\"kind\":\"dev\",\"name\":\"automod\",\"req\":\"^1.0.17\"},{\"default_features\":false,\"kind\":\"dev\",\"name\":\"clap-cargo\",\"req\":\"^0.15.2\"},{\"default_features\":false,\"name\":\"clap_builder\",\"req\":\"=4.6.10\"},{\"name\":\"clap_derive\",\"optional\":true,\"req\":\"=4.6.9\"},{\"kind\":\"dev\",\"name\":\"jiff\",\"req\":\"^0.2.45\"},{\"kind\":\"dev\",\"name\":\"rustversion\",\"req\":\"^1.0.23\"},{\"kind\":\"dev\",\"name\":\"semver\",\"req\":\"^1.0.28\"},{\"kind\":\"dev\",\"name\":\"shlex\",\"req\":\"^2.0.1\"},{\"features\":[\"term-svg\"],\"kind\":\"dev\",\"name\":\"snapbox\",\"req\":\"^1.2.2\"},{\"kind\":\"dev\",\"name\":\"trybuild\",\"req\":\"^1.0.119\"},{\"default_features\":false,\"features\":[\"color-auto\",\"diff\",\"examples\"],\"kind\":\"dev\",\"name\":\"trycmd\",\"req\":\"^1.2.1\"}],\"features\":{\"cargo\":[\"clap_builder/cargo\"],\"color\":[\"clap_builder/color\"],\"debug\":[\"clap_builder/debug\",\"clap_derive?/debug\"],\"default\":[\"std\",\"color\",\"help\",\"usage\",\"error-context\",\"suggestions\"],\"deprecated\":[\"clap_builder/deprecated\",\"clap_derive?/deprecated\"],\"derive\":[\"dep:clap_derive\"],\"env\":[\"clap_builder/env\"],\"error-context\":[\"clap_builder/error-context\"],\"help\":[\"clap_builder/help\"],\"std\":[\"clap_builder/std\"],\"string\":[\"clap_builder/string\"],\"suggestions\":[\"clap_builder/suggestions\"],\"unicode\":[\"clap_builder/unicode\"],\"unstable-derive-ui-tests\":[],\"unstable-doc\":[\"clap_builder/unstable-doc\",\"derive\"],\"unstable-ext\":[\"clap_builder/unstable-ext\"],\"unstable-markdown\":[\"clap_derive/unstable-markdown\"],\"unstable-styles\":[\"clap_builder/unstable-styles\"],\"unstable-v5\":[\"clap_builder/unstable-v5\",\"clap_derive?/unstable-v5\",\"deprecated\"],\"usage\":[\"clap_builder/usage\"],\"wrap_help\":[\"clap_builder/wrap_help\"]}}",
       "clap_builder_4.6.0": "{\"dependencies\":[{\"name\":\"anstream\",\"optional\":true,\"req\":\"^1.0.0\"},{\"name\":\"anstyle\",\"req\":\"^1.0.13\"},{\"name\":\"backtrace\",\"optional\":true,\"req\":\"^0.3.76\"},{\"name\":\"clap_lex\",\"req\":\"^1.0.0\"},{\"kind\":\"dev\",\"name\":\"color-print\",\"req\":\"^0.3.7\"},{\"kind\":\"dev\",\"name\":\"snapbox\",\"req\":\"^1.1.0\"},{\"kind\":\"dev\",\"name\":\"static_assertions\",\"req\":\"^1.1.0\"},{\"name\":\"strsim\",\"optional\":true,\"req\":\"^0.11.1\"},{\"name\":\"terminal_size\",\"optional\":true,\"req\":\"^0.4.3\"},{\"kind\":\"dev\",\"name\":\"unic-emoji-char\",\"req\":\"^0.9.0\"},{\"name\":\"unicase\",\"optional\":true,\"req\":\"^2.9.0\"},{\"name\":\"unicode-width\",\"optional\":true,\"req\":\"^0.2.2\"}],\"features\":{\"cargo\":[],\"color\":[\"dep:anstream\"],\"debug\":[\"dep:backtrace\"],\"default\":[\"std\",\"color\",\"help\",\"usage\",\"error-context\",\"suggestions\"],\"deprecated\":[],\"env\":[],\"error-context\":[],\"help\":[],\"std\":[\"anstyle/std\"],\"string\":[],\"suggestions\":[\"dep:strsim\",\"error-context\"],\"unicode\":[\"dep:unicode-width\",\"dep:unicase\"],\"unstable-doc\":[\"cargo\",\"wrap_help\",\"env\",\"unicode\",\"string\",\"unstable-ext\"],\"unstable-ext\":[],\"unstable-styles\":[\"color\"],\"unstable-v5\":[\"deprecated\"],\"usage\":[],\"wrap_help\":[\"help\",\"dep:terminal_size\"]}}",
-      "clap_builder_4.6.7": "{\"dependencies\":[{\"name\":\"anstream\",\"optional\":true,\"req\":\"^1.0.0\"},{\"name\":\"anstyle\",\"req\":\"^1.0.14\"},{\"name\":\"backtrace\",\"optional\":true,\"req\":\"^0.3.76\"},{\"name\":\"clap_lex\",\"req\":\"^1.0.0\"},{\"kind\":\"dev\",\"name\":\"color-print\",\"req\":\"^0.3.7\"},{\"kind\":\"dev\",\"name\":\"snapbox\",\"req\":\"^1.2.0\"},{\"kind\":\"dev\",\"name\":\"static_assertions\",\"req\":\"^1.1.0\"},{\"name\":\"strsim\",\"optional\":true,\"req\":\"^0.11.1\"},{\"name\":\"terminal_size\",\"optional\":true,\"req\":\"^0.4.4\"},{\"kind\":\"dev\",\"name\":\"unic-emoji-char\",\"req\":\"^0.9.0\"},{\"name\":\"unicase\",\"optional\":true,\"req\":\"^2.9.0\"},{\"name\":\"unicode-width\",\"optional\":true,\"req\":\"^0.2.2\"}],\"features\":{\"cargo\":[],\"color\":[\"dep:anstream\"],\"debug\":[\"dep:backtrace\"],\"default\":[\"std\",\"color\",\"help\",\"usage\",\"error-context\",\"suggestions\"],\"deprecated\":[],\"env\":[],\"error-context\":[],\"help\":[],\"std\":[\"anstyle/std\"],\"string\":[],\"suggestions\":[\"dep:strsim\",\"error-context\"],\"unicode\":[\"dep:unicode-width\",\"dep:unicase\"],\"unstable-doc\":[\"cargo\",\"wrap_help\",\"env\",\"unicode\",\"string\",\"unstable-ext\"],\"unstable-ext\":[],\"unstable-styles\":[\"color\"],\"unstable-v5\":[\"deprecated\"],\"usage\":[],\"wrap_help\":[\"help\",\"dep:terminal_size\"]}}",
+      "clap_builder_4.6.10": "{\"dependencies\":[{\"name\":\"anstream\",\"optional\":true,\"req\":\"^1.0.0\"},{\"name\":\"anstyle\",\"req\":\"^1.0.14\"},{\"name\":\"backtrace\",\"optional\":true,\"req\":\"^0.3.76\"},{\"name\":\"clap_lex\",\"req\":\"^1.0.0\"},{\"kind\":\"dev\",\"name\":\"color-print\",\"req\":\"^0.3.7\"},{\"kind\":\"dev\",\"name\":\"snapbox\",\"req\":\"^1.2.2\"},{\"kind\":\"dev\",\"name\":\"static_assertions\",\"req\":\"^1.1.0\"},{\"name\":\"strsim\",\"optional\":true,\"req\":\"^0.11.1\"},{\"name\":\"terminal_size\",\"optional\":true,\"req\":\"^0.4.4\"},{\"kind\":\"dev\",\"name\":\"unic-emoji-char\",\"req\":\"^0.9.0\"},{\"name\":\"unicase\",\"optional\":true,\"req\":\"^2.10.0\"},{\"name\":\"unicode-width\",\"optional\":true,\"req\":\"^0.2.3\"}],\"features\":{\"cargo\":[],\"color\":[\"dep:anstream\"],\"debug\":[\"dep:backtrace\"],\"default\":[\"std\",\"color\",\"help\",\"usage\",\"error-context\",\"suggestions\"],\"deprecated\":[],\"env\":[],\"error-context\":[],\"help\":[],\"std\":[\"anstyle/std\"],\"string\":[],\"suggestions\":[\"dep:strsim\",\"error-context\"],\"unicode\":[\"dep:unicode-width\",\"dep:unicase\"],\"unstable-doc\":[\"cargo\",\"wrap_help\",\"env\",\"unicode\",\"string\",\"unstable-ext\"],\"unstable-ext\":[],\"unstable-styles\":[\"color\"],\"unstable-v5\":[\"deprecated\"],\"usage\":[],\"wrap_help\":[\"help\",\"dep:terminal_size\"]}}",
       "clap_derive_4.6.0": "{\"dependencies\":[{\"name\":\"anstyle\",\"optional\":true,\"req\":\"^1.0.13\"},{\"name\":\"heck\",\"req\":\"^0.5.0\"},{\"name\":\"proc-macro2\",\"req\":\"^1.0.106\"},{\"default_features\":false,\"name\":\"pulldown-cmark\",\"optional\":true,\"req\":\"^0.13.1\"},{\"name\":\"quote\",\"req\":\"^1.0.45\"},{\"features\":[\"full\"],\"name\":\"syn\",\"req\":\"^2.0.117\"}],\"features\":{\"debug\":[],\"default\":[],\"deprecated\":[],\"raw-deprecated\":[\"deprecated\"],\"unstable-markdown\":[\"dep:pulldown-cmark\",\"dep:anstyle\"],\"unstable-v5\":[\"deprecated\"]}}",
       "clap_derive_4.6.1": "{\"dependencies\":[{\"name\":\"anstyle\",\"optional\":true,\"req\":\"^1.0.14\"},{\"name\":\"heck\",\"req\":\"^0.5.0\"},{\"name\":\"proc-macro2\",\"req\":\"^1.0.106\"},{\"default_features\":false,\"name\":\"pulldown-cmark\",\"optional\":true,\"req\":\"^0.13.3\"},{\"name\":\"quote\",\"req\":\"^1.0.45\"},{\"features\":[\"full\"],\"name\":\"syn\",\"req\":\"^2.0.117\"}],\"features\":{\"debug\":[],\"default\":[],\"deprecated\":[],\"raw-deprecated\":[\"deprecated\"],\"unstable-markdown\":[\"dep:pulldown-cmark\",\"dep:anstyle\"],\"unstable-v5\":[\"deprecated\"]}}",
       "clap_derive_4.6.9": "{\"dependencies\":[{\"name\":\"anstyle\",\"optional\":true,\"req\":\"^1.0.14\"},{\"name\":\"heck\",\"req\":\"^0.5.0\"},{\"name\":\"proc-macro2\",\"req\":\"^1.0.107\"},{\"default_features\":false,\"name\":\"pulldown-cmark\",\"optional\":true,\"req\":\"^0.13.6\"},{\"name\":\"quote\",\"req\":\"^1.0.47\"},{\"features\":[\"full\"],\"name\":\"syn\",\"req\":\"^3.0.10\"}],\"features\":{\"debug\":[],\"default\":[],\"deprecated\":[],\"raw-deprecated\":[\"deprecated\"],\"unstable-markdown\":[\"dep:pulldown-cmark\",\"dep:anstyle\"],\"unstable-v5\":[\"deprecated\"]}}",
@@ -8877,12 +8690,12 @@
       "psm_0.1.24": "{\"dependencies\":[{\"kind\":\"build\",\"name\":\"cc\",\"req\":\"^1.1.22\"}],\"features\":{}}",
       "ptr_meta_0.3.2": "{\"dependencies\":[{\"default_features\":false,\"name\":\"ptr_meta_derive\",\"optional\":true,\"req\":\"=0.3.2\"}],\"features\":{\"default\":[\"derive\",\"std\"],\"derive\":[\"ptr_meta_derive\"],\"std\":[]}}",
       "ptr_meta_derive_0.3.2": "{\"dependencies\":[{\"default_features\":false,\"features\":[\"proc-macro\"],\"name\":\"proc-macro2\",\"req\":\"^1\"},{\"default_features\":false,\"features\":[\"proc-macro\"],\"name\":\"quote\",\"req\":\"^1\"},{\"default_features\":false,\"features\":[\"clone-impls\",\"derive\",\"full\",\"parsing\",\"printing\",\"proc-macro\"],\"name\":\"syn\",\"req\":\"^3.0\"}],\"features\":{}}",
-      "pyo3-build-config_0.28.3": "{\"dependencies\":[{\"name\":\"python3-dll-a\",\"optional\":true,\"req\":\"^0.2.12\"},{\"kind\":\"build\",\"name\":\"python3-dll-a\",\"optional\":true,\"req\":\"^0.2.12\"},{\"name\":\"target-lexicon\",\"req\":\"^0.13.3\"},{\"kind\":\"build\",\"name\":\"target-lexicon\",\"req\":\"^0.13.3\"}],\"features\":{\"abi3\":[],\"abi3-py310\":[\"abi3-py311\"],\"abi3-py311\":[\"abi3-py312\"],\"abi3-py312\":[\"abi3-py313\"],\"abi3-py313\":[\"abi3-py314\"],\"abi3-py314\":[\"abi3\"],\"abi3-py37\":[\"abi3-py38\"],\"abi3-py38\":[\"abi3-py39\"],\"abi3-py39\":[\"abi3-py310\"],\"default\":[],\"extension-module\":[],\"generate-import-lib\":[\"dep:python3-dll-a\"],\"resolve-config\":[]}}",
-      "pyo3-ffi_0.28.3": "{\"dependencies\":[{\"name\":\"libc\",\"req\":\"^0.2.62\"},{\"kind\":\"dev\",\"name\":\"paste\",\"req\":\"^1\"},{\"features\":[\"resolve-config\"],\"kind\":\"build\",\"name\":\"pyo3-build-config\",\"req\":\"=0.28.3\"}],\"features\":{\"abi3\":[\"pyo3-build-config/abi3\"],\"abi3-py310\":[\"abi3-py311\",\"pyo3-build-config/abi3-py310\"],\"abi3-py311\":[\"abi3-py312\",\"pyo3-build-config/abi3-py311\"],\"abi3-py312\":[\"abi3-py313\",\"pyo3-build-config/abi3-py312\"],\"abi3-py313\":[\"abi3-py314\",\"pyo3-build-config/abi3-py313\"],\"abi3-py314\":[\"abi3\",\"pyo3-build-config/abi3-py314\"],\"abi3-py37\":[\"abi3-py38\",\"pyo3-build-config/abi3-py37\"],\"abi3-py38\":[\"abi3-py39\",\"pyo3-build-config/abi3-py38\"],\"abi3-py39\":[\"abi3-py310\",\"pyo3-build-config/abi3-py39\"],\"default\":[],\"extension-module\":[\"pyo3-build-config/extension-module\"],\"generate-import-lib\":[\"pyo3-build-config/generate-import-lib\"]}}",
-      "pyo3-introspection_0.28.3": "{\"dependencies\":[{\"name\":\"anyhow\",\"req\":\"^1\"},{\"name\":\"goblin\",\"req\":\">=0.9, <0.11\"},{\"features\":[\"derive\"],\"name\":\"serde\",\"req\":\"^1\"},{\"name\":\"serde_json\",\"req\":\"^1\"},{\"kind\":\"dev\",\"name\":\"tempfile\",\"req\":\"^3.12.0\"}],\"features\":{}}",
-      "pyo3-macros-backend_0.28.3": "{\"dependencies\":[{\"name\":\"heck\",\"req\":\"^0.5\"},{\"default_features\":false,\"name\":\"proc-macro2\",\"req\":\"^1.0.60\"},{\"features\":[\"resolve-config\"],\"name\":\"pyo3-build-config\",\"req\":\"=0.28.3\"},{\"kind\":\"build\",\"name\":\"pyo3-build-config\",\"req\":\"=0.28.3\"},{\"default_features\":false,\"name\":\"quote\",\"req\":\"^1.0.37\"},{\"default_features\":false,\"features\":[\"derive\",\"parsing\",\"printing\",\"clone-impls\",\"full\",\"extra-traits\",\"visit-mut\"],\"name\":\"syn\",\"req\":\"^2.0.59\"}],\"features\":{\"experimental-async\":[],\"experimental-inspect\":[]}}",
-      "pyo3-macros_0.28.3": "{\"dependencies\":[{\"default_features\":false,\"name\":\"proc-macro2\",\"req\":\"^1.0.60\"},{\"name\":\"pyo3-macros-backend\",\"req\":\"=0.28.3\"},{\"name\":\"quote\",\"req\":\"^1\"},{\"features\":[\"full\",\"extra-traits\"],\"name\":\"syn\",\"req\":\"^2\"}],\"features\":{\"experimental-async\":[\"pyo3-macros-backend/experimental-async\"],\"experimental-inspect\":[\"pyo3-macros-backend/experimental-inspect\"],\"multiple-pymethods\":[]}}",
-      "pyo3_0.28.3": "{\"dependencies\":[{\"name\":\"anyhow\",\"optional\":true,\"req\":\"^1.0.1\"},{\"kind\":\"dev\",\"name\":\"assert_approx_eq\",\"req\":\"^1.1.0\"},{\"name\":\"bigdecimal\",\"optional\":true,\"req\":\"^0.4.7\"},{\"name\":\"bytes\",\"optional\":true,\"req\":\"^1.10\"},{\"default_features\":false,\"name\":\"chrono\",\"optional\":true,\"req\":\"^0.4.25\"},{\"kind\":\"dev\",\"name\":\"chrono\",\"req\":\"^0.4.25\"},{\"default_features\":false,\"name\":\"chrono-tz\",\"optional\":true,\"req\":\">=0.10, <0.11\"},{\"kind\":\"dev\",\"name\":\"chrono-tz\",\"req\":\">=0.10, <0.11\"},{\"name\":\"either\",\"optional\":true,\"req\":\"^1.9\"},{\"name\":\"eyre\",\"optional\":true,\"req\":\">=0.6.8, <0.7\"},{\"kind\":\"dev\",\"name\":\"futures\",\"req\":\"^0.3.28\"},{\"default_features\":false,\"name\":\"hashbrown\",\"optional\":true,\"req\":\">=0.15.0, <0.17\"},{\"features\":[\"fallback\"],\"name\":\"iana-time-zone\",\"optional\":true,\"req\":\"^0.1\"},{\"name\":\"indexmap\",\"optional\":true,\"req\":\">=2.5.0, <3\"},{\"name\":\"inventory\",\"optional\":true,\"req\":\"^0.3.5\"},{\"name\":\"jiff-02\",\"optional\":true,\"package\":\"jiff\",\"req\":\"^0.2\"},{\"name\":\"libc\",\"req\":\"^0.2.62\"},{\"name\":\"lock_api\",\"optional\":true,\"req\":\"^0.4\"},{\"name\":\"num-bigint\",\"optional\":true,\"req\":\"^0.4.4\"},{\"name\":\"num-complex\",\"optional\":true,\"req\":\">=0.4.6, <0.5\"},{\"name\":\"num-rational\",\"optional\":true,\"req\":\"^0.4.1\"},{\"name\":\"num-traits\",\"optional\":true,\"req\":\"^0.2.16\"},{\"name\":\"once_cell\",\"req\":\"^1.21\"},{\"default_features\":false,\"name\":\"ordered-float\",\"optional\":true,\"req\":\"^5.0.0\"},{\"name\":\"parking_lot\",\"optional\":true,\"req\":\"^0.12\"},{\"features\":[\"arc_lock\"],\"kind\":\"dev\",\"name\":\"parking_lot\",\"req\":\"^0.12.3\"},{\"name\":\"portable-atomic\",\"req\":\"^1.0\",\"target\":\"cfg(not(target_has_atomic = \\\"64\\\"))\"},{\"default_features\":false,\"features\":[\"std\"],\"kind\":\"dev\",\"name\":\"proptest\",\"req\":\"^1.0\"},{\"features\":[\"resolve-config\"],\"kind\":\"build\",\"name\":\"pyo3-build-config\",\"req\":\"=0.28.3\"},{\"name\":\"pyo3-ffi\",\"req\":\"=0.28.3\"},{\"name\":\"pyo3-macros\",\"optional\":true,\"req\":\"=0.28.3\"},{\"kind\":\"dev\",\"name\":\"rayon\",\"req\":\"^1.6.1\"},{\"default_features\":false,\"name\":\"rust_decimal\",\"optional\":true,\"req\":\"^1.15\"},{\"kind\":\"dev\",\"name\":\"send_wrapper\",\"req\":\"^0.6\"},{\"name\":\"serde\",\"optional\":true,\"req\":\"^1.0\"},{\"features\":[\"derive\"],\"kind\":\"dev\",\"name\":\"serde\",\"req\":\"^1.0\"},{\"kind\":\"dev\",\"name\":\"serde_json\",\"req\":\"^1.0.61\"},{\"name\":\"smallvec\",\"optional\":true,\"req\":\"^1.0\"},{\"kind\":\"dev\",\"name\":\"static_assertions\",\"req\":\"^1.1.0\"},{\"kind\":\"dev\",\"name\":\"tempfile\",\"req\":\"^3.12.0\"},{\"default_features\":false,\"name\":\"time\",\"optional\":true,\"req\":\"^0.3.38\"},{\"kind\":\"dev\",\"name\":\"trybuild\",\"req\":\">=1.0.115\"},{\"name\":\"uuid\",\"optional\":true,\"req\":\"^1.12.0\"},{\"features\":[\"v4\"],\"kind\":\"dev\",\"name\":\"uuid\",\"req\":\"^1.10.0\"}],\"features\":{\"abi3\":[\"pyo3-build-config/abi3\",\"pyo3-ffi/abi3\"],\"abi3-py310\":[\"abi3-py311\",\"pyo3-build-config/abi3-py310\",\"pyo3-ffi/abi3-py310\"],\"abi3-py311\":[\"abi3-py312\",\"pyo3-build-config/abi3-py311\",\"pyo3-ffi/abi3-py311\"],\"abi3-py312\":[\"abi3-py313\",\"pyo3-build-config/abi3-py312\",\"pyo3-ffi/abi3-py312\"],\"abi3-py313\":[\"abi3-py314\",\"pyo3-build-config/abi3-py313\",\"pyo3-ffi/abi3-py313\"],\"abi3-py314\":[\"abi3\",\"pyo3-build-config/abi3-py314\",\"pyo3-ffi/abi3-py314\"],\"abi3-py37\":[\"abi3-py38\",\"pyo3-build-config/abi3-py37\",\"pyo3-ffi/abi3-py37\"],\"abi3-py38\":[\"abi3-py39\",\"pyo3-build-config/abi3-py38\",\"pyo3-ffi/abi3-py38\"],\"abi3-py39\":[\"abi3-py310\",\"pyo3-build-config/abi3-py39\",\"pyo3-ffi/abi3-py39\"],\"arc_lock\":[\"lock_api\",\"lock_api/arc_lock\",\"parking_lot?/arc_lock\"],\"auto-initialize\":[],\"bigdecimal\":[\"dep:bigdecimal\",\"num-bigint\"],\"chrono-local\":[\"chrono/clock\",\"dep:iana-time-zone\"],\"default\":[\"macros\"],\"experimental-async\":[\"macros\",\"pyo3-macros/experimental-async\"],\"experimental-inspect\":[\"pyo3-macros/experimental-inspect\"],\"extension-module\":[\"pyo3-ffi/extension-module\"],\"full\":[\"macros\",\"anyhow\",\"arc_lock\",\"bigdecimal\",\"bytes\",\"chrono\",\"chrono-local\",\"chrono-tz\",\"either\",\"experimental-async\",\"experimental-inspect\",\"eyre\",\"hashbrown\",\"indexmap\",\"jiff-02\",\"lock_api\",\"num-bigint\",\"num-complex\",\"num-rational\",\"ordered-float\",\"parking_lot\",\"py-clone\",\"rust_decimal\",\"serde\",\"smallvec\",\"time\",\"uuid\"],\"generate-import-lib\":[\"pyo3-ffi/generate-import-lib\"],\"macros\":[\"pyo3-macros\"],\"multiple-pymethods\":[\"inventory\",\"pyo3-macros/multiple-pymethods\"],\"nightly\":[],\"num-bigint\":[\"dep:num-bigint\",\"dep:num-traits\"],\"parking_lot\":[\"dep:parking_lot\",\"lock_api\"],\"py-clone\":[]}}",
+      "pyo3-build-config_0.29.3": "{\"dependencies\":[{\"name\":\"target-lexicon\",\"req\":\"^0.13.3\"},{\"kind\":\"build\",\"name\":\"target-lexicon\",\"req\":\"^0.13.3\"}],\"features\":{\"default\":[],\"extension-module\":[],\"generate-import-lib\":[],\"resolve-config\":[]}}",
+      "pyo3-ffi_0.29.3": "{\"dependencies\":[{\"name\":\"libc\",\"req\":\"^0.2.62\"},{\"kind\":\"dev\",\"name\":\"paste\",\"req\":\"^1\"},{\"kind\":\"build\",\"name\":\"pyo3-build-config\",\"req\":\"=0.29.3\"}],\"features\":{\"abi3\":[],\"abi3-py310\":[\"abi3-py311\"],\"abi3-py311\":[\"abi3-py312\"],\"abi3-py312\":[\"abi3-py313\"],\"abi3-py313\":[\"abi3-py314\"],\"abi3-py314\":[\"abi3-py315\"],\"abi3-py315\":[\"abi3\"],\"abi3-py38\":[\"abi3-py39\"],\"abi3-py39\":[\"abi3-py310\"],\"abi3t\":[],\"abi3t-py315\":[\"abi3t\"],\"default\":[],\"extension-module\":[\"pyo3-build-config/extension-module\"],\"generate-import-lib\":[\"pyo3-build-config/generate-import-lib\"]}}",
+      "pyo3-introspection_0.29.3": "{\"dependencies\":[{\"name\":\"anyhow\",\"req\":\"^1\"},{\"name\":\"goblin\",\"req\":\">=0.9, <0.11\"},{\"features\":[\"derive\"],\"name\":\"serde\",\"req\":\"^1\"},{\"name\":\"serde_json\",\"req\":\"^1\"}],\"features\":{}}",
+      "pyo3-macros-backend_0.29.3": "{\"dependencies\":[{\"name\":\"heck\",\"req\":\"^0.5\"},{\"default_features\":false,\"name\":\"proc-macro2\",\"req\":\"^1.0.60\"},{\"default_features\":false,\"name\":\"quote\",\"req\":\"^1.0.37\"},{\"default_features\":false,\"features\":[\"derive\",\"parsing\",\"printing\",\"clone-impls\",\"full\",\"extra-traits\",\"visit-mut\"],\"name\":\"syn\",\"req\":\"^2.0.59\"}],\"features\":{\"experimental-async\":[],\"experimental-inspect\":[]}}",
+      "pyo3-macros_0.29.3": "{\"dependencies\":[{\"default_features\":false,\"name\":\"proc-macro2\",\"req\":\"^1.0.60\"},{\"name\":\"pyo3-macros-backend\",\"req\":\"=0.29.3\"},{\"name\":\"quote\",\"req\":\"^1\"},{\"features\":[\"full\",\"extra-traits\"],\"name\":\"syn\",\"req\":\"^2\"}],\"features\":{\"experimental-async\":[\"pyo3-macros-backend/experimental-async\"],\"experimental-inspect\":[\"pyo3-macros-backend/experimental-inspect\"],\"multiple-pymethods\":[]}}",
+      "pyo3_0.29.3": "{\"dependencies\":[{\"name\":\"anyhow\",\"optional\":true,\"req\":\"^1.0.1\"},{\"kind\":\"dev\",\"name\":\"assert_approx_eq\",\"req\":\"^1.1.0\"},{\"name\":\"bigdecimal\",\"optional\":true,\"req\":\"^0.4.7\"},{\"name\":\"bytes\",\"optional\":true,\"req\":\"^1.10\"},{\"default_features\":false,\"name\":\"chrono\",\"optional\":true,\"req\":\"^0.4.25\"},{\"kind\":\"dev\",\"name\":\"chrono\",\"req\":\"^0.4.25\"},{\"default_features\":false,\"name\":\"chrono-tz\",\"optional\":true,\"req\":\">=0.10, <0.11\"},{\"kind\":\"dev\",\"name\":\"chrono-tz\",\"req\":\">=0.10, <0.11\"},{\"kind\":\"dev\",\"name\":\"ctrlc\",\"req\":\"^3.5.2\",\"target\":\"cfg(not(target_arch = \\\"wasm32\\\"))\"},{\"name\":\"either\",\"optional\":true,\"req\":\"^1.9\"},{\"name\":\"eyre\",\"optional\":true,\"req\":\">=0.6.8, <0.7\"},{\"kind\":\"dev\",\"name\":\"futures\",\"req\":\"^0.3.28\"},{\"default_features\":false,\"features\":[\"default-hasher\"],\"name\":\"hashbrown\",\"optional\":true,\"req\":\">=0.15.0, <0.18\"},{\"features\":[\"fallback\"],\"name\":\"iana-time-zone\",\"optional\":true,\"req\":\"^0.1\"},{\"name\":\"indexmap\",\"optional\":true,\"req\":\">=2.5.0, <3\"},{\"name\":\"inventory\",\"optional\":true,\"req\":\"^0.3.5\"},{\"name\":\"jiff-02\",\"optional\":true,\"package\":\"jiff\",\"req\":\"^0.2\"},{\"name\":\"libc\",\"req\":\"^0.2.62\"},{\"name\":\"lock_api\",\"optional\":true,\"req\":\"^0.4\"},{\"name\":\"num-bigint\",\"optional\":true,\"req\":\"^0.4.4\"},{\"name\":\"num-complex\",\"optional\":true,\"req\":\">=0.4.6, <0.5\"},{\"name\":\"num-rational\",\"optional\":true,\"req\":\"^0.4.1\"},{\"name\":\"num-traits\",\"optional\":true,\"req\":\"^0.2.16\"},{\"name\":\"once_cell\",\"req\":\"^1.21\"},{\"default_features\":false,\"name\":\"ordered-float\",\"optional\":true,\"req\":\"^5.0.0\"},{\"name\":\"parking_lot\",\"optional\":true,\"req\":\"^0.12\"},{\"features\":[\"arc_lock\"],\"kind\":\"dev\",\"name\":\"parking_lot\",\"req\":\"^0.12.3\"},{\"name\":\"portable-atomic\",\"req\":\"^1.0\",\"target\":\"cfg(not(target_has_atomic = \\\"64\\\"))\"},{\"default_features\":false,\"features\":[\"std\"],\"kind\":\"dev\",\"name\":\"proptest\",\"req\":\"^1.0\"},{\"kind\":\"build\",\"name\":\"pyo3-build-config\",\"req\":\"=0.29.3\"},{\"name\":\"pyo3-ffi\",\"req\":\"=0.29.3\"},{\"name\":\"pyo3-macros\",\"optional\":true,\"req\":\"=0.29.3\"},{\"kind\":\"dev\",\"name\":\"rayon\",\"req\":\"^1.6.1\"},{\"kind\":\"dev\",\"name\":\"regex\",\"req\":\"^1.12.3\"},{\"default_features\":false,\"name\":\"rust_decimal\",\"optional\":true,\"req\":\"^1.15\"},{\"kind\":\"dev\",\"name\":\"send_wrapper\",\"req\":\"^0.6\"},{\"name\":\"serde\",\"optional\":true,\"req\":\"^1.0\"},{\"features\":[\"derive\"],\"kind\":\"dev\",\"name\":\"serde\",\"req\":\"^1.0\"},{\"kind\":\"dev\",\"name\":\"serde_json\",\"req\":\"^1.0.61\"},{\"name\":\"smallvec\",\"optional\":true,\"req\":\"^1.0\"},{\"kind\":\"dev\",\"name\":\"static_assertions\",\"req\":\"^1.1.0\"},{\"kind\":\"dev\",\"name\":\"tempfile\",\"req\":\"^3.12.0\"},{\"default_features\":false,\"name\":\"time\",\"optional\":true,\"req\":\"^0.3.38\"},{\"kind\":\"dev\",\"name\":\"ui_test\",\"req\":\"^0.30.4\"},{\"name\":\"uuid\",\"optional\":true,\"req\":\"^1.12.0\"},{\"features\":[\"v4\"],\"kind\":\"dev\",\"name\":\"uuid\",\"req\":\"^1.10.0\"}],\"features\":{\"abi3\":[\"pyo3-ffi/abi3\"],\"abi3-py310\":[\"abi3-py311\",\"pyo3-ffi/abi3-py310\"],\"abi3-py311\":[\"abi3-py312\",\"pyo3-ffi/abi3-py311\"],\"abi3-py312\":[\"abi3-py313\",\"pyo3-ffi/abi3-py312\"],\"abi3-py313\":[\"abi3-py314\",\"pyo3-ffi/abi3-py313\"],\"abi3-py314\":[\"abi3-py315\",\"pyo3-ffi/abi3-py314\"],\"abi3-py315\":[\"abi3\",\"pyo3-ffi/abi3-py315\"],\"abi3-py38\":[\"abi3-py39\",\"pyo3-ffi/abi3-py38\"],\"abi3-py39\":[\"abi3-py310\",\"pyo3-ffi/abi3-py39\"],\"abi3t\":[\"pyo3-ffi/abi3t\"],\"abi3t-py315\":[\"abi3t\",\"pyo3-ffi/abi3t-py315\"],\"arc_lock\":[\"lock_api\",\"lock_api/arc_lock\",\"parking_lot?/arc_lock\"],\"auto-initialize\":[],\"bigdecimal\":[\"dep:bigdecimal\",\"num-bigint\"],\"chrono-local\":[\"chrono/clock\",\"dep:iana-time-zone\"],\"default\":[\"macros\"],\"experimental-async\":[\"macros\",\"pyo3-macros/experimental-async\"],\"experimental-inspect\":[\"pyo3-macros/experimental-inspect\"],\"extension-module\":[\"pyo3-ffi/extension-module\"],\"full\":[\"macros\",\"anyhow\",\"arc_lock\",\"bigdecimal\",\"bytes\",\"chrono\",\"chrono-local\",\"chrono-tz\",\"either\",\"experimental-async\",\"experimental-inspect\",\"eyre\",\"hashbrown\",\"indexmap\",\"jiff-02\",\"lock_api\",\"num-bigint\",\"num-complex\",\"num-rational\",\"ordered-float\",\"parking_lot\",\"py-clone\",\"rust_decimal\",\"serde\",\"smallvec\",\"time\",\"uuid\"],\"generate-import-lib\":[\"pyo3-ffi/generate-import-lib\"],\"macros\":[\"pyo3-macros\"],\"multiple-pymethods\":[\"inventory\",\"pyo3-macros/multiple-pymethods\"],\"nightly\":[],\"num-bigint\":[\"dep:num-bigint\",\"dep:num-traits\"],\"parking_lot\":[\"dep:parking_lot\",\"lock_api\"],\"py-clone\":[]}}",
       "quick-error_1.2.3": "{\"dependencies\":[],\"features\":{}}",
       "quinn-proto_0.11.19": "{\"dependencies\":[{\"features\":[\"derive\"],\"name\":\"arbitrary\",\"optional\":true,\"req\":\"^1.0.1\"},{\"kind\":\"dev\",\"name\":\"assert_matches\",\"req\":\"^1.1\"},{\"default_features\":false,\"name\":\"aws-lc-rs\",\"optional\":true,\"req\":\"^1.9\"},{\"name\":\"bytes\",\"req\":\"^1\"},{\"default_features\":false,\"name\":\"fastbloom\",\"optional\":true,\"req\":\"^0.17\"},{\"default_features\":false,\"features\":[\"wasm_js\"],\"name\":\"getrandom\",\"req\":\"^0.4\",\"target\":\"cfg(all(target_family = \\\"wasm\\\", target_os = \\\"unknown\\\"))\"},{\"kind\":\"dev\",\"name\":\"hex-literal\",\"req\":\"^1\"},{\"kind\":\"dev\",\"name\":\"lazy_static\",\"req\":\"^1\"},{\"name\":\"lru-slab\",\"req\":\"^0.1.2\"},{\"name\":\"qlog\",\"optional\":true,\"req\":\"^0.15.2\"},{\"name\":\"rand\",\"req\":\"^0.10.1\"},{\"name\":\"rand_pcg\",\"req\":\"^0.10\"},{\"kind\":\"dev\",\"name\":\"rcgen\",\"req\":\"^0.14\"},{\"features\":[\"wasm32_unknown_unknown_js\"],\"name\":\"ring\",\"req\":\"^0.17\",\"target\":\"cfg(all(target_family = \\\"wasm\\\", target_os = \\\"unknown\\\"))\"},{\"name\":\"ring\",\"optional\":true,\"req\":\"^0.17\"},{\"name\":\"rustc-hash\",\"req\":\"^2\"},{\"default_features\":false,\"features\":[\"std\"],\"name\":\"rustls\",\"optional\":true,\"req\":\"^0.23.5\"},{\"features\":[\"web\"],\"name\":\"rustls-pki-types\",\"req\":\"^1.7\",\"target\":\"cfg(all(target_family = \\\"wasm\\\", target_os = \\\"unknown\\\"))\"},{\"name\":\"rustls-platform-verifier\",\"optional\":true,\"req\":\"^0.7\"},{\"name\":\"slab\",\"req\":\"^0.4.6\"},{\"name\":\"thiserror\",\"req\":\"^2.0.3\"},{\"features\":[\"alloc\",\"alloc\"],\"name\":\"tinyvec\",\"req\":\"^1.1\"},{\"default_features\":false,\"features\":[\"std\"],\"name\":\"tracing\",\"req\":\"^0.1.10\"},{\"default_features\":false,\"features\":[\"env-filter\",\"fmt\",\"ansi\",\"time\",\"local-time\"],\"kind\":\"dev\",\"name\":\"tracing-subscriber\",\"req\":\"^0.3.0\"},{\"kind\":\"dev\",\"name\":\"wasm-bindgen-test\",\"req\":\"^0.3.45\"},{\"name\":\"web-time\",\"req\":\"^1\",\"target\":\"cfg(all(target_family = \\\"wasm\\\", target_os = \\\"unknown\\\"))\"}],\"features\":{\"__rustls-post-quantum-test\":[],\"aws-lc-rs\":[\"dep:aws-lc-rs\",\"aws-lc-rs?/aws-lc-sys\",\"aws-lc-rs?/prebuilt-nasm\"],\"aws-lc-rs-fips\":[\"aws-lc-rs\",\"aws-lc-rs?/fips\"],\"bloom\":[\"dep:fastbloom\"],\"default\":[\"rustls-ring\",\"log\",\"bloom\"],\"log\":[\"tracing/log\"],\"platform-verifier\":[\"dep:rustls-platform-verifier\"],\"qlog\":[\"dep:qlog\"],\"ring\":[\"dep:ring\"],\"rustls\":[\"rustls-ring\"],\"rustls-aws-lc-rs\":[\"dep:rustls\",\"rustls?/aws-lc-rs\",\"aws-lc-rs\"],\"rustls-aws-lc-rs-fips\":[\"rustls-aws-lc-rs\",\"aws-lc-rs-fips\"],\"rustls-log\":[\"rustls?/logging\"],\"rustls-ring\":[\"dep:rustls\",\"rustls?/ring\",\"ring\"]}}",
       "quinn-udp_0.5.16": "{\"dependencies\":[{\"kind\":\"build\",\"name\":\"cfg_aliases\",\"req\":\"^0.2\"},{\"default_features\":false,\"features\":[\"async_tokio\"],\"kind\":\"dev\",\"name\":\"criterion\",\"req\":\"^0.7\"},{\"name\":\"libc\",\"req\":\"^0.2.158\"},{\"name\":\"log\",\"optional\":true,\"req\":\"^0.4\"},{\"name\":\"once_cell\",\"req\":\"^1.19\",\"target\":\"cfg(windows)\"},{\"name\":\"socket2\",\"req\":\">=0.5, <0.7\",\"target\":\"cfg(not(all(target_family = \\\"wasm\\\", target_os = \\\"unknown\\\")))\"},{\"features\":[\"sync\",\"rt\",\"rt-multi-thread\",\"net\"],\"kind\":\"dev\",\"name\":\"tokio\",\"req\":\"^1.28.1\"},{\"default_features\":false,\"features\":[\"std\"],\"name\":\"tracing\",\"optional\":true,\"req\":\"^0.1.10\"},{\"features\":[\"Win32_Foundation\",\"Win32_System_IO\",\"Win32_Networking_WinSock\"],\"name\":\"windows-sys\",\"req\":\">=0.52, <=0.61\",\"target\":\"cfg(windows)\"}],\"features\":{\"default\":[\"tracing\",\"log\"],\"direct-log\":[\"dep:log\"],\"fast-apple-datapath\":[],\"log\":[\"tracing/log\"]}}",
@@ -9001,7 +8814,7 @@
       "sha1_0.11.0": "{\"dependencies\":[{\"name\":\"cfg-if\",\"req\":\"^1.0\"},{\"name\":\"cpufeatures\",\"req\":\"^0.3\",\"target\":\"cfg(any(target_arch = \\\"aarch64\\\", target_arch = \\\"x86\\\", target_arch = \\\"x86_64\\\"))\"},{\"name\":\"digest\",\"req\":\"^0.11\"},{\"features\":[\"dev\"],\"kind\":\"dev\",\"name\":\"digest\",\"req\":\"^0.11\"},{\"kind\":\"dev\",\"name\":\"hex-literal\",\"req\":\"^1\"}],\"features\":{\"alloc\":[\"digest/alloc\"],\"default\":[\"alloc\",\"oid\"],\"oid\":[\"digest/oid\"],\"zeroize\":[\"digest/zeroize\"]}}",
       "sha1_smol_1.0.1": "{\"dependencies\":[{\"kind\":\"dev\",\"name\":\"openssl\",\"req\":\"^0.10\"},{\"kind\":\"dev\",\"name\":\"rand\",\"req\":\"^0.4\"},{\"name\":\"serde\",\"optional\":true,\"req\":\"^1.0\"},{\"kind\":\"dev\",\"name\":\"serde_json\",\"req\":\"^1.0\"}],\"features\":{\"alloc\":[],\"std\":[\"alloc\"]}}",
       "sha2_0.10.9": "{\"dependencies\":[{\"name\":\"cfg-if\",\"req\":\"^1.0\"},{\"name\":\"cpufeatures\",\"req\":\"^0.2\",\"target\":\"cfg(any(target_arch = \\\"aarch64\\\", target_arch = \\\"x86_64\\\", target_arch = \\\"x86\\\"))\"},{\"name\":\"digest\",\"req\":\"^0.10.7\"},{\"features\":[\"dev\"],\"kind\":\"dev\",\"name\":\"digest\",\"req\":\"^0.10.7\"},{\"kind\":\"dev\",\"name\":\"hex-literal\",\"req\":\"^0.2.2\"},{\"name\":\"sha2-asm\",\"optional\":true,\"req\":\"^0.6.1\",\"target\":\"cfg(any(target_arch = \\\"aarch64\\\", target_arch = \\\"x86_64\\\", target_arch = \\\"x86\\\"))\"}],\"features\":{\"asm\":[\"sha2-asm\"],\"asm-aarch64\":[\"asm\"],\"compress\":[],\"default\":[\"std\"],\"force-soft\":[],\"force-soft-compact\":[],\"loongarch64_asm\":[],\"oid\":[\"digest/oid\"],\"std\":[\"digest/std\"]}}",
-      "sha2_0.11.1": "{\"dependencies\":[{\"name\":\"cfg-if\",\"req\":\"^1\"},{\"name\":\"cpufeatures\",\"req\":\"^0.3\",\"target\":\"cfg(any(target_arch = \\\"aarch64\\\", target_arch = \\\"x86_64\\\", target_arch = \\\"x86\\\"))\"},{\"name\":\"digest\",\"req\":\"^0.11\"},{\"features\":[\"dev\"],\"kind\":\"dev\",\"name\":\"digest\",\"req\":\"^0.11\"},{\"kind\":\"dev\",\"name\":\"hex-literal\",\"req\":\"^1\"}],\"features\":{\"alloc\":[\"digest/alloc\"],\"default\":[\"alloc\",\"oid\"],\"oid\":[\"digest/oid\"],\"zeroize\":[\"digest/zeroize\"]}}",
+      "sha2_0.11.3": "{\"dependencies\":[{\"name\":\"cfg-if\",\"req\":\"^1\"},{\"name\":\"cpufeatures\",\"req\":\"^0.3\",\"target\":\"cfg(any(target_arch = \\\"aarch64\\\", target_arch = \\\"x86_64\\\", target_arch = \\\"x86\\\"))\"},{\"name\":\"digest\",\"req\":\"^0.11\"},{\"features\":[\"dev\"],\"kind\":\"dev\",\"name\":\"digest\",\"req\":\"^0.11\"},{\"kind\":\"dev\",\"name\":\"hex-literal\",\"req\":\"^1\"}],\"features\":{\"alloc\":[\"digest/alloc\"],\"default\":[\"alloc\",\"oid\"],\"oid\":[\"digest/oid\"],\"zeroize\":[\"digest/zeroize\"]}}",
       "sharded-slab_0.1.7": "{\"dependencies\":[{\"kind\":\"dev\",\"name\":\"criterion\",\"req\":\"^0.3\"},{\"kind\":\"dev\",\"name\":\"indexmap\",\"req\":\"^1\"},{\"name\":\"lazy_static\",\"req\":\"^1\"},{\"features\":[\"checkpoint\"],\"name\":\"loom\",\"optional\":true,\"req\":\"^0.5\",\"target\":\"cfg(loom)\"},{\"features\":[\"checkpoint\"],\"kind\":\"dev\",\"name\":\"loom\",\"req\":\"^0.5\",\"target\":\"cfg(loom)\"},{\"kind\":\"dev\",\"name\":\"memory-stats\",\"req\":\"^1\"},{\"kind\":\"dev\",\"name\":\"proptest\",\"req\":\"^1\"},{\"kind\":\"dev\",\"name\":\"slab\",\"req\":\"^0.4.2\"}],\"features\":{}}",
       "shlex_1.3.0": "{\"dependencies\":[],\"features\":{\"default\":[\"std\"],\"std\":[]}}",
       "shlex_2.0.1": "{\"dependencies\":[],\"features\":{\"default\":[\"std\"],\"std\":[]}}",
@@ -9295,7 +9108,7 @@
       "zerovec-derive_0.11.7": "{\"dependencies\":[{\"kind\":\"dev\",\"name\":\"bincode\",\"req\":\"^1.3.1\"},{\"name\":\"proc-macro2\",\"req\":\"^1.0.61\"},{\"name\":\"quote\",\"req\":\"^1.0.44\"},{\"default_features\":false,\"features\":[\"derive\"],\"kind\":\"dev\",\"name\":\"serde\",\"req\":\"^1.0.220\"},{\"kind\":\"dev\",\"name\":\"serde_json\",\"req\":\"^1.0.45\"},{\"features\":[\"extra-traits\"],\"name\":\"syn\",\"req\":\"^3.0\"}],\"features\":{}}",
       "zerovec_0.11.6": "{\"dependencies\":[{\"kind\":\"dev\",\"name\":\"bincode\",\"req\":\"^1.3.1\"},{\"kind\":\"dev\",\"name\":\"criterion\",\"req\":\"^0.5.0\",\"target\":\"cfg(not(target_arch = \\\"wasm32\\\"))\"},{\"default_features\":false,\"features\":[\"derive\"],\"name\":\"databake\",\"optional\":true,\"req\":\"^0.2.0\"},{\"features\":[\"wasm_js\"],\"kind\":\"dev\",\"name\":\"getrandom\",\"req\":\"^0.3\"},{\"kind\":\"dev\",\"name\":\"iai\",\"req\":\"^0.1.1\"},{\"features\":[\"json\"],\"kind\":\"dev\",\"name\":\"insta\",\"req\":\"^1.43.2\"},{\"default_features\":false,\"features\":[\"use-std\"],\"kind\":\"dev\",\"name\":\"postcard\",\"req\":\"^1.0.3\"},{\"kind\":\"dev\",\"name\":\"rand\",\"req\":\"^0.9\"},{\"kind\":\"dev\",\"name\":\"rand_distr\",\"req\":\"^0.5\"},{\"kind\":\"dev\",\"name\":\"rand_pcg\",\"req\":\"^0.9\"},{\"kind\":\"dev\",\"name\":\"rmp-serde\",\"req\":\"^1.2.0\"},{\"default_features\":false,\"name\":\"schemars\",\"optional\":true,\"req\":\"^1.0.4\"},{\"default_features\":false,\"features\":[\"derive\"],\"name\":\"serde\",\"optional\":true,\"req\":\"^1.0.220\"},{\"default_features\":false,\"features\":[\"derive\"],\"kind\":\"dev\",\"name\":\"serde\",\"req\":\"^1.0.220\"},{\"kind\":\"dev\",\"name\":\"serde_json\",\"req\":\"^1.0.45\"},{\"default_features\":false,\"features\":[\"xxhash64\"],\"name\":\"twox-hash\",\"optional\":true,\"req\":\"^2.0.0\"},{\"default_features\":false,\"name\":\"yoke\",\"optional\":true,\"req\":\"^0.8.2\"},{\"default_features\":false,\"features\":[\"derive\"],\"kind\":\"dev\",\"name\":\"yoke\",\"req\":\"^0.8.2\"},{\"default_features\":false,\"name\":\"zerofrom\",\"req\":\"^0.1.6\"},{\"default_features\":false,\"name\":\"zerovec-derive\",\"optional\":true,\"req\":\"^0.11.3\"}],\"features\":{\"alloc\":[\"serde?/alloc\"],\"databake\":[\"dep:databake\"],\"derive\":[\"dep:zerovec-derive\"],\"hashmap\":[\"dep:twox-hash\",\"alloc\"],\"schemars\":[\"dep:schemars\",\"alloc\"],\"serde\":[\"dep:serde\"],\"std\":[],\"yoke\":[\"dep:yoke\"]}}",
       "zerovec_0.11.9": "{\"dependencies\":[{\"kind\":\"dev\",\"name\":\"bincode\",\"req\":\"^1.3.1\"},{\"kind\":\"dev\",\"name\":\"criterion\",\"req\":\"^0.5.0\",\"target\":\"cfg(not(target_arch = \\\"wasm32\\\"))\"},{\"default_features\":false,\"features\":[\"derive\"],\"name\":\"databake\",\"optional\":true,\"req\":\"^0.2.0\"},{\"features\":[\"wasm_js\"],\"kind\":\"dev\",\"name\":\"getrandom\",\"req\":\"^0.3\"},{\"kind\":\"dev\",\"name\":\"iai\",\"req\":\"^0.1.1\"},{\"features\":[\"json\"],\"kind\":\"dev\",\"name\":\"insta\",\"req\":\"^1.43.2\"},{\"default_features\":false,\"features\":[\"use-std\"],\"kind\":\"dev\",\"name\":\"postcard\",\"req\":\"^1.0.3\"},{\"kind\":\"dev\",\"name\":\"rand\",\"req\":\"^0.9\"},{\"kind\":\"dev\",\"name\":\"rand_distr\",\"req\":\"^0.5\"},{\"kind\":\"dev\",\"name\":\"rand_pcg\",\"req\":\"^0.9\"},{\"kind\":\"dev\",\"name\":\"rmp-serde\",\"req\":\"^1.2.0\"},{\"default_features\":false,\"name\":\"schemars\",\"optional\":true,\"req\":\"^1.0.4\"},{\"default_features\":false,\"features\":[\"derive\"],\"name\":\"serde\",\"optional\":true,\"req\":\"^1.0.220\"},{\"default_features\":false,\"features\":[\"derive\"],\"kind\":\"dev\",\"name\":\"serde\",\"req\":\"^1.0.220\"},{\"kind\":\"dev\",\"name\":\"serde_json\",\"req\":\"^1.0.45\"},{\"default_features\":false,\"features\":[\"xxhash64\"],\"name\":\"twox-hash\",\"optional\":true,\"req\":\"^2.0.0\"},{\"default_features\":false,\"name\":\"yoke\",\"optional\":true,\"req\":\"^0.8.4\"},{\"default_features\":false,\"features\":[\"derive\"],\"kind\":\"dev\",\"name\":\"yoke\",\"req\":\"^0.8.4\"},{\"default_features\":false,\"name\":\"zerofrom\",\"req\":\"^0.1.6\"},{\"default_features\":false,\"name\":\"zerovec-derive\",\"optional\":true,\"req\":\"^0.11.7\"}],\"features\":{\"alloc\":[\"serde?/alloc\"],\"databake\":[\"dep:databake\"],\"derive\":[\"dep:zerovec-derive\"],\"hashmap\":[\"dep:twox-hash\",\"alloc\"],\"schemars\":[\"dep:schemars\",\"alloc\"],\"serde\":[\"dep:serde\"],\"std\":[],\"yoke\":[\"dep:yoke\"]}}",
-      "zip_9.8.2": "{\"dependencies\":[{\"features\":[\"zeroize\"],\"name\":\"aes\",\"optional\":true,\"req\":\"^0.9\"},{\"features\":[\"derive\"],\"name\":\"arbitrary\",\"optional\":true,\"req\":\"^1.4\"},{\"name\":\"bitstream-io\",\"optional\":true,\"req\":\"^4.9\"},{\"default_features\":false,\"name\":\"bzip2\",\"optional\":true,\"req\":\"^0.6\"},{\"default_features\":false,\"features\":[\"std\"],\"name\":\"chrono\",\"optional\":true,\"req\":\"^0.4.27\"},{\"features\":[\"derive\"],\"kind\":\"dev\",\"name\":\"clap\",\"req\":\"^4.4.18\"},{\"name\":\"constant_time_eq\",\"req\":\"^0.6.1\"},{\"kind\":\"dev\",\"name\":\"count_instructions\",\"req\":\"^0.2.1\",\"target\":\"cfg(not(miri))\"},{\"name\":\"crc32fast\",\"req\":\"^1.5\"},{\"default_features\":false,\"features\":[\"html_reports\"],\"kind\":\"dev\",\"name\":\"criterion\",\"req\":\"^0.8\",\"target\":\"cfg(target_arch = \\\"wasm32\\\")\"},{\"features\":[\"html_reports\"],\"kind\":\"dev\",\"name\":\"criterion\",\"req\":\"^0.8\",\"target\":\"cfg(not(target_arch = \\\"wasm32\\\"))\"},{\"name\":\"deflate64\",\"optional\":true,\"req\":\"^0.1.10\"},{\"default_features\":false,\"name\":\"flate2\",\"optional\":true,\"req\":\"^1.1\"},{\"default_features\":false,\"name\":\"getrandom\",\"req\":\"^0.4\",\"target\":\"cfg(not(target_arch = \\\"wasm32\\\"))\"},{\"default_features\":false,\"features\":[\"wasm_js\"],\"name\":\"getrandom\",\"req\":\"^0.4\",\"target\":\"cfg(target_arch = \\\"wasm32\\\")\"},{\"default_features\":false,\"features\":[\"wasm_js\"],\"kind\":\"dev\",\"name\":\"getrandom\",\"req\":\"^0.4\",\"target\":\"cfg(target_arch = \\\"wasm32\\\")\"},{\"features\":[\"zeroize\"],\"name\":\"hmac\",\"optional\":true,\"req\":\"^0.13\"},{\"name\":\"indexmap\",\"req\":\"^2\"},{\"name\":\"jiff\",\"optional\":true,\"req\":\"^0.2.4\"},{\"name\":\"libc\",\"req\":\"^0.2\",\"target\":\"cfg(unix)\"},{\"default_features\":false,\"features\":[\"std\",\"encoder\",\"optimization\",\"xz\"],\"name\":\"lzma-rust2\",\"optional\":true,\"req\":\"^0.25.0\"},{\"name\":\"memchr\",\"req\":\"^2.7\"},{\"default_features\":false,\"features\":[\"fs\"],\"name\":\"nix\",\"req\":\">=0.30.0, <0.33.0\",\"target\":\"cfg(any(target_os = \\\"macos\\\", target_os = \\\"freebsd\\\", target_os = \\\"openbsd\\\", target_os = \\\"netbsd\\\", target_os = \\\"dragonfly\\\"))\"},{\"default_features\":false,\"name\":\"nt-time\",\"optional\":true,\"req\":\"^0.13\"},{\"name\":\"pbkdf2\",\"optional\":true,\"req\":\"^0.13\"},{\"name\":\"ppmd-rust\",\"optional\":true,\"req\":\"^1.5\"},{\"kind\":\"dev\",\"name\":\"rand\",\"req\":\"^0.10.3\",\"target\":\"cfg(not(target_arch = \\\"wasm32\\\"))\"},{\"name\":\"rayon\",\"optional\":true,\"req\":\"^1.11\"},{\"kind\":\"dev\",\"name\":\"rayon\",\"req\":\"^1.11\"},{\"name\":\"sha1\",\"optional\":true,\"req\":\"^0.11\"},{\"kind\":\"dev\",\"name\":\"tempfile\",\"req\":\"^3.15\",\"target\":\"cfg(not(miri))\"},{\"default_features\":false,\"features\":[\"std\"],\"name\":\"time\",\"optional\":true,\"req\":\"^0.3.47\",\"target\":\"cfg(not(target_arch = \\\"wasm32\\\"))\"},{\"default_features\":false,\"features\":[\"std\",\"wasm-bindgen\"],\"name\":\"time\",\"optional\":true,\"req\":\"^0.3.47\",\"target\":\"cfg(target_arch = \\\"wasm32\\\")\"},{\"features\":[\"formatting\",\"macros\"],\"kind\":\"dev\",\"name\":\"time\",\"req\":\"^0.3.47\"},{\"default_features\":false,\"name\":\"typed-path\",\"req\":\"^0.13\"},{\"kind\":\"dev\",\"name\":\"walkdir\",\"req\":\"^2.5\"},{\"kind\":\"dev\",\"name\":\"wasm-bindgen-test\",\"req\":\"^0.3.56\",\"target\":\"cfg(target_arch = \\\"wasm32\\\")\"},{\"features\":[\"Win32_Foundation\",\"Win32_Security\",\"Win32_Security_Authorization\",\"Win32_Storage_FileSystem\"],\"name\":\"windows-sys\",\"req\":\">=0.60.0, <0.62.0\",\"target\":\"cfg(windows)\"},{\"features\":[\"derive\"],\"name\":\"zeroize\",\"req\":\"^1.9\"},{\"name\":\"zopfli\",\"optional\":true,\"req\":\"^0.8.3\"},{\"default_features\":false,\"name\":\"zstd\",\"optional\":true,\"req\":\"^0.14.4\"}],\"features\":{\"_arbitrary\":[\"dep:arbitrary\"],\"_bsd_compatible_features\":[\"aes-crypto\",\"bzip2\",\"chrono\",\"deflate-flate2\",\"flate2/rust_backend\",\"deflate-zopfli\",\"jiff-02\",\"legacy-zip\",\"lzma\",\"nt-time\",\"ppmd\",\"unreserved\",\"xz\",\"time\",\"zstd\"],\"_bzip2_any\":[],\"_deflate-any\":[],\"_miri_compatible_features\":[\"bzip2\",\"chrono\",\"deflate-flate2\",\"flate2/rust_backend\",\"deflate-zopfli\",\"jiff-02\",\"legacy-zip\",\"lzma\",\"nt-time\",\"ppmd\",\"unreserved\",\"xz\",\"time\",\"zstd-rs\"],\"aes-crypto\":[\"dep:aes\",\"getrandom/std\",\"dep:hmac\",\"dep:pbkdf2\",\"dep:sha1\"],\"bzip2\":[\"dep:bzip2\",\"bzip2/default\",\"_bzip2_any\"],\"bzip2-rs\":[\"dep:bzip2\",\"bzip2/bzip2-sys\",\"_bzip2_any\"],\"chrono\":[\"dep:chrono\"],\"constant_time_eq\":[],\"default\":[\"aes-crypto\",\"bzip2\",\"deflate64\",\"deflate\",\"lzma\",\"ppmd\",\"time\",\"zstd\",\"xz\"],\"deflate\":[\"deflate-zopfli\",\"deflate-flate2-zlib-rs\"],\"deflate-flate2\":[\"_deflate-any\",\"dep:flate2\"],\"deflate-flate2-zlib\":[\"deflate-flate2\",\"flate2/zlib\"],\"deflate-flate2-zlib-ng\":[\"deflate-flate2\",\"flate2/zlib-ng\"],\"deflate-flate2-zlib-ng-compat\":[\"deflate-flate2\",\"flate2/zlib-ng-compat\"],\"deflate-flate2-zlib-rs\":[\"deflate-flate2\",\"flate2/zlib-rs\"],\"deflate-zopfli\":[\"dep:zopfli\",\"_deflate-any\"],\"getrandom\":[],\"jiff-02\":[\"dep:jiff\"],\"legacy-zip\":[\"bitstream-io\"],\"lzma\":[\"dep:lzma-rust2\"],\"nt-time\":[\"dep:nt-time\"],\"ppmd\":[\"dep:ppmd-rust\"],\"rayon\":[\"dep:rayon\"],\"time\":[\"dep:time\"],\"unreserved\":[],\"xz\":[\"dep:lzma-rust2\"],\"zeroize\":[],\"zstd\":[\"dep:zstd\"],\"zstd-rs\":[\"zstd\",\"zstd/rust-backend\"]}}",
+      "zip_9.9.0": "{\"dependencies\":[{\"features\":[\"zeroize\"],\"name\":\"aes\",\"optional\":true,\"req\":\"^0.9\"},{\"features\":[\"derive\"],\"name\":\"arbitrary\",\"optional\":true,\"req\":\"^1.4\"},{\"name\":\"bitstream-io\",\"optional\":true,\"req\":\"^4.9\"},{\"default_features\":false,\"name\":\"bzip2\",\"optional\":true,\"req\":\"^0.6\"},{\"default_features\":false,\"features\":[\"std\"],\"name\":\"chrono\",\"optional\":true,\"req\":\"^0.4.27\"},{\"features\":[\"derive\"],\"kind\":\"dev\",\"name\":\"clap\",\"req\":\"^4.4.18\"},{\"name\":\"constant_time_eq\",\"req\":\"^0.6.1\"},{\"kind\":\"dev\",\"name\":\"count_instructions\",\"req\":\"^0.2.1\",\"target\":\"cfg(not(miri))\"},{\"name\":\"crc32fast\",\"req\":\"^1.5\"},{\"default_features\":false,\"features\":[\"html_reports\"],\"kind\":\"dev\",\"name\":\"criterion\",\"req\":\"^0.8\",\"target\":\"cfg(target_arch = \\\"wasm32\\\")\"},{\"features\":[\"html_reports\"],\"kind\":\"dev\",\"name\":\"criterion\",\"req\":\"^0.8\",\"target\":\"cfg(not(target_arch = \\\"wasm32\\\"))\"},{\"name\":\"deflate64\",\"optional\":true,\"req\":\"^0.1.10\"},{\"default_features\":false,\"name\":\"flate2\",\"optional\":true,\"req\":\"^1.1\"},{\"default_features\":false,\"name\":\"getrandom\",\"req\":\"^0.4\",\"target\":\"cfg(not(target_arch = \\\"wasm32\\\"))\"},{\"default_features\":false,\"features\":[\"wasm_js\"],\"name\":\"getrandom\",\"req\":\"^0.4\",\"target\":\"cfg(target_arch = \\\"wasm32\\\")\"},{\"default_features\":false,\"features\":[\"wasm_js\"],\"kind\":\"dev\",\"name\":\"getrandom\",\"req\":\"^0.4\",\"target\":\"cfg(target_arch = \\\"wasm32\\\")\"},{\"features\":[\"zeroize\"],\"name\":\"hmac\",\"optional\":true,\"req\":\"^0.13\"},{\"name\":\"indexmap\",\"req\":\"^2\"},{\"default_features\":false,\"name\":\"jiff\",\"optional\":true,\"req\":\"^1.0\"},{\"name\":\"jiff-02\",\"optional\":true,\"package\":\"jiff\",\"req\":\"^0.2.4\"},{\"name\":\"libc\",\"req\":\"^0.2\",\"target\":\"cfg(unix)\"},{\"default_features\":false,\"features\":[\"std\",\"encoder\",\"optimization\",\"xz\"],\"name\":\"lzma-rust2\",\"optional\":true,\"req\":\"^0.25.0\"},{\"name\":\"memchr\",\"req\":\"^2.7\"},{\"default_features\":false,\"features\":[\"fs\"],\"name\":\"nix\",\"req\":\">=0.30.0, <0.33.0\",\"target\":\"cfg(any(target_os = \\\"macos\\\", target_os = \\\"freebsd\\\", target_os = \\\"openbsd\\\", target_os = \\\"netbsd\\\", target_os = \\\"dragonfly\\\"))\"},{\"default_features\":false,\"name\":\"nt-time\",\"optional\":true,\"req\":\"^0.13\"},{\"name\":\"pbkdf2\",\"optional\":true,\"req\":\"^0.13\"},{\"name\":\"ppmd-rust\",\"optional\":true,\"req\":\"^1.5\"},{\"kind\":\"dev\",\"name\":\"rand\",\"req\":\"^0.10.3\",\"target\":\"cfg(not(target_arch = \\\"wasm32\\\"))\"},{\"name\":\"rayon\",\"optional\":true,\"req\":\"^1.11\"},{\"kind\":\"dev\",\"name\":\"rayon\",\"req\":\"^1.11\"},{\"name\":\"sha1\",\"optional\":true,\"req\":\"^0.11\"},{\"kind\":\"dev\",\"name\":\"tempfile\",\"req\":\"^3.15\",\"target\":\"cfg(not(miri))\"},{\"default_features\":false,\"features\":[\"std\"],\"name\":\"time\",\"optional\":true,\"req\":\"^0.3.47\",\"target\":\"cfg(not(target_arch = \\\"wasm32\\\"))\"},{\"default_features\":false,\"features\":[\"std\",\"wasm-bindgen\"],\"name\":\"time\",\"optional\":true,\"req\":\"^0.3.47\",\"target\":\"cfg(target_arch = \\\"wasm32\\\")\"},{\"features\":[\"formatting\",\"macros\"],\"kind\":\"dev\",\"name\":\"time\",\"req\":\"^0.3.47\"},{\"default_features\":false,\"name\":\"typed-path\",\"req\":\"^0.13\"},{\"kind\":\"dev\",\"name\":\"walkdir\",\"req\":\"^2.5\"},{\"kind\":\"dev\",\"name\":\"wasm-bindgen-test\",\"req\":\"^0.3.56\",\"target\":\"cfg(target_arch = \\\"wasm32\\\")\"},{\"features\":[\"Win32_Foundation\",\"Win32_Security\",\"Win32_Security_Authorization\",\"Win32_Storage_FileSystem\"],\"name\":\"windows-sys\",\"req\":\">=0.60.0, <0.62.0\",\"target\":\"cfg(windows)\"},{\"features\":[\"derive\"],\"name\":\"zeroize\",\"req\":\"^1.9\"},{\"name\":\"zopfli\",\"optional\":true,\"req\":\"^0.8.3\"},{\"default_features\":false,\"name\":\"zstd\",\"optional\":true,\"req\":\"^0.14.4\"}],\"features\":{\"_arbitrary\":[\"dep:arbitrary\"],\"_bsd_compatible_features\":[\"aes-crypto\",\"bzip2\",\"chrono\",\"deflate-flate2\",\"flate2/rust_backend\",\"deflate-zopfli\",\"jiff-02\",\"jiff-1\",\"legacy-zip\",\"lzma\",\"nt-time\",\"ppmd\",\"unreserved\",\"xz\",\"time\",\"zstd\"],\"_bzip2_any\":[],\"_deflate-any\":[],\"_miri_compatible_features\":[\"bzip2\",\"chrono\",\"deflate-flate2\",\"flate2/rust_backend\",\"deflate-zopfli\",\"jiff-02\",\"jiff-1\",\"legacy-zip\",\"lzma\",\"nt-time\",\"ppmd\",\"unreserved\",\"xz\",\"time\",\"zstd-rs\"],\"aes-crypto\":[\"dep:aes\",\"getrandom/std\",\"dep:hmac\",\"dep:pbkdf2\",\"dep:sha1\"],\"bzip2\":[\"dep:bzip2\",\"bzip2/default\",\"_bzip2_any\"],\"bzip2-rs\":[\"dep:bzip2\",\"bzip2/bzip2-sys\",\"_bzip2_any\"],\"chrono\":[\"dep:chrono\"],\"constant_time_eq\":[],\"default\":[\"aes-crypto\",\"bzip2\",\"deflate64\",\"deflate\",\"lzma\",\"ppmd\",\"time\",\"zstd\",\"xz\"],\"deflate\":[\"deflate-zopfli\",\"deflate-flate2-zlib-rs\"],\"deflate-flate2\":[\"_deflate-any\",\"dep:flate2\"],\"deflate-flate2-zlib\":[\"deflate-flate2\",\"flate2/zlib\"],\"deflate-flate2-zlib-ng\":[\"deflate-flate2\",\"flate2/zlib-ng\"],\"deflate-flate2-zlib-ng-compat\":[\"deflate-flate2\",\"flate2/zlib-ng-compat\"],\"deflate-flate2-zlib-rs\":[\"deflate-flate2\",\"flate2/zlib-rs\"],\"deflate-zopfli\":[\"dep:zopfli\",\"_deflate-any\"],\"getrandom\":[],\"jiff-02\":[\"dep:jiff-02\"],\"jiff-1\":[\"dep:jiff\"],\"legacy-zip\":[\"bitstream-io\"],\"lzma\":[\"dep:lzma-rust2\"],\"nt-time\":[\"dep:nt-time\"],\"ppmd\":[\"dep:ppmd-rust\"],\"rayon\":[\"dep:rayon\"],\"time\":[\"dep:time\"],\"unreserved\":[],\"xz\":[\"dep:lzma-rust2\"],\"zeroize\":[],\"zstd\":[\"dep:zstd\"],\"zstd-rs\":[\"zstd\",\"zstd/rust-backend\"]}}",
       "zlib-rs_0.6.8": "{\"dependencies\":[{\"features\":[\"derive\"],\"name\":\"arbitrary\",\"optional\":true,\"req\":\"^1.0\"},{\"kind\":\"dev\",\"name\":\"crc32fast\",\"req\":\"^1.3.2\"},{\"kind\":\"dev\",\"name\":\"memoffset\",\"req\":\"^0.9.1\"},{\"default_features\":false,\"name\":\"quickcheck\",\"optional\":true,\"req\":\"^1.0.3\"},{\"default_features\":false,\"kind\":\"dev\",\"name\":\"quickcheck\",\"req\":\"^1.0.3\"}],\"features\":{\"ZLIB_DEBUG\":[],\"__internal-api\":[],\"__internal-fuzz\":[\"arbitrary\"],\"__internal-fuzz-disable-checksum\":[],\"__internal-test\":[\"quickcheck\"],\"avx512\":[\"vpclmulqdq\"],\"c-allocator\":[],\"default\":[\"std\",\"c-allocator\"],\"lsx\":[],\"rust-allocator\":[],\"std\":[\"rust-allocator\"],\"vpclmulqdq\":[]}}",
       "zmij_1.0.21": "{\"dependencies\":[{\"default_features\":false,\"kind\":\"dev\",\"name\":\"criterion\",\"req\":\"^0.8\",\"target\":\"cfg(not(miri))\"},{\"name\":\"no-panic\",\"optional\":true,\"req\":\"^0.1.36\"},{\"kind\":\"dev\",\"name\":\"num-bigint\",\"req\":\"^0.4\"},{\"kind\":\"dev\",\"name\":\"num-integer\",\"req\":\"^0.1\"},{\"kind\":\"dev\",\"name\":\"num_cpus\",\"req\":\"^1.8\"},{\"kind\":\"dev\",\"name\":\"opt-level\",\"req\":\"^1\"},{\"kind\":\"dev\",\"name\":\"rand\",\"req\":\"^0.10\"},{\"kind\":\"dev\",\"name\":\"ryu\",\"req\":\"^1\"}],\"features\":{}}",
       "zmij_1.0.23": "{\"dependencies\":[{\"default_features\":false,\"kind\":\"dev\",\"name\":\"criterion\",\"req\":\"^0.8\",\"target\":\"cfg(not(miri))\"},{\"name\":\"no-panic\",\"optional\":true,\"req\":\"^0.1.36\"},{\"kind\":\"dev\",\"name\":\"num-bigint\",\"req\":\"^0.5\"},{\"kind\":\"dev\",\"name\":\"num-integer\",\"req\":\"^0.1\"},{\"kind\":\"dev\",\"name\":\"num_cpus\",\"req\":\"^1.8\"},{\"kind\":\"dev\",\"name\":\"opt-level\",\"req\":\"^1\"},{\"kind\":\"dev\",\"name\":\"rand\",\"req\":\"^0.10\"},{\"kind\":\"dev\",\"name\":\"ryu\",\"req\":\"^1\"}],\"features\":{}}",
@@ -9404,108 +9217,108 @@
       "2026-01-11/rustfmt-nightly-x86_64-apple-darwin.tar.xz": "af88dbd2a1e236071f778c6826adf3821abbc82d7dddf42c560e9f6bd100ccc5",
       "2026-01-11/rustfmt-nightly-x86_64-pc-windows-msvc.tar.xz": "be8ddf537fc1635e002b4697eea94eeca9cdb95380196740fc4545eb11cafd0f",
       "2026-01-11/rustfmt-nightly-x86_64-unknown-linux-gnu.tar.xz": "eed0935cf6ae5fb571565a2e4c9f78d9471d79b7e85806a7fc7f988892065efa",
-      "cargo-1.100.0-aarch64-apple-darwin.tar.zst": "da7136b4ea0d415e40ced3f0b59c0e6519281312f789fe9beed04a8478268ef8",
-      "cargo-1.100.0-aarch64-pc-windows-msvc.tar.zst": "7b47472a98bb7189f1e2a24eed13afdca1d856e2c7ce728aa73e26456dad9490",
-      "cargo-1.100.0-aarch64-unknown-linux-gnu.tar.zst": "eb8b0970a36188f2268f0cb3623366785685f87f47c7aa04c6872b56a9416828",
-      "cargo-1.100.0-x86_64-apple-darwin.tar.zst": "301e90d64c9557692868bf0e8af238f6a12757115d3676599a13af2f46930b63",
-      "cargo-1.100.0-x86_64-pc-windows-msvc.tar.zst": "dbc55d4dbd13566340e80275cf59139e49538fecd5212684bee562541f0c0fc5",
-      "cargo-1.100.0-x86_64-unknown-linux-gnu.tar.zst": "d51f3191f627052302d1c1c8cb05264582ffcea6ff2f66f80115ea1232543450",
-      "clippy-1.100.0-aarch64-apple-darwin.tar.zst": "1167ed7f7a9fb87d0ef5c2c91d5a1a42daebc188edb552ef5d6384611ad1f612",
-      "clippy-1.100.0-aarch64-pc-windows-msvc.tar.zst": "5035b22bd3930c60e9bcab07e1b23a66e7a4cb2c539afe5cd5b83c60e6c45383",
-      "clippy-1.100.0-aarch64-unknown-linux-gnu.tar.zst": "23700900e5d773371edbc8ac6586d9d2d1f0a35161ccb46115cf68df0c56e94e",
-      "clippy-1.100.0-x86_64-apple-darwin.tar.zst": "d48eccb36afdb7cb2a1f14ad29b22cd0f078e0a0dc6b5b9be45d4592d05137a2",
-      "clippy-1.100.0-x86_64-pc-windows-msvc.tar.zst": "a1157d06f31c81a3617472b7db24aea01e72ad7045ebfc5dbeda52d3f42717d3",
-      "clippy-1.100.0-x86_64-unknown-linux-gnu.tar.zst": "8ed17ef6fb10475427be5874cb66c92834a8848ded22f54b01c10eee1797479d",
-      "rust-analyzer-1.100.0-aarch64-apple-darwin.tar.zst": "26513a779668b5bb17661c30d65b0d525afea03feff1edf1e3a3dc22bfbc9677",
-      "rust-analyzer-1.100.0-aarch64-pc-windows-msvc.tar.zst": "d5052a713bd333395479af7e30959b1af80a4b4bea985e90398c5d62351d85bd",
-      "rust-analyzer-1.100.0-aarch64-unknown-linux-gnu.tar.zst": "e1ead3044f749597cfe673372b429d06ae6f9e19e07ea0fbff99126dda26f921",
-      "rust-analyzer-1.100.0-x86_64-apple-darwin.tar.zst": "62ae954906baf81cf01d148950228e898cc4daeecf4a508fcd29d3abff38008d",
-      "rust-analyzer-1.100.0-x86_64-pc-windows-msvc.tar.zst": "6f0ef8e79646cc9b3dd9f10ae7cf10b0e80021c560de2c19b13061c7c780348b",
-      "rust-analyzer-1.100.0-x86_64-unknown-linux-gnu.tar.zst": "43ef6816688cec427389c9cc6806c9c5997492ec70792dfea7c8133a6b94cc4d",
-      "rust-src-1.100.0.tar.zst": "3ca8c46b4d6e56926a19dcded37e725e36db6bb86387139108b19c0619bbe845",
-      "rust-std-1.100.0-aarch64-apple-darwin.tar.zst": "eb5a9ca1538ab7b15a2422820c781d6e17fca429e15c5907aec8a2e13247d2ed",
-      "rust-std-1.100.0-aarch64-apple-ios-macabi.tar.zst": "3b1ceda61a01c3274d22a7d8dcee06118db93ee5deeca37c40d785e948b4c1aa",
-      "rust-std-1.100.0-aarch64-apple-ios-sim.tar.zst": "31da0156e445fbcbf6ddfb28ab28c30fcc5fe873c3babfb90943c3c6a915a556",
-      "rust-std-1.100.0-aarch64-apple-ios.tar.zst": "f5b85404ac65923f72a6dbf4b3a75bc880220195503a77baffec0ed8447427e9",
-      "rust-std-1.100.0-aarch64-linux-android.tar.zst": "3eeb4828b144415e17b784214a1d36694f4c6ea0675d64b186ba97a8bbefc601",
-      "rust-std-1.100.0-aarch64-pc-windows-gnullvm.tar.zst": "1b5578fea51ce9b330201a7d2415158ef23b1ff0bbf5f4879cd28784652334a8",
-      "rust-std-1.100.0-aarch64-pc-windows-msvc.tar.zst": "eee7c757c631ec193c07647d4be4057219df1852cc0ae8ae96a766b41e958045",
-      "rust-std-1.100.0-aarch64-unknown-fuchsia.tar.zst": "bf9b691b58d468672c15447be3e011cee80276f8224e6f7204d1e9ad75c36c25",
-      "rust-std-1.100.0-aarch64-unknown-linux-gnu.tar.zst": "4e2b0d90cd18151f2a500cd002760ea333b31692b4d1afe10e1137d69700f053",
-      "rust-std-1.100.0-aarch64-unknown-linux-musl.tar.zst": "db9ec97fe3f2f004b8e4cf39317e4973788ff7de43577e8552e692eb043cbc60",
-      "rust-std-1.100.0-aarch64-unknown-none-softfloat.tar.zst": "0e17e8f927de96ca526d0282565bd0c323ec66db2589a306950e6ecd75499aa4",
-      "rust-std-1.100.0-aarch64-unknown-none.tar.zst": "717ecbeefe9474610b56a100f634daa60412f4064edef15f86955920bb0f1482",
-      "rust-std-1.100.0-aarch64-unknown-uefi.tar.zst": "3f68d57cd352e469c4f299107937fba65ae7fb978421cded62467fb8de470ed4",
-      "rust-std-1.100.0-arm-linux-androideabi.tar.zst": "1dacfde11fe8d405784e79fc14593fadf46fd085e8d78d511cc48fe66eef3284",
-      "rust-std-1.100.0-arm-unknown-linux-gnueabi.tar.zst": "37c723dc28c0977d3c7d82bff3adc0f2e7e8f0961a1b2395faf10f38248e71f9",
-      "rust-std-1.100.0-arm-unknown-linux-gnueabihf.tar.zst": "e06405fdec4d975f8fae2842c6cc6cc2a86691bbcf60cf405b0ce58d526a39d4",
-      "rust-std-1.100.0-arm-unknown-linux-musleabi.tar.zst": "7824108b470e5205da8f52c7fdd8f1efc40f3087e9b55f1c4ee66ab29414cdba",
-      "rust-std-1.100.0-arm-unknown-linux-musleabihf.tar.zst": "215b459d833cbccb049d8b83f1be76d3721a8a56a8f807285754b4255f5e24e7",
-      "rust-std-1.100.0-armv7-linux-androideabi.tar.zst": "3a51605472ac895386cd9db2bee85524e65a2a299949cffde5a925fcd301d5e5",
-      "rust-std-1.100.0-armv7-unknown-linux-gnueabi.tar.zst": "c1937e14a1cb595fbf049fa3627dcba3390319bb4e0e95f14325e861d7a64f3f",
-      "rust-std-1.100.0-armv7-unknown-linux-gnueabihf.tar.zst": "d40b9bb51bf7e2b6910f584fa5eabaae9377dd5a5d8dcee4b8994c18b30c5b1d",
-      "rust-std-1.100.0-armv7-unknown-linux-musleabi.tar.zst": "66b4a88504a5f8bcc8ad40134c8f552bf53fa8c9ecb356d9b7a265f2890864c9",
-      "rust-std-1.100.0-armv7-unknown-linux-musleabihf.tar.zst": "8ada8d35572db9160d0dcbd6bab1ee3a7e06a803254fc0a2aca9f467032ead40",
-      "rust-std-1.100.0-i686-linux-android.tar.zst": "01168cd044c07dfacc015023b7757c5126d10a0200c3fa4c2721af8332bca857",
-      "rust-std-1.100.0-i686-pc-windows-gnu.tar.zst": "50fa8e269600956c3ca53ff9ec628c91103f885b0885c4e3816af7582e6af21c",
-      "rust-std-1.100.0-i686-pc-windows-gnullvm.tar.zst": "4819599a2da6d025e11d9d4747d0be726215fffa936ace44cb4680d1c79732cd",
-      "rust-std-1.100.0-i686-pc-windows-msvc.tar.zst": "a210861dbb7ae74cb4ae607f3eafc3a70c3bd242a2f518f408b82bd957f75ecf",
-      "rust-std-1.100.0-i686-unknown-freebsd.tar.zst": "0997c4efd5b9c1a0627aa1998dbd8e13fdc953634541d70d99dc08f85494cc35",
-      "rust-std-1.100.0-i686-unknown-linux-gnu.tar.zst": "ee63efe3d4cd61e7e170efe0a2f6565e2f434df79e45776c68fcfa9e46d5aa86",
-      "rust-std-1.100.0-i686-unknown-linux-musl.tar.zst": "9bc9c50ca30e6c59544dcf9819ad987e7d6d16a076cf191029ef7e2961d188b0",
-      "rust-std-1.100.0-i686-unknown-uefi.tar.zst": "eb75c18920e04068d85b20cb4893da4cdbffcd463cc46706013f57934f1c0c25",
-      "rust-std-1.100.0-loongarch64-unknown-linux-gnu.tar.zst": "a9846d58b57cf197dd9de58bea0d6c88cab6a7ebc35d64e465fbded4af7e2c3c",
-      "rust-std-1.100.0-loongarch64-unknown-linux-musl.tar.zst": "d9a2837c4b0ffe1a32594a463b0b935416d0408d10a003160d941273cc4817ce",
-      "rust-std-1.100.0-loongarch64-unknown-none.tar.zst": "fadb15b2b646b97c0f5436a69dd41ee446cadfd8d6055dc9bc0d4c4d7d473391",
-      "rust-std-1.100.0-powerpc-unknown-linux-gnu.tar.zst": "aeb6f9929336f0051b78ae25735c1172b3259b9fa33c7636dd928542e9f30c80",
-      "rust-std-1.100.0-powerpc64-unknown-linux-gnu.tar.zst": "9df599eb6c041ec5e831e99b064b6238aa5e58db49d62c432316ffe1a947e8cf",
-      "rust-std-1.100.0-powerpc64le-unknown-linux-gnu.tar.zst": "c5daebaa97829b8e056cfdce8d2cbb6a800f7af72e068fe80e1b3b05187b558e",
-      "rust-std-1.100.0-powerpc64le-unknown-linux-musl.tar.zst": "8a5e0f6f0e1f79bbd9e32aaefd9ee86b4c4b6849fba7d1f5b52ffba38bc6a62b",
-      "rust-std-1.100.0-riscv32imac-unknown-none-elf.tar.zst": "c477bbad546e84671b90ffa0a67b732191c14a98faaa42b7ab451ef8cf2b6297",
-      "rust-std-1.100.0-riscv32imc-unknown-none-elf.tar.zst": "73a07776468b353477ffc956818630a5e8449bb0ed7b2136a972b93a7cad5e2e",
-      "rust-std-1.100.0-riscv64gc-unknown-linux-gnu.tar.zst": "398201265250680358b8fd77732952482b97c85de8e489885ab5c6ae4e90a50d",
-      "rust-std-1.100.0-riscv64gc-unknown-linux-musl.tar.zst": "8f199ed67fa481e77485c89f7d2155274ab6b3f8185296ce2395a220b64db786",
-      "rust-std-1.100.0-riscv64gc-unknown-none-elf.tar.zst": "bf042a8e2a7d806f3219e80955a25938346ce0dfcf78b2e5ff912df0b90851a2",
-      "rust-std-1.100.0-s390x-unknown-linux-gnu.tar.zst": "a1da8b0ce339a3b0f61518300cf5e0d499299bae8848f9127ff075c02584db3d",
-      "rust-std-1.100.0-sparc64-unknown-linux-gnu.tar.zst": "82b5c2ad956d02b761c69c75448d3ea5939401c2ef9e9ee31052bd3c39718474",
-      "rust-std-1.100.0-thumbv6m-none-eabi.tar.zst": "bc87f30ba18b343a51369a9fc8a9c8c323910be54bfe47e983b5bade6990514b",
-      "rust-std-1.100.0-thumbv7em-none-eabi.tar.zst": "5a2c2f99ace7376ed551128b006b21d310d2568151be991a013c09fac1c7f969",
-      "rust-std-1.100.0-thumbv7em-none-eabihf.tar.zst": "b927d616f407b3ae72d11c38eebf40fe62e2b010a6a2449dfdd8dcd0aed2711c",
-      "rust-std-1.100.0-thumbv7m-none-eabi.tar.zst": "5a5e6c8984cff1d0042e475c25e0259014058ff933b698993171cc82e7ca6b84",
-      "rust-std-1.100.0-thumbv8m.main-none-eabi.tar.zst": "82428f9a6c8fcbc4cf4980d9ba7d9cef38c96ab95eca3c10871bdb94e10854e4",
-      "rust-std-1.100.0-thumbv8m.main-none-eabihf.tar.zst": "37bea8dde1218266153ccb1ce78b3de6a793a4a1c9a21fe5b17e22fea668975c",
-      "rust-std-1.100.0-wasm32-unknown-emscripten.tar.zst": "ed2b59e40767a9f14de107db6fb7b156b18e1a3d13ca45ed5e2256666389344e",
-      "rust-std-1.100.0-wasm32-unknown-unknown.tar.zst": "6185b12124b66ed333e9772d6ac44e859c9f55647565457998061aa9cc3dfb60",
-      "rust-std-1.100.0-wasm32-wasip1-threads.tar.zst": "a23fe1f61bf0ae103e4564b768cba81ca645ecf46cbc3cff93c3d9ee4e864d44",
-      "rust-std-1.100.0-wasm32-wasip1.tar.zst": "0714ca2df6c981b940323eca72199508cff66bf253757f06d4b5f2cf98ac9889",
-      "rust-std-1.100.0-wasm32-wasip2.tar.zst": "dde853286ee638aae22687e05eb1743a91f9a9cf9c8ce45d868aaad4973a9e68",
-      "rust-std-1.100.0-x86_64-apple-darwin.tar.zst": "7b7164718e07d2952f576830022e3940bdda291b26b8bba91704371f3a6ef556",
-      "rust-std-1.100.0-x86_64-apple-ios-macabi.tar.zst": "d16fb6f548fcb4070cacdf56f16f417f4803db0a1d0a4beb6e34d833af1a3332",
-      "rust-std-1.100.0-x86_64-apple-ios.tar.zst": "3d18902369cb6a384577fb2a8dfce6776af6fe62f4507a2e2323d87f14720e0e",
-      "rust-std-1.100.0-x86_64-linux-android.tar.zst": "8c52a33a7e4e890e6dbb021d0bb84fcd8b9a4dd1e9b34798e0db350ee32fba05",
-      "rust-std-1.100.0-x86_64-pc-windows-gnu.tar.zst": "075a51d443f3780aed3114cedc28f8266e99dde669e044dafc00f3b2fdd7cbf0",
-      "rust-std-1.100.0-x86_64-pc-windows-gnullvm.tar.zst": "a487bf7459b57b2a2f023d30eb3cbbd5e84c0e2b38b8c3045a23d65972561287",
-      "rust-std-1.100.0-x86_64-pc-windows-msvc.tar.zst": "2e9a0b9fa62964cd318a43245bd3e72b90cbbaeff55539743ed31fa78bcd43c3",
-      "rust-std-1.100.0-x86_64-unknown-freebsd.tar.zst": "fe595b381c51cf06002d3c28895c07435c54032e68bd03f42d2c322278796eea",
-      "rust-std-1.100.0-x86_64-unknown-fuchsia.tar.zst": "7175817ecba54f51c438636292966db3b337edb7aa7b19c07291f906b6a60c21",
-      "rust-std-1.100.0-x86_64-unknown-linux-gnu.tar.zst": "06503bc47a9f767f329f73188ab145fe96f81ed441530150eaf121f0392286b6",
-      "rust-std-1.100.0-x86_64-unknown-linux-musl.tar.zst": "2169c9df6400d5a565e3b674572cec0e23e2784ae261f6834f416067d5536794",
-      "rust-std-1.100.0-x86_64-unknown-netbsd.tar.zst": "59bbd6a8286f8c17c0e43c9ae7dc9a27430d45bc8097b96347c44b786373c82f",
-      "rust-std-1.100.0-x86_64-unknown-none.tar.zst": "d6508a9610c72f7f61cf543ed190f8fc7f1a2d2dbeb7869a4274207a1efe39ca",
-      "rust-std-1.100.0-x86_64-unknown-uefi.tar.zst": "02060a6b56688be4cfe0d92e931bdecff29d795472d03d72a303b07fb9dc4d77",
-      "rustc-1.100.0-aarch64-apple-darwin.tar.zst": "622e79c0bcfabd679be9abb59ae3528c44b190c863b48e5aa7bd315f498faf25",
-      "rustc-1.100.0-aarch64-pc-windows-msvc.tar.zst": "e915c5ffef6d355dd0a767fb8d66ffc00cada2c1388683449f0a696181fd5006",
-      "rustc-1.100.0-aarch64-unknown-linux-gnu.tar.zst": "56d7cc0e350170138eb51248bd72c9b02b0c2f8bc482c8385f03a32d6e981e81",
-      "rustc-1.100.0-src.tar.zst": "c7573ce3e882541c54213a563157e338746e014e4239f8beb16f10ecd80590b0",
-      "rustc-1.100.0-x86_64-apple-darwin.tar.zst": "983c84ffef82c289ed4e261dcc996aedd8f4e992ff0a81d2816a3ed0639fc1e9",
-      "rustc-1.100.0-x86_64-pc-windows-msvc.tar.zst": "007c846643a89534b5ea488aaffb5d8e8ee743b855be8f9a8e439fa62cada048",
-      "rustc-1.100.0-x86_64-unknown-linux-gnu.tar.zst": "e2ad3482f4ae0244f771d85341ca23756dc970b1961d5debcc981330454c9667",
-      "rustfmt-1.100.0-aarch64-apple-darwin.tar.zst": "7c414bad4a3b9eaee18bd7bbe6bf9f75b94f314dec657baf7a67866b8d20fe18",
-      "rustfmt-1.100.0-aarch64-pc-windows-msvc.tar.zst": "b40b1cb40c1f7bf9f0b38042287f70f901a819b60645dca07d88f4c25dc8984c",
-      "rustfmt-1.100.0-aarch64-unknown-linux-gnu.tar.zst": "ea9a9a1c0328817a52bdee6c06f023a7752cad27ea6625d5dbe804c9cb909f77",
-      "rustfmt-1.100.0-x86_64-apple-darwin.tar.zst": "09fae8bba9c0d23b5aa6cacb23525a55a74cba68fe4fca0885f51a3a27e3ef06",
-      "rustfmt-1.100.0-x86_64-pc-windows-msvc.tar.zst": "4f07ab7d0c117aafe8a666293915db3a84b7dc26dc7dc5b9585cdccfdf177c5c",
-      "rustfmt-1.100.0-x86_64-unknown-linux-gnu.tar.zst": "2e8dd4200dd3b4ff8d824ebb9a6861575931fb581c280819847ef56985c64a13"
+      "cargo-1.100.1-aarch64-apple-darwin.tar.zst": "2e69b358691b336d2d67f6f0db6f35e83cfbe9cfd77367afd3282d649abb348b",
+      "cargo-1.100.1-aarch64-pc-windows-msvc.tar.zst": "65b8b66e1a107725320746ac8adfb19e7bc4f7b6427f1711f600d12ff2d91bc1",
+      "cargo-1.100.1-aarch64-unknown-linux-gnu.tar.zst": "346518ef91236c4e391d94fe7a945908018400e8cc25f1826ce671457deaf291",
+      "cargo-1.100.1-x86_64-apple-darwin.tar.zst": "ea575c4972f501704ec4b8a82375d393a1f0964fbed300136cec9bf36bdfd6a6",
+      "cargo-1.100.1-x86_64-pc-windows-msvc.tar.zst": "a98b886ea014436588fd3bdf6b2bf871f2ee850e82b296ddb980ec8ab8b8c5f1",
+      "cargo-1.100.1-x86_64-unknown-linux-gnu.tar.zst": "ffbbdee8e02485c18292fe13a1ae8339cd9cbb9cbaa2853504079f91d83ace4d",
+      "clippy-1.100.1-aarch64-apple-darwin.tar.zst": "e65b41584e930439387e3660f90cdc7c02cdbe36fe0247bd1beafe85ea98829e",
+      "clippy-1.100.1-aarch64-pc-windows-msvc.tar.zst": "ae7010d16e42805116e539def6ddc77de42215c27e26498600d5dd17ff64ec2d",
+      "clippy-1.100.1-aarch64-unknown-linux-gnu.tar.zst": "350ff216b55010054570f2d7d93bce4b4085d420db04f6e9ec797054d75c0a00",
+      "clippy-1.100.1-x86_64-apple-darwin.tar.zst": "80b197468ffbd74fd42a6af8e7748888329eb7fd47e9218b8117fcdc85db848f",
+      "clippy-1.100.1-x86_64-pc-windows-msvc.tar.zst": "32990a00117f92fa2125dc7265c5083b1d4f3eafb49c698f23b75e04c076fd22",
+      "clippy-1.100.1-x86_64-unknown-linux-gnu.tar.zst": "ca618b0fbc6963a5639c118186762765d5abca427e71bd2de92f9aca3551010b",
+      "rust-analyzer-1.100.1-aarch64-apple-darwin.tar.zst": "35219047c0497a95b8450ca9780e7727e10f8d7b9131de6c6a768fca7a780a03",
+      "rust-analyzer-1.100.1-aarch64-pc-windows-msvc.tar.zst": "99ec5fb9d4825b9ffd7485c40d2c5678e8fd586a4b12ee4cb62545d399f255eb",
+      "rust-analyzer-1.100.1-aarch64-unknown-linux-gnu.tar.zst": "7277c463c6cd775b2d5337d61e3828568ac687e5f9a69f96708a4af804c9e721",
+      "rust-analyzer-1.100.1-x86_64-apple-darwin.tar.zst": "cac4ff2f98b533886516eeb0e532b8f5eae21cf48fa129b50cd5244c05e059ea",
+      "rust-analyzer-1.100.1-x86_64-pc-windows-msvc.tar.zst": "2eeb6d1318751d5939b08a965d5b1d38a36fa84110e628ce0fe06690667112e1",
+      "rust-analyzer-1.100.1-x86_64-unknown-linux-gnu.tar.zst": "5fff53e512b422b1dfeaac009df1c186e7e10fb1bf81d411982d1f261cf4d689",
+      "rust-src-1.100.1.tar.zst": "989573bd3214d030b28c837dea491bad249768a811895e48d20027f805f536c3",
+      "rust-std-1.100.1-aarch64-apple-darwin.tar.zst": "64901434259b28f60cd82165552b11488cb7ffa9b838df36638c53d122ffcaf3",
+      "rust-std-1.100.1-aarch64-apple-ios-macabi.tar.zst": "3e58c26b0f7833632f17248e5df4e29e1c856570c2dbe4ebeb31f3fcc96322aa",
+      "rust-std-1.100.1-aarch64-apple-ios-sim.tar.zst": "8e49f790a4e9c8d749b8974db9ff13ef217351c41c2ec94fecc928783f2a92f0",
+      "rust-std-1.100.1-aarch64-apple-ios.tar.zst": "bf541426bd75a833fef0a3c9ac54506c04c4ed6bd889a35574cf124924f29a0a",
+      "rust-std-1.100.1-aarch64-linux-android.tar.zst": "c6d4d89dba86e327befdb96f7e07bd0462a040d6030c39a64d7feba45a130df5",
+      "rust-std-1.100.1-aarch64-pc-windows-gnullvm.tar.zst": "bf593264312ad4504025ce15dd1534b5e365e560da8ab1f6e1c0d0fa8cea8e2d",
+      "rust-std-1.100.1-aarch64-pc-windows-msvc.tar.zst": "88a7d801473a62dfabc041f68996cbf24f9e61225128b56b4b559b9fd8bf80a4",
+      "rust-std-1.100.1-aarch64-unknown-fuchsia.tar.zst": "9fb84c1958c50ef4595be6cdc6d338c9efbd0dd912fe42fe68860844a6c188c7",
+      "rust-std-1.100.1-aarch64-unknown-linux-gnu.tar.zst": "c38fafe09ba8674b82794b2dd0dc4eac34a3bdb8c9aa5405deec21c061316a55",
+      "rust-std-1.100.1-aarch64-unknown-linux-musl.tar.zst": "435433c01599286ac1ee00e68e627e2279b0df999f7d38950650263a0a41efd9",
+      "rust-std-1.100.1-aarch64-unknown-none-softfloat.tar.zst": "79cfca7116a6c840624a32d4aed5e5c243478de506ba8679d1c305273277f7d4",
+      "rust-std-1.100.1-aarch64-unknown-none.tar.zst": "f203f168fd63b7cefb64dc13ec7adc57b6ddc02f800874b4942e8597eead1314",
+      "rust-std-1.100.1-aarch64-unknown-uefi.tar.zst": "133581b3782a3510717afca1eb04747247b25eaccb79419618f912db8521a0b4",
+      "rust-std-1.100.1-arm-linux-androideabi.tar.zst": "4c7a9505e8c52b131317ce97e2071cd1da3b7a19ce91119d7c372304f46775bb",
+      "rust-std-1.100.1-arm-unknown-linux-gnueabi.tar.zst": "475f049e762e6ed6f75a61b3054b7c72682866db639f4047da37dc5da8b36d3a",
+      "rust-std-1.100.1-arm-unknown-linux-gnueabihf.tar.zst": "c09f0042f63ade8b8a5ecd7bb8f020cbbfe7cd4c31c7f909a725c9c8047a643f",
+      "rust-std-1.100.1-arm-unknown-linux-musleabi.tar.zst": "ee2a416489b5ad11b0e1bd7fe36e036d33ca73bdbad8c489fed3a4348188e7c4",
+      "rust-std-1.100.1-arm-unknown-linux-musleabihf.tar.zst": "e2c1fdd126a265c3dc279e5f8e69f0e7074af7a2640274f5eb6cb03a48fc132a",
+      "rust-std-1.100.1-armv7-linux-androideabi.tar.zst": "9118fad27e976579d32067a18869c2e226c7bc96b1654ab9bb3f137ec060348d",
+      "rust-std-1.100.1-armv7-unknown-linux-gnueabi.tar.zst": "efd6687bae98fd9b786a3dde1cc642269fc25991b1e1e8bff486cec6681d272d",
+      "rust-std-1.100.1-armv7-unknown-linux-gnueabihf.tar.zst": "2ce5e63517ff8ac5dd43808c698d8b69e2817b921d145482a0924ef1882acefb",
+      "rust-std-1.100.1-armv7-unknown-linux-musleabi.tar.zst": "6d060aed5fe42dbff57b99fc24c5866cc88ca73515935e4534ae637885d9859c",
+      "rust-std-1.100.1-armv7-unknown-linux-musleabihf.tar.zst": "62f6026a9d65ed1f1a5f37d2c8243c0c64d199e0f1ea66f06b4c036c4621859f",
+      "rust-std-1.100.1-i686-linux-android.tar.zst": "0e25a406608a51422469ced994f1832556d76f959e10ba6a4f07959ff551cc22",
+      "rust-std-1.100.1-i686-pc-windows-gnu.tar.zst": "072e0a6c7d2e4047ba3c71c3bca234b3e9de7352a0a621dd417409ba746269fb",
+      "rust-std-1.100.1-i686-pc-windows-gnullvm.tar.zst": "6e3f3b874d4a4ef59392f2185855cf20f2636c8ccdee1d489364696409153e9f",
+      "rust-std-1.100.1-i686-pc-windows-msvc.tar.zst": "3a3e93214ba6923af24512d796c56fc82b28de3a8b98b9f31bb1be086a70a1c5",
+      "rust-std-1.100.1-i686-unknown-freebsd.tar.zst": "331a20c3ae97867a8543b54265e83de3f7453b58359dc4bc0fa058f2e007b82e",
+      "rust-std-1.100.1-i686-unknown-linux-gnu.tar.zst": "3f801750ac4cac08812d836055618c010c2ec4295fee6dd4673e98f9cfd1ea30",
+      "rust-std-1.100.1-i686-unknown-linux-musl.tar.zst": "dd38c80dddfcfa36dd13733b216827f93f59f7f1ecb545a1df5da26efeef6583",
+      "rust-std-1.100.1-i686-unknown-uefi.tar.zst": "a4ec9976f0f14a590264620948e3cf5c124635979481be6aac452ea7d363aeab",
+      "rust-std-1.100.1-loongarch64-unknown-linux-gnu.tar.zst": "914b0eea448463cce9c48a45595612e6cbd5a310f700947fe652065f887d0b26",
+      "rust-std-1.100.1-loongarch64-unknown-linux-musl.tar.zst": "bc723b89d879e39fb6fe4a67081a7cb354752ae450e903fb7c48d4abe741e8cb",
+      "rust-std-1.100.1-loongarch64-unknown-none.tar.zst": "f6fd458dde02c0491fbaf0ea35d70cbdbb3ef5c4455063e30d198f679773d5ab",
+      "rust-std-1.100.1-powerpc-unknown-linux-gnu.tar.zst": "197c5947c88576a612e77cf0593740c9ad3e73859f11f41e8e773d391182a2a7",
+      "rust-std-1.100.1-powerpc64-unknown-linux-gnu.tar.zst": "e7789223720414fa9b0b957f9298f5082826c1ed9c58f168ef801115bd6098b7",
+      "rust-std-1.100.1-powerpc64le-unknown-linux-gnu.tar.zst": "e6de48ab96728f914708662075faea57921ae80613eedfb25341d2ce2d5ce769",
+      "rust-std-1.100.1-powerpc64le-unknown-linux-musl.tar.zst": "008a2823a649f7b2bb90d86d1339df01928d1584e9aefb6225315dcf84ba6365",
+      "rust-std-1.100.1-riscv32imac-unknown-none-elf.tar.zst": "36516d9a379a41643ab5fb8c91bc01e42ded6f4431104d24e2fd23c552c7bebc",
+      "rust-std-1.100.1-riscv32imc-unknown-none-elf.tar.zst": "2f2c51321ad44517ae497f92c12855be7cf008a6460855ee8c61d3b44ee50453",
+      "rust-std-1.100.1-riscv64gc-unknown-linux-gnu.tar.zst": "4f510ac4b9b4de88d87ffdd81ac27e9887bddf0eaacd47606aee250abb08a75f",
+      "rust-std-1.100.1-riscv64gc-unknown-linux-musl.tar.zst": "b9ffd82760b564cb7368ee7d820a9373bffd7bae0d9d140879a320ab1a619105",
+      "rust-std-1.100.1-riscv64gc-unknown-none-elf.tar.zst": "e656c6164c7d5465beead27a5fce650e501c11f6a08f80c6860e18ab235817f5",
+      "rust-std-1.100.1-s390x-unknown-linux-gnu.tar.zst": "c6340fa75a4793c42841b0e3196b5495c4c57e8cbad671c9f00333025b62e53d",
+      "rust-std-1.100.1-sparc64-unknown-linux-gnu.tar.zst": "ceaeb220c39c951a0b3aec5297a50712260fc42adde67f5bec74aef4e13259d7",
+      "rust-std-1.100.1-thumbv6m-none-eabi.tar.zst": "a3f6888ccf28100f4f94ce5bfa62272ec248a8329434b9a1215ac5fb76ccd9d4",
+      "rust-std-1.100.1-thumbv7em-none-eabi.tar.zst": "85ffe5716f29e4c06c81da2ce7617e9a9d41a35c21a0c3deb1afacc25fa4f1ea",
+      "rust-std-1.100.1-thumbv7em-none-eabihf.tar.zst": "a800fffba4bd7e11c22d5fda4e2a4dbfb649a6a686b819944dcf771b7374d3bf",
+      "rust-std-1.100.1-thumbv7m-none-eabi.tar.zst": "c8016f62b15fb4bb6b65651e04a283c56d235e67afe64712cb9f7a1883db33ae",
+      "rust-std-1.100.1-thumbv8m.main-none-eabi.tar.zst": "17857e837a615042420716db08d8e14cd3a3ec1528c0c96263ebc9f1e398b8e5",
+      "rust-std-1.100.1-thumbv8m.main-none-eabihf.tar.zst": "3b4a37e08b700a19293b5c9086f1380ae4f24a1fc02b3058db3ff02c6d6f9ee3",
+      "rust-std-1.100.1-wasm32-unknown-emscripten.tar.zst": "1049cece070a90697d66fb33a2f7a6778bec8efc67f54b4040aa50b8fc4f2d63",
+      "rust-std-1.100.1-wasm32-unknown-unknown.tar.zst": "76ae28aedba2011fc3df88b1d6b405518877905e6a108bfc21c2a9b9c484e34a",
+      "rust-std-1.100.1-wasm32-wasip1-threads.tar.zst": "41636b5b10d2e2735e8d5f8a571f9afbb25405adf95421664ad9ca3a789513f5",
+      "rust-std-1.100.1-wasm32-wasip1.tar.zst": "8d6da3a57d8fc1c8161ee312ffadaa63a242368db28f23e89d42fa08ddc8061c",
+      "rust-std-1.100.1-wasm32-wasip2.tar.zst": "0ae08c77eb7c07037393a57eb5882b9bfe47ea2e128fe7053c433d3cd8e8d814",
+      "rust-std-1.100.1-x86_64-apple-darwin.tar.zst": "3618ed3269c8ae8aef355f61f42154116607bbde437f2d5ff1d45227661affb6",
+      "rust-std-1.100.1-x86_64-apple-ios-macabi.tar.zst": "fd102f79ac8d12b035dac50a660024f07a6dc1aa58d0c34270df9b42ffa22d71",
+      "rust-std-1.100.1-x86_64-apple-ios.tar.zst": "fb1279c9e66b861d0c4f1fc7351d1c62992344c7ec6936f04e44b2065e235e21",
+      "rust-std-1.100.1-x86_64-linux-android.tar.zst": "cba55363cc1226f1d6ea47f452ad1b0f98ac2646f6c546b163a1422781abe39a",
+      "rust-std-1.100.1-x86_64-pc-windows-gnu.tar.zst": "9808d6e48278f14633da47c20e5ca06f0072b433c812cc5293cbe196658211bd",
+      "rust-std-1.100.1-x86_64-pc-windows-gnullvm.tar.zst": "ddac749bb3664dab042a6315780ff6812c4d01bd451f7e4486f4ebdffe4b6411",
+      "rust-std-1.100.1-x86_64-pc-windows-msvc.tar.zst": "512062f9cdfa557c7c78289d91e95b48e8808a9858ad8a8d137dfed51c9b2e77",
+      "rust-std-1.100.1-x86_64-unknown-freebsd.tar.zst": "5f15f9553b9eaa1e15b09e874c6f103f3aec14b2fc1aa6a074ffb3a2f5935c46",
+      "rust-std-1.100.1-x86_64-unknown-fuchsia.tar.zst": "4be3dd402efac721d29d023cc3c88c702a4b46604eb2020eb6276c82479e08af",
+      "rust-std-1.100.1-x86_64-unknown-linux-gnu.tar.zst": "54311cb075df23a8f0a65823b139f2c321f13a4af3c09e6e068bcfe18d93adee",
+      "rust-std-1.100.1-x86_64-unknown-linux-musl.tar.zst": "368b95c5d0417cffc02be661a3198eaf46c23613120451e746c73da72072afaf",
+      "rust-std-1.100.1-x86_64-unknown-netbsd.tar.zst": "fd7c8763018f55bb0d105ba5c96c835f1629b78cd133ef9c3a0a45ce1c82e62e",
+      "rust-std-1.100.1-x86_64-unknown-none.tar.zst": "8e53a2977b487f4d77ec53d5cc17076dce837cd62ca3f9746339b77d5b52a6a5",
+      "rust-std-1.100.1-x86_64-unknown-uefi.tar.zst": "2c18b7ec28dbd22d1a547a17d76c722bd340f9c8b135f0c8ff3a3f365bc746da",
+      "rustc-1.100.1-aarch64-apple-darwin.tar.zst": "61b3d33214c481451b2862bd83733fdd47771f0c408d50dbfe7b797fb157ddf1",
+      "rustc-1.100.1-aarch64-pc-windows-msvc.tar.zst": "4d6f5a63ae9dde4968d4cf108f942b5d6ae594604b7bf1330b87a17b50340f90",
+      "rustc-1.100.1-aarch64-unknown-linux-gnu.tar.zst": "d08c328026e60eeae0c537e69c3fccc634cb8703dd3963ba181771af982b452e",
+      "rustc-1.100.1-src.tar.zst": "e92851601f4451fea8457de0ee35ddb3ac22064218865e84cf9f45ddffebe833",
+      "rustc-1.100.1-x86_64-apple-darwin.tar.zst": "723a73d56dbdbaff24e49735107fa156692f6a712199858cf63a9d75cd82902d",
+      "rustc-1.100.1-x86_64-pc-windows-msvc.tar.zst": "e60884a4a6e02ceca58a3789e8163c5b52634a06625894dc92a0cc7968581eca",
+      "rustc-1.100.1-x86_64-unknown-linux-gnu.tar.zst": "1d8b3927887b660723895b0bfb67efd2d2a8755a7808970c86ed793f6473f2a3",
+      "rustfmt-1.100.1-aarch64-apple-darwin.tar.zst": "e92b757fd7edfcd5b7bfa6aa1a45b878f574f2f7a0475e3b45f773ba01272dff",
+      "rustfmt-1.100.1-aarch64-pc-windows-msvc.tar.zst": "a551ecc3f36a41b84356c3348bc0584e26aab1727bd7a86eb3e480443ebd5046",
+      "rustfmt-1.100.1-aarch64-unknown-linux-gnu.tar.zst": "1e276bca889702d6a50cba5a4e3f401e9fc496c897bc7c0c9755758d6c429e30",
+      "rustfmt-1.100.1-x86_64-apple-darwin.tar.zst": "44286bdd10c1af4605783afe9e8af100195df1941ce9d03d565e2b8cdf2bad27",
+      "rustfmt-1.100.1-x86_64-pc-windows-msvc.tar.zst": "194df4b341be959416a6f1412aa057a73b97017d34b800ac2a5c4ff3b4fef923",
+      "rustfmt-1.100.1-x86_64-unknown-linux-gnu.tar.zst": "3d9883397c2f2f75e06a2e0ade23cebdee37c2b9c0944146a41678156094c1bd"
     },
     "@@windows_support+//windows:extensions.bzl%msvc_runtime": {
       "visual_studio_installer_manifest_v1": {

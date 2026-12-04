@@ -9,7 +9,7 @@
  import * as libCoverage from '@vitest/istanbul-lib-coverage';
  import * as libReport from '@vitest/istanbul-lib-report';
 @@ -16,6 +16,27 @@
- var version = "5.1.0";
+ var version = "5.1.2";
  
  const FILE_PROTOCOL = "file://";
 +// Node resolves subprocess entry-point symlinks outside Bazel's logical roots.
@@ -45,6 +45,6 @@
  			onFileRead(coverage) {
  				for (const script of coverage.result) {
 +					if (script.isExtendedContext) script.url = originalUrl(script.url);
- 					const previous = mergedScripts.get(script.url);
- 					const merged = mergeScriptCovs(previous ? [previous, script] : [script]);
- 					const startOffset = previous?.startOffset || script.startOffset || 0;
+ 					const isExtendedContext = autoAttachSubprocess && script.isExtendedContext;
+ 					// Same file can run in both module runner and child process, but with different source code
+ 					const key = isExtendedContext ? `extended-context:${script.url}` : script.url;
