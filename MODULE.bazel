@@ -9,7 +9,7 @@ module(
 # Keep immutable commits so builds remain reproducible.
 # Keep bazel-lib releases for their prebuilt helpers: source-built Go helpers
 # create a bootstrap cycle with the LLVM toolchain.
-bazel_dep(name = "bazel_lib", version = "3.8.0")
+bazel_dep(name = "bazel_lib", version = "3.9.0")
 bazel_dep(name = "aspect_bazel_lib", version = "2.22.5")
 
 # Expose the existing C toolchain rules for a test-only fsync fault fixture.
@@ -26,7 +26,7 @@ single_version_override(
 bazel_dep(name = "rules_lint")
 git_override(
     module_name = "rules_lint",
-    commit = "8fef172e3a0c1360faced7e92bb1b47877bd56f7",
+    commit = "473794f584465c577ca9e37c07cbf45ae56d7747",
     patch_strip = 1,
     patches = [
         "//tools/lint:ktlint_exec_runtime.patch",
@@ -55,7 +55,7 @@ use_repo(
 bazel_dep(name = "rules_lint_rust")
 git_override(
     module_name = "rules_lint_rust",
-    commit = "8fef172e3a0c1360faced7e92bb1b47877bd56f7",
+    commit = "473794f584465c577ca9e37c07cbf45ae56d7747",
     patch_strip = 1,
     patches = ["//3rdparty/rules_lint:rust_rules_js_module.patch"],
     remote = "https://github.com/aspect-build/rules_lint.git",
@@ -194,9 +194,7 @@ bazel_dep(name = "rules_rs")
 bazel_dep(name = "llvm")
 git_override(
     module_name = "llvm",
-    commit = "acf7745359b83f0eb8f31c1d1d81480ebb0d67e2",
-    patch_strip = 1,
-    patches = ["//tools/coverage:llvm_coverage_features.patch"],
+    commit = "8bf8f9de19df699d32be7da8f8d0b5eed7ccda30",
     remote = "https://github.com/hermeticbuild/hermetic-llvm.git",
 )
 
@@ -207,7 +205,7 @@ use_repo(llvm, "llvm-project")
 
 git_override(
     module_name = "rules_rs",
-    commit = "f82d8c14ea0b28c576a5a5f63cddf0c36a074d81",
+    commit = "5f05a92e80f7e3c6eda0d627c40d477715d82247",
     patch_args = ["-p1"],
     patches = ["//3rdparty/rules_rs:toolchain_repository_compatibility.patch"],
     remote = "https://github.com/hermeticbuild/rules_rs.git",
@@ -261,7 +259,7 @@ git_override(
 bazel_dep(name = "rules_jvm_external")
 git_override(
     module_name = "rules_jvm_external",
-    commit = "79b0e56bb2ad5250f2ffb1dbe5dedff432aa96aa",
+    commit = "a9abb4fef56b8dbf067df9ce8bb7a1086472d808",
     patch_strip = 1,
     patches = ["//tools/coverage:rules_jvm_external_java.patch"],
     remote = "https://github.com/bazel-contrib/rules_jvm_external.git",
@@ -313,7 +311,7 @@ git_override(
 bazel_dep(name = "platforms")
 git_override(
     module_name = "platforms",
-    commit = "27e914a43e306c61e8584a6c6bcd9c1123e9024c",
+    commit = "a8caf3c48856056695f786636bd94cbb4d6d202d",
     remote = "https://github.com/bazelbuild/platforms.git",
 )
 
@@ -324,7 +322,7 @@ git_override(
     remote = "https://github.com/bazel-contrib/bazel-gazelle.git",
 )
 
-bazel_dep(name = "rules_python_gazelle_plugin", version = "2.5.1", dev_dependency = True)
+bazel_dep(name = "rules_python_gazelle_plugin", version = "2.5.2", dev_dependency = True)
 bazel_dep(name = "bazel_skylib_gazelle_plugin", dev_dependency = True)
 git_override(
     module_name = "bazel_skylib_gazelle_plugin",
@@ -344,7 +342,7 @@ git_override(
 bazel_dep(name = "rules_angular")
 git_override(
     module_name = "rules_angular",
-    commit = "dd51f6a05409edc1a1fdf385804c83ab77657518",
+    commit = "247f4798cde04b4111c75c4882f6ef769332fcee",
     patch_args = ["-p1"],
     patches = [
         "//3rdparty/rules_angular:fix.patch",
@@ -518,13 +516,13 @@ maven.artifact(
     testonly = True,
     artifact = "kotlin-test-junit",
     group = "org.jetbrains.kotlin",
-    version = "2.4.21",
+    version = "2.5.0",
 )
 maven.artifact(
     testonly = True,
     artifact = "kotlin-test-junit5",
     group = "org.jetbrains.kotlin",
-    version = "2.4.21",
+    version = "2.5.0",
 )
 maven.artifact(
     testonly = True,
@@ -686,7 +684,7 @@ use_repo(crate, "crates")
 interpreters = use_extension("@aspect_rules_py//py/unstable:extension.bzl", "python_interpreters")
 interpreters.configure(
     # renovate: datasource=github-releases depName=astral-sh/python-build-standalone
-    releases = ["20261124"],
+    releases = ["20261201"],
 )
 interpreters.toolchain(
     is_default = True,
@@ -774,10 +772,10 @@ oci_extension.pull(
 # Playwright release must match the root pnpm catalog.
 oci_extension.pull(
     name = "book_smartz_playwright",
-    digest = "sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579",
+    digest = "sha256:d25b33f3d4d72b7cdc149823ebe8ced8df5d9cd2ceb543cfc92e1bfac071d2e5",
     image = "mcr.microsoft.com/playwright",
     platforms = ["linux/amd64"],
-    tag = "v1.65.1-noble",
+    tag = "v1.65.2-noble",
 )
 
 # Test fixtures: PostgreSQL 18 shared by all Testcontainers tests.

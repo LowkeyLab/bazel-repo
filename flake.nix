@@ -4,11 +4,11 @@
   inputs = {
     nixpkgs.url = "git+https://github.com/NixOS/nixpkgs?shallow=1&ref=nixpkgs-unstable&rev=478c8314389ef60a6286b825d8ab363ab62f73bd";
     aspect-cli-src = {
-      url = "github:aspect-build/aspect-cli?rev=f553d450ed0ad29ca1741f2beebeb706f86885af";
+      url = "github:aspect-build/aspect-cli?rev=49a3c7d11eef49af15eec0ae06cec5cf88755628";
       flake = false;
     };
     llm-agents = {
-      url = "github:numtide/llm-agents.nix?rev=d029fc76ac85d2ac50c66975edbc2bda5a76f36c";
+      url = "github:numtide/llm-agents.nix?rev=b4395da61243d9e08fbcbca904c1907e5f12142d";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

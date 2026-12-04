@@ -3,17 +3,17 @@
     "aspect-cli-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796285249,
-        "narHash": "sha256-tz5cLeans2Cs28jTDQUGrzmyh8BIQU0cdXlOdYzthtc=",
+        "lastModified": 1796389436,
+        "narHash": "sha256-ribvybpKfJME68Ea00CHDF5tIfQ4pktSo/XrvWCrD9g=",
         "owner": "aspect-build",
         "repo": "aspect-cli",
-        "rev": "f553d450ed0ad29ca1741f2beebeb706f86885af",
+        "rev": "49a3c7d11eef49af15eec0ae06cec5cf88755628",
         "type": "github"
       },
       "original": {
         "owner": "aspect-build",
         "repo": "aspect-cli",
-        "rev": "f553d450ed0ad29ca1741f2beebeb706f86885af",
+        "rev": "49a3c7d11eef49af15eec0ae06cec5cf88755628",
         "type": "github"
       }
     },
@@ -77,17 +77,17 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1796228076,
-        "narHash": "sha256-VmjLkxjpC5WDZUTiiKrlcMi6GQfKtS0uhcdm311QVrY=",
+        "lastModified": 1796383335,
+        "narHash": "sha256-BKUyURWq3cfBdaL4L/A/iYy6rEbAyzCabeNND4WYFEQ=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "d029fc76ac85d2ac50c66975edbc2bda5a76f36c",
+        "rev": "b4395da61243d9e08fbcbca904c1907e5f12142d",
         "type": "github"
       },
       "original": {
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "d029fc76ac85d2ac50c66975edbc2bda5a76f36c",
+        "rev": "b4395da61243d9e08fbcbca904c1907e5f12142d",
         "type": "github"
       }
     },

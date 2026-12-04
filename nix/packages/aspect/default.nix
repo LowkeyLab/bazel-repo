@@ -40,6 +40,8 @@ pkgs.rustPlatform.buildRustPackage (
         crates/aspect-cli/tests/no_change_set.rs \
         --replace-fail '"/bin/sleep"' '"${pkgs.coreutils}/bin/sleep"'
 
+      substituteInPlace crates/aspect-cli/tests/tui_runtime.rs \
+        --replace-fail '"/usr/bin/env"' '"${pkgs.coreutils}/bin/env"'
     '';
 
     cargoBuildFlags = [
@@ -62,6 +64,7 @@ pkgs.rustPlatform.buildRustPackage (
 
     nativeCheckInputs = [
       pkgs.git
+      pkgs.perl
       # The terminal integration tests inspect stopped children with ps.
       pkgs.procps
     ];
