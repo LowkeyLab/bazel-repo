@@ -205,7 +205,7 @@ use_repo(llvm, "llvm-project")
 
 git_override(
     module_name = "rules_rs",
-    commit = "f82d8c14ea0b28c576a5a5f63cddf0c36a074d81",
+    commit = "5f05a92e80f7e3c6eda0d627c40d477715d82247",
     patch_args = ["-p1"],
     patches = ["//3rdparty/rules_rs:toolchain_repository_compatibility.patch"],
     remote = "https://github.com/hermeticbuild/rules_rs.git",
