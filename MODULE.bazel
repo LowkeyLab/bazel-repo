@@ -55,7 +55,7 @@ use_repo(
 bazel_dep(name = "rules_lint_rust")
 git_override(
     module_name = "rules_lint_rust",
-    commit = "8fef172e3a0c1360faced7e92bb1b47877bd56f7",
+    commit = "473794f584465c577ca9e37c07cbf45ae56d7747",
     patch_strip = 1,
     patches = ["//3rdparty/rules_lint:rust_rules_js_module.patch"],
     remote = "https://github.com/aspect-build/rules_lint.git",
