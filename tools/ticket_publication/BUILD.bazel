@@ -101,3 +101,10 @@ rust_test(
         "@rules_rust//tools/runfiles",
     ],
 )
+
+filegroup(
+    name = "markdown",
+    srcs = glob(["*.md"]),
+    tags = ["markdown"],
+    visibility = ["//tools/lint:__pkg__"],
+)

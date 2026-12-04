@@ -6,7 +6,7 @@ with no file arguments in a writable copy. The formatter selects languages,
 reads `.gitattributes`, and applies its usual configuration. It does not edit the checkout.
 
 Use an assigned, isolated checkout and the normal workspace-local Bazel output
-symlinks. Stop other edits during the check. Set `BAZEL_OUTPUT_BASE` to the
+symlinks. Stop other edits during validation. Set `BAZEL_OUTPUT_BASE` to the
 private output base for the assignment. Set `EVIDENCE` to an existing private
 absolute directory outside the checkout. Configure BuildBuddy credentials in
 private Bazel configuration. From the repository root, run:
@@ -19,8 +19,8 @@ nix develop --max-jobs 0 --no-write-lock-file --command env BAZEL_REAL=bazelisk 
 ```
 
 The archive uses working-tree bytes for tracked regular files, including staged
-additions, dotfiles, nested packages, and files outside the Bazel target graph.
-An unexpected non-ignored untracked file stops the check before Bazel starts.
+additions, hidden files, nested packages, and files outside the Bazel target graph.
+An unexpected non-ignored untracked file stops validation before Bazel starts.
 Review and stage intended additions; move or ignore private files instead.
 Skipped worktree entries, deletions, links, and paths beneath links are omitted;
 link targets are never inputs. Other non-regular entries are rejected.
@@ -40,7 +40,7 @@ cp "$logs/test.log" "$logs/test.outputs/formatter.exit" \
   "$logs/test.outputs/format.patch" "$EVIDENCE/"
 ```
 
-`formatter.exit` is the multirun exit code. `format.patch` contains the changes
+`formatter.exit` is the `multirun` exit code. `format.patch` contains the changes
 relative to the submitted bytes, including partial changes after a formatter
 error. Review it with `git apply --stat`; use `git apply --check` before applying
 a nonempty patch to the same tree. Missing outputs do not establish a pass.

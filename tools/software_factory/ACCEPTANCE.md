@@ -20,7 +20,7 @@ create a namespace in this container. A temporary `bazel` link selects the same
 Nix-provided Bazelisk directly inside that shell. Bazel still selects version
 `9.3.2` and all configured language toolchains. Four build jobs, `GOMAXPROCS=2`,
 and `ActiveProcessorCount=4` avoid host process exhaustion during Gazelle builds.
-The required `asd-ste100` skill remains unavailable.
+The writing-style tool required at the time was unavailable.
 
 Hosted review found that a terminal handoff action outcome omits private result
 contents. Validating that public outcome prevented recovery before the controller
@@ -84,8 +84,8 @@ current-config full-repository failures. Hosted request state remains under
   remain in use. These tests acquire or release no live assignment.
 - Local validation clears remote execution, cache, and build-event endpoints;
   it uses four jobs, `GOMAXPROCS=2`, and JVM `ActiveProcessorCount=4`.
-- Nix and the required `asd-ste100` skill are unavailable. There is no Nix-shell
-  or strict-English verification claim.
+- The environment lacked Nix and the writing-style tool required at the time.
+  This run did not verify either requirement.
 
 ### Expected and actual results
 
@@ -291,8 +291,7 @@ results after correcting the independent Standards review's import-order finding
 The independent Spec review reported no findings. Admission status strings and
 separate receipt validation remain wire-boundary design choices. The review's
 suggestions for typed statuses and shared receipt reads are non-blocking refactoring
-opportunities, not waived safety findings. The unavailable `asd-ste100` skill
-provides no strict-mode compliance evidence.
+opportunities, not waived safety findings. The reviewers could not verify the writing standard in effect at the time.
 
 Full-repository validation is not passing. The test attempt reported missing
 `/var/run/docker.sock` in unrelated database tests, process-fixture failures, and

@@ -2,9 +2,8 @@
 
 ## Required instructions
 
-Use the `asd-ste100` skill in strict mode for all English.
+Follow the [Google developer documentation style guide](https://developers.google.com/style) for English prose.
 Preserve exact code, commands, identifiers, quotations, and technical meaning.
-Keep strict mode active when another writing style applies.
 
 Follow the inherited worktree-pool instructions for editing tasks.
 Those instructions retain authority over ownership, receipts, handoffs, capacity, release, and recovery.

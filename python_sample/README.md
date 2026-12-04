@@ -57,7 +57,7 @@ Each child saves a separate data file and a completion record.
 The runner checks completion and data files before combination and LCOV reporting.
 Incomplete child collection and corrupt data fail the coverage run.
 
-The sample CLI test measures the generated executable. The dependency preparation
+The sample command-line test measures the generated executable. The dependency preparation
 test measures its script through `sys.executable`. Repeated observations use one
 workspace-relative source identity. Ordinary tests do not enable the hook.
 The integration checks execute the real Bazel-built test commands:
@@ -67,12 +67,12 @@ aspect test //tools/python:coverage_runtime_test
 ```
 
 The checks use the same coverage environment and LCOV output as Bazel test actions.
-They check child execution, branch results, collection failure, corrupt process
+They verify child execution, branch results, collection failure, corrupt process
 data, and ordinary execution. The fault fixture permits its underlying test to
 pass so the checks can detect a separate coverage failure.
 
 Children must retain the coverage environment and finish before their parent test.
-Python processes that disable `site` with `-S` do not execute startup hooks.
+Python processes that turn off `site` with `-S` do not execute startup hooks.
 Complete production-source membership and final hosted upload checks remain in
 the dependent tickets under [#2391](https://github.com/LowkeyLab/bazel-repo/issues/2391).
 

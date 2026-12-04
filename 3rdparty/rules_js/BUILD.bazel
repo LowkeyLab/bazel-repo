@@ -5,3 +5,10 @@ sh_binary(
     srcs = ["check_module_identity.sh"],
     tags = ["manual"],
 )
+
+filegroup(
+    name = "markdown",
+    srcs = glob(["*.md"]),
+    tags = ["markdown"],
+    visibility = ["//tools/lint:__pkg__"],
+)

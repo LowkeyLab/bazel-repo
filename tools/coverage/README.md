@@ -27,7 +27,7 @@ The integrations below retain collector evidence and source-specific limits.
 Measurement requires collector evidence.
 Final reconciliation checks every eligible source.
 
-The scope excludes WebAssembly execution, SQL and procedural bodies,
+The scope excludes WebAssembly execution, SQL, and procedural bodies,
 Askama templates, GraphQL documents, Nix, shell, Starlark, Caddy configuration,
 and non-executable content. Eligible surrounding code remains in the inventory.
 Generated output, vendored code, and external dependencies remain outside scope.
@@ -61,7 +61,7 @@ acceptance retains real Git, Bazel, and collector execution.
 
 ## Strict remote execution
 
-Install and authenticate the BuildBuddy CLI (`bb`) before submission. The Nix shell
+Install and authenticate the BuildBuddy command-line tool (`bb`) before submission. The Nix shell
 does not supply this command. Check that `nix develop --command bb version` succeeds. The account
 must have access to Remote Bazel, the repository, and private invocation artifacts.
 Use a Git commit that the runner can fetch. Do not mirror an uncommitted checkout.
@@ -297,7 +297,7 @@ Separate native executables in a Rust test's `data` receive matching coverage
 objects. The coverage manifest includes their maintained sources.
 For an executable inside an archive, declare its original Rust binary target in
 the test's `data` too. An archive alone does not expose the matching LLVM object.
-A declared child can remain unexecuted. LLVM profiles cannot distinguish this case
+A declared child might never run. LLVM profiles cannot distinguish this case
 from a child whose complete profile disappeared. The receipt identifies this
 guarantee limit for each child source, rule, and object. Acceptance removes only
 the child profile and retains the available object and profile IDs.
@@ -416,7 +416,7 @@ The receipt records these empty executable sets without adding executable lines.
 The native runner can emit empty profiles when its agent is inactive.
 The receipt records these files separately.
 An executed JVM test requires at least one valid, nonempty profile.
-JaCoCo profiles cannot distinguish an unexecuted child from a child whose complete profile disappeared.
+JaCoCo profiles cannot distinguish a child that never ran from a child whose complete profile disappeared.
 The receipt records this limit for each declared child source and rule.
 
 JaCoCo supplies binary line coverage and branch totals for each source line.
@@ -448,7 +448,7 @@ The command prepares the analyzer with `bazel run --script_path`. Bazel material
 ## Node and Angular sources
 
 The existing command selects JavaScript and TypeScript sources from the independent
-inventory. Native baselines use the pinned rules_js collector and its manifest
+inventory. Native baselines use the pinned `rules_js` collector and its manifest
 interface. No project list controls native membership. This local analysis runs
 through a Bazel-prepared executable. It does not execute disconnected applications.
 The native Bazel LCOV merger combines baselines and measured records.
@@ -465,9 +465,9 @@ inline sources. The native original-manifest limit can still prevent attribution
 The adapter adds no original executable lines or branch identities.
 
 Angular projects use the documented
-[coverageInclude option](https://angular.dev/cli/test) for their source directories.
+[`coverageInclude` option](https://angular.dev/cli/test) for their source directories.
 The shared BUILD adapter derives this option from each project root. This includes
-disconnected application entry points and libraries without a project list.
+disconnected app entry points and libraries without a project list.
 All six Vitest configurations use one adapter. Reports use the writable test
 temporary directory. Missing reports, incomplete records, invalid paths, invalid
 counts, and invalid branches cause failure. Ordinary tests need no coverage report.
@@ -483,7 +483,7 @@ cannot prove that every executed child profile remains available. The receipt
 records this limit for each configured source and test rule. Detectable missing
 or invalid required profiles still cause failure.
 
-Angular reports must retain eligible application sources under their explicit
+Angular reports must retain eligible app sources under their explicit
 inclusion patterns. Test-source, declaration, and runner-configuration omissions
 retain exact source and rule limits. An Angular project whose builder does not
 execute retains a separate limit. Its documented inclusion option requires a test
@@ -492,7 +492,7 @@ run. Such a limit does not establish measured zero coverage.
 The receipt distinguishes native baselines, observed sources, execution strategy,
 and local cache status. It links exact reports, profiles, configured inputs, and
 limits. The command excludes generated sources, GraphQL documents, and Angular
-HTML records. Eligible clients and neighboring application code remain included.
+HTML records. Eligible clients and neighboring app code remain included.
 The JavaScript validator preserves its input when required output fails. Low and zero percentages add
 no failure. Native collector attribution and lowered branch semantics remain in effect.
 

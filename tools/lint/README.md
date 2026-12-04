@@ -6,14 +6,16 @@ Before you complete prose changes, run this command from the repository root:
 nix develop --command aspect test //tools/lint:vale_test
 ```
 
-This command checks the complete configured Markdown baseline, including
-`book_smartz/web/README.md`. It uses the repository Vale configuration and styles.
-It checks all lines, including lines outside the current diff.
+This command checks contributor-maintained English Markdown across the repository,
+including READMEs, agent instructions, and design documents. It checks all lines, including lines outside the current diff.
+
+When you add a
+Bazel package with Markdown, include its Markdown filegroup in
+`//tools/lint:vale_test`. Exclude generated files and vendored upstream documents.
 
 A clean baseline returns exit code zero. A blocking Vale diagnostic returns a
 nonzero exit code. Advisory suggestions do not cause failure.
-Strict ASD-STE100 uses full forms, so `Google.Contractions` is off.
-Other configured styles and severities remain active.
+Vale uses the Google style rules. For example, it suggests common contractions.
 
 The required CI test job runs `aspect test //...`. This selection includes
 `//tools/lint:vale_test` and the tests for the diagnostic policy.

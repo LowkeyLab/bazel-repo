@@ -19,3 +19,10 @@ sh_test(
     ),
     tags = ["manual"],
 )
+
+filegroup(
+    name = "markdown",
+    srcs = glob(["*.md"]),
+    tags = ["markdown"],
+    visibility = ["//tools/lint:__pkg__"],
+)

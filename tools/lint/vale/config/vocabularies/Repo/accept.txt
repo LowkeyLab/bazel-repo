@@ -261,6 +261,7 @@ Axum
 Bazel
 Bazelisk
 BuildBuddy
+Cachix
 Casdoor
 Clippy
 Clojure

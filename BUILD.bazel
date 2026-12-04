@@ -156,6 +156,8 @@ filegroup(
         ".claude/agents/relay-spec-checker.md",
         ".claude/skills/agent-browser-frontend-testing/SKILL.md",
         ".claude/skills/bazel-workflow/SKILL.md",
+        ".github/BAZEL_DEPENDENCIES.md",
+        ".github/actions/install-nix-tool/README.md",
     ],
     tags = ["markdown"],
     visibility = ["//tools/lint:__pkg__"],

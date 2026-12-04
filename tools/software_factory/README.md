@@ -220,7 +220,6 @@ exec. The lock probe itself exercises concurrent processes.
 
 See [ACCEPTANCE.md](ACCEPTANCE.md) for expected results, actual results, fixture
 configuration, evidence references, and the limits of those results.
-The unavailable `asd-ste100` skill was not treated as strict-mode verification.
 
 ## Protocol references
 
