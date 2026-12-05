@@ -4650,8 +4650,8 @@
         },
         {
           "importpath": "golang.org/x/crypto",
-          "sha256": "56b5c7e9254d137bc34876aa0d910f78fb0620f7302baa3ca278465a074ca94e",
-          "version": "v0.59.0"
+          "sha256": "25c02ae7b3768133bc5e104ad669c3413f6b0362bd659925ec2586361a1e947f",
+          "version": "v0.60.0"
         },
         {
           "importpath": "golang.org/x/net",
@@ -5762,6 +5762,11 @@
           "importpath": "github.com/golang/mock",
           "sha256": "07703d4286aef0b7acb5b6989386bea18825bcb7d77462e8d74457d0532a9192",
           "version": "v1.7.0-rc.1"
+        },
+        {
+          "importpath": "golang.org/x/crypto",
+          "sha256": "56b5c7e9254d137bc34876aa0d910f78fb0620f7302baa3ca278465a074ca94e",
+          "version": "v0.59.0"
         },
         {
           "importpath": "google.golang.org/genproto",
