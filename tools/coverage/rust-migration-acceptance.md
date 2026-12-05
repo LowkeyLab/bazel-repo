@@ -221,7 +221,7 @@ The wrapper previously required undeclared `readlink` and `dirname` commands in 
 Linux Go already resolves its executable through `/proc/self/exe`.
 The real local bootstrap passed after the repair.
 
-[#2829](https://github.com/LowkeyLab/bazel-repo/issues/2829) corrected generated stylesheet lookup and paused-clock browser-test setup.
+[#2829](https://github.com/LowkeyLab/bazel-repo/issues/2829) corrected generated style sheet lookup and paused-clock browser-test setup.
 [PR #2846](https://github.com/LowkeyLab/bazel-repo/pull/2846) merged it as `01e655c9f38a9984ae595d699ac08d985dd272a0`.
 Astro recorded sandbox page paths while Vite resolved the same files to execution-root paths.
 The pinned dependency patch preserves both identities for page lookup.

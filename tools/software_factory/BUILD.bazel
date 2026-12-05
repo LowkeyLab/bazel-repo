@@ -72,4 +72,5 @@ filegroup(
         "README.md",
     ],
     tags = ["markdown"],
+    visibility = ["//tools/lint:__pkg__"],
 )

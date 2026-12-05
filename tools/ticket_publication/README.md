@@ -111,7 +111,7 @@ matches stop publication. No match leaves creation uncertain. Failed reads and
 incomplete responses cannot authorize another creation request.
 
 After creation, publication checks and creates the required native relationships.
-It applies planned labels only after a complete graph check. A successful
+It applies planned labels only after validation of the complete graph. A successful
 publication returns `status: complete`, `phase: complete`, and
 `publication_complete: true`. Fresh reads must establish the planned issue
 content, identities, required links, and labels before this result.
@@ -208,10 +208,10 @@ ticket. When false, the lists contain earlier observations only.
 A failed publication always returns false for this field.
 `previous_labels` contains the last saved observations from an earlier run.
 These observations can help identify retained work after an early failure.
-They do not establish current GitHub state or authorize a skipped check.
+They do not establish current GitHub state or authorize skipping validation.
 Earlier observations remain durable when resumed graph or label checks fail.
 
-After label requests, fresh reads check every planned issue, required relationship,
+After label requests, fresh reads verify every planned issue, required relationship,
 and planned label again. Missing effects, conflicts, incomplete reads, permission
 failures, and unavailable endpoints prevent completion. Final progress must also
 be durable before publication reports success. An external writer can change
@@ -305,7 +305,7 @@ publisher ownership or coordinate commands on another machine.
 Before transfer, stop the previous publisher. Copy the complete batch directory
 and original plan when available. Retain directory markers and the lock file.
 Only one publisher may use the batch, including copies on different machines.
-The tool cannot check that a publisher on another machine stopped.
+The tool cannot verify that a publisher on another machine stopped.
 
 If state is missing, reconstruct it in a private state directory with one of
 these commands:
@@ -340,5 +340,5 @@ original inputs and evidence for explicit reconciliation.
 ## Checks
 
 Command tests execute the Bazel-built program with private state and a fake `gh`
-process. These tests check local behavior. They do not establish live GitHub
+process. These tests verify local behavior. They do not establish live GitHub
 availability or isolation from external writers.

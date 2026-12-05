@@ -69,9 +69,14 @@ fn advisory_prose_succeeds_with_a_suggestion() -> anyhow::Result<()> {
 }
 
 #[googletest::test]
-fn strict_ste_prose_has_no_contraction_suggestion() -> anyhow::Result<()> {
+fn google_contractions_are_advisory() -> anyhow::Result<()> {
     let (success, diagnostics) = check("# Checks\n\nDo not change the configuration.\n")?;
     assert_that!(success, eq(true));
-    assert_that!(diagnostics.is_empty(), eq(true));
+    assert_that!(
+        diagnostics
+            .iter()
+            .any(|d| d["Check"] == "Google.Contractions" && d["Severity"] == "suggestion"),
+        eq(true)
+    );
     Ok(())
 }

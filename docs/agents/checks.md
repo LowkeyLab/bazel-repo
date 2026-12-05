@@ -9,7 +9,7 @@ The [development workflow](development.md) owns the command sequence.
 | Rule family                        | Existing verification and configuration                                                              | Limit                                                        |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | Markdown layout                    | Prettier in [format targets](../../tools/format/BUILD.bazel)                                         | Does not validate instruction precedence or pointer validity |
-| Markdown prose                     | Vale in [lint targets](../../tools/lint/BUILD.bazel), with [configuration for Vale](../../.vale.ini) | Does not certify strict `ASD-STE100` compliance              |
+| Markdown prose                     | Vale in [lint targets](../../tools/lint/BUILD.bazel), with [configuration for Vale](../../.vale.ini) | Review meaning and technical accuracy                        |
 | Rust formatting                    | [Topcoat formatter](../../tools/topcoat/format.rs) through the format target                         | Does not select domain types or module boundaries            |
 | Rust naming and suspicious code    | Clippy aspects in [linters.bzl](../../tools/lint/linters.bzl)                                        | Configured warnings do not enforce all judgment rules        |
 | Kotlin whitespace and imports      | ktfmt and `ktlint`, with [.editorconfig](../../.editorconfig)                                        | That file turns off some `ktlint` rules                      |
@@ -29,7 +29,7 @@ The inspected configuration does not provide complete deterministic enforcement 
 
 - The immediate Gazelle sequence, Bazel-only operations, and the required final command sequence.
 - Ownership, receipt retention, stopped-caller confirmation, and recovery approval from inherited pool instructions.
-- Strict `ASD-STE100` writing, conditional pointer validity, and instruction precedence.
+- Google style guidance that requires editorial judgment, conditional pointer validity, and instruction precedence.
 - Minimal scope, directory selection, existing-library preference, and secrets supplied through environment variables.
 - Rust import grouping, newtype invariants, library selection, Tokio-only runtime use, tracing, and test-library choices.
 - Kotlin naming, type inference, Ktor patterns, coroutines, and test-directory structure.
