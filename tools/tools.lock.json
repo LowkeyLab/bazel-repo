@@ -22,29 +22,29 @@
     "binaries": [
       {
         "kind": "file",
-        "url": "https://github.com/bufbuild/buf/releases/download/v1.75.0/buf-Linux-aarch64",
-        "sha256": "00eb190aa82df17f393e05b04889cc60a0b13b3259d336e21a87d5f23ab4fd26",
+        "url": "https://github.com/bufbuild/buf/releases/download/v1.76.0/buf-Linux-aarch64",
+        "sha256": "fdb1d5ab6aedbc5b87974e6266ac45c34335fc68675682809871185d0df8ed49",
         "os": "linux",
         "cpu": "arm64"
       },
       {
         "kind": "file",
-        "url": "https://github.com/bufbuild/buf/releases/download/v1.75.0/buf-Linux-x86_64",
-        "sha256": "fad1e38d6909bbb583a4da81d8c02a01046e2cd663bde7e337dd24277393764b",
+        "url": "https://github.com/bufbuild/buf/releases/download/v1.76.0/buf-Linux-x86_64",
+        "sha256": "a5207dc47826c273d84ce310b803e802c44d5de7d00e999ab3f240905696a0b8",
         "os": "linux",
         "cpu": "x86_64"
       },
       {
         "kind": "file",
-        "url": "https://github.com/bufbuild/buf/releases/download/v1.75.0/buf-Darwin-arm64",
-        "sha256": "f71b009ebd8530b12fd85b060c6c245e15d6e5110ccc8da48d8b6fa71e59330b",
+        "url": "https://github.com/bufbuild/buf/releases/download/v1.76.0/buf-Darwin-arm64",
+        "sha256": "e911a56bc976944429e4435e754a7bcd2431354e797be622eeed891611f2664c",
         "os": "macos",
         "cpu": "arm64"
       },
       {
         "kind": "file",
-        "url": "https://github.com/bufbuild/buf/releases/download/v1.75.0/buf-Darwin-x86_64",
-        "sha256": "ff6d0979143c661d59178a032c57be883b2ac03dc9bf7d00ffca222b0354bd46",
+        "url": "https://github.com/bufbuild/buf/releases/download/v1.76.0/buf-Darwin-x86_64",
+        "sha256": "53ebb24b13a1d9073c1b0880d4becf506409188d5a7292c1b093c5fc51e2c4a6",
         "os": "macos",
         "cpu": "x86_64"
       }
@@ -134,22 +134,22 @@
     "binaries": [
       {
         "kind": "file",
-        "url": "https://github.com/docker/compose/releases/download/v5.8.0/docker-compose-linux-aarch64",
-        "sha256": "1a9c918b2fb49b9c87f0018c64b5abd0d30715155e98dc939779fbaee6c414d3",
+        "url": "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-aarch64",
+        "sha256": "e169103deb35aa6633a78eca0a2a0658275d573dd689a33c839c71badfa00cce",
         "os": "linux",
         "cpu": "arm64"
       },
       {
         "kind": "file",
-        "url": "https://github.com/docker/compose/releases/download/v5.8.0/docker-compose-linux-x86_64",
-        "sha256": "b8840f5008c447f41fce0a57ae3adeab42c89b1eb6e6012524bcabbfb4ffbaf6",
+        "url": "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-linux-x86_64",
+        "sha256": "cf2713394ca63900da5d00e0be12045634cea93a504e1ab2f2ae24eed7f2d359",
         "os": "linux",
         "cpu": "x86_64"
       },
       {
         "kind": "file",
-        "url": "https://github.com/docker/compose/releases/download/v5.8.0/docker-compose-darwin-aarch64",
-        "sha256": "008b8fcf6c6d60340f5796626a0f0d51c042085793a9b1653343011727140b71",
+        "url": "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-darwin-aarch64",
+        "sha256": "775ddf9cfad37b21a29dd83707481d3806c2a83ed2139bc5f19543857d341d81",
         "os": "macos",
         "cpu": "arm64"
       }
