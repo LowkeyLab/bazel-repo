@@ -51,6 +51,24 @@ exact reviewed commit. The main-only workflow policy is restored before consumer
 delivery. This publication evidence does not establish the full app journey or
 production readiness.
 
+## Browser launch verification
+
+At commit `8f44b066ed05f86524ed772dbb3dd3c4b6190cfb`, both browser suites used Playwright `1.65.1`.
+BuildBuddy executed all seven test actions remotely in sequence. Each target passed on a cache miss.
+[Remote test results](https://app.buildbuddy.io/invocation/eb9af65a-87a4-470d-811a-465de82d903b)
+
+| Bazel package                      | Passing targets                                                              | Worker image digest                                                                                                    |
+| ---------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `//book_smartz/web`                | `browser_collection_test`, `browser_diagnostic_failure_test`, `browser_test` | `ghcr.io/lowkeylab/book_smartz_browser_worker@sha256:cc4e8dd51fbfd6ef6fd46499021855ac3ca1dc93c538cf9c707bd14fa8fe1913` |
+| `//personal_website/tests/browser` | `featured_work_test`, `hero_test`, `homepage_test`, `recent_writing_test`    | `mcr.microsoft.com/playwright@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579`                 |
+
+Two Book Smartz targets failed after Chromium launched in the first run.
+The browser journey exceeded its exit deadline. The diagnostic fixture failed during assertions and failed again in isolation.
+[First run](https://app.buildbuddy.io/invocation/66d7feb1-423b-4345-9133-6aa13b169709) and [diagnostic retry](https://app.buildbuddy.io/invocation/c1c7bb62-031b-4abc-b9a7-6a0518c41cde)
+
+The hosted test and coverage jobs passed on the same commit. Both jobs reused cached test results.
+[Hosted tests](https://github.com/LowkeyLab/bazel-repo/actions/runs/47443519089/job/145427355375) and [coverage](https://github.com/LowkeyLab/bazel-repo/actions/runs/47443519045/job/145427388278)
+
 ## Previous runtime evidence
 
 The validation passed with Docker 29.1.3, `containerd` 2.2.1, `runc` 1.3.4, and
