@@ -4590,11 +4590,6 @@
           "importpath": "golang.org/x/xerrors",
           "sum": "h1:noIWHXmPHxILtqtCOPIhSt0ABwskkZKjD3bXGnZGpNY=",
           "version": "v0.0.0-20240903120638-7835f813f4da"
-        },
-        {
-          "importpath": "github.com/golang-jwt/jwt/v5",
-          "sum": "h1:jJN4zDEjOuLrf58D7fEGYMrWDiGczMt+IavHmCc8lvM=",
-          "version": "v5.4.0"
         }
       ],
       "required_mod_files_v1": [
@@ -4675,13 +4670,13 @@
         },
         {
           "importpath": "charm.land/bubbles/v2",
-          "sha256": "ab366ed6271dcbae86b9e95e7836f0e8608fb609b016c27a6c14f9c34038aa2d",
-          "version": "v2.2.1"
+          "sha256": "9e7a115e5855f8cc52b48bfb0d29f98720677e9b4f56c8ab75da463c98714be5",
+          "version": "v2.2.2"
         },
         {
           "importpath": "charm.land/bubbletea/v2",
-          "sha256": "4fde70c2fe4bdef944ca89d1fa84447f9ca0a6773792c6118ba256e28ef3b6d9",
-          "version": "v2.0.10"
+          "sha256": "76c36de322aca6480246c8488eeb49f43de569076ff936f668d592bbae2254f4",
+          "version": "v2.1.2"
         },
         {
           "importpath": "charm.land/glamour/v2",
@@ -4695,8 +4690,8 @@
         },
         {
           "importpath": "charm.land/lipgloss/v2",
-          "sha256": "a53ac4e91e3cad3a953594f11035a9379573ebbf72d3d4c52a73c45ee48599dc",
-          "version": "v2.0.6"
+          "sha256": "f36718201fc65898974091bcf34f16c12f510412baf2d07cfa157ce452d46ebb",
+          "version": "v2.1.1"
         },
         {
           "importpath": "dario.cat/mergo",
@@ -4746,7 +4741,7 @@
         {
           "importpath": "github.com/bmatcuk/doublestar/v4",
           "sha256": "4eeea45a0d1d95576ac99c9adddecd77878b98445bf679d3f193a51669bd1450",
-          "version": "v4.10.2"
+          "version": "v4.10.7"
         },
         {
           "importpath": "github.com/bytedance/gopkg",
@@ -4815,13 +4810,13 @@
         },
         {
           "importpath": "github.com/charmbracelet/ultraviolet",
-          "sha256": "f7e5b81ab8caff09a79575059afbdd4ae62a2d0b68f620b5448f91dbef71251a",
-          "version": "v0.0.0-20260811164956-006e29f97886"
+          "sha256": "f39901fef32095ad80e23340af267dc36c0af06e7f0dc24a834898ef280d923a",
+          "version": "v0.0.0-20261008173134-6b8d4baf91b4"
         },
         {
           "importpath": "github.com/charmbracelet/x/ansi",
-          "sha256": "94745b02f0437172bf3dd72d8059421cf95ce29f98e64d108ff6bc68e8602464",
-          "version": "v0.11.8"
+          "sha256": "37eb859ba45ddd27690bfa8d617e8744c37b090e121c03a3b8c8d72b1a3437f5",
+          "version": "v0.11.9"
         },
         {
           "importpath": "github.com/charmbracelet/x/cellbuf",
@@ -4960,8 +4955,8 @@
         },
         {
           "importpath": "github.com/dustin/go-humanize",
-          "sha256": "4325999d0a6841031258a2561c22879d9fbdf77abc6b32a17b1cb6edf0810fb2",
-          "version": "v1.0.1"
+          "sha256": "73ef52590e41200a113c6f8fbffd10cc5eb90dc0dc11d79bc5d46d85bddf9c0d",
+          "version": "v1.1.0"
         },
         {
           "importpath": "github.com/ebitengine/purego",
@@ -5016,12 +5011,12 @@
         {
           "importpath": "github.com/go-git/go-billy/v5",
           "sha256": "ca36abc546e8898d5bf3fc5eda190d6f3da852e88c66ec90406bd0cd51c84691",
-          "version": "v5.9.1"
+          "version": "v5.9.2"
         },
         {
           "importpath": "github.com/go-git/go-git/v5",
-          "sha256": "bb735cd0759d5ab1e16e081cc8cccda76d42bf99f0c4465c0f401781b6a00562",
-          "version": "v5.19.2"
+          "sha256": "a311444e53edee7d44ab3d0ebb5d16c1bad89ee8e8d4e51cbd9d98fc8b0b03d3",
+          "version": "v5.19.3"
         },
         {
           "importpath": "github.com/go-logr/logr",
@@ -5090,13 +5085,13 @@
         },
         {
           "importpath": "github.com/hay-kot/scaffold",
-          "sha256": "17750e50ce827831ae4f755497560f0717d6c092ec38966303602e61eb381139",
-          "version": "v0.14.0"
+          "sha256": "59201317652be95f7d145cc111a9481dd2ddd94668c844b26767e931ceb1745f",
+          "version": "v0.15.0"
         },
         {
           "importpath": "github.com/huandu/xstrings",
           "sha256": "33c7a6cfa483a6d2c3da52bf870469c716fe5948bbc3177868c726e7d73bba00",
-          "version": "v1.6.2"
+          "version": "v1.6.4"
         },
         {
           "importpath": "github.com/inconshreveable/mousetrap",
@@ -5186,7 +5181,7 @@
         {
           "importpath": "github.com/mattn/go-runewidth",
           "sha256": "9091c793e255036ba8ced617fa3225972a745eaee5cad4cf264c1576e5c1347e",
-          "version": "v0.0.27"
+          "version": "v0.0.31"
         },
         {
           "importpath": "github.com/microcosm-cc/bluemonday",
@@ -5300,8 +5295,8 @@
         },
         {
           "importpath": "github.com/pjbgf/sha1cd",
-          "sha256": "2c111fe72d6a66698ed0027832c76ffc9b1c3f7543b9f3d71ccd919b4ed7db12",
-          "version": "v0.6.0"
+          "sha256": "3eeda8551e3e293424ee4cc529d10432d06d7a68b77d90aa534f64ba54cc5454",
+          "version": "v0.7.0"
         },
         {
           "importpath": "github.com/power-devops/perfstat",
@@ -5325,8 +5320,8 @@
         },
         {
           "importpath": "github.com/rivo/uniseg",
-          "sha256": "a1e174890fc9f252450211fadeb53756f9cf5ab7b19697765f9fb255f81ea898",
-          "version": "v0.4.7"
+          "sha256": "6a88c805b9ce1110e63b18b87bac8238e04f24676f33b041cb581a0a3ed1c389",
+          "version": "v0.4.8-0.20261110175422-3a370411ca06"
         },
         {
           "importpath": "github.com/rs/zerolog",
@@ -6175,8 +6170,8 @@
         },
         {
           "importpath": "github.com/charmbracelet/x/exp/golden",
-          "sha256": "1b93bb4e83fb71d5869a8dc7f65ef716291b28af5407d69309c6cf95ac978805",
-          "version": "v0.0.0-20250806222409-83e3a29d542f"
+          "sha256": "6abc417aae0c0c761bd3e3a4978478182604fc198d254a85412053ebda92c1f2",
+          "version": "v0.1.0"
         },
         {
           "importpath": "github.com/charmbracelet/x/xpty",
