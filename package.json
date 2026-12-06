@@ -7,7 +7,7 @@
     "@astrojs/ts-plugin": "catalog:",
     "@tailwindcss/typography": "catalog:",
     "@tailwindcss/vite": "catalog:",
-    "animejs": "^4.5.0",
+    "animejs": "^5.0.0",
     "astro": "catalog:",
     "sharp": "catalog:",
     "tailwindcss": "catalog:"
