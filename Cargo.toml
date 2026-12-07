@@ -23,7 +23,7 @@ chrono = "0.4.42"
 cloudevents-sdk = { version = "=0.9.0", default-features = false }
 config = "0.15.18"
 console_error_panic_hook = "0.1"
-jsonwebtoken = { version = "11.0.0", features = ["aws_lc_rs"] }
+jsonwebtoken = { version = "12.0.0", features = ["aws_lc_rs"] }
 juniper = { version = "0.18.0", features = ["uuid", "chrono"] }
 juniper_axum = "0.4.0"
 opentelemetry-appender-tracing = { version = "0.33.0", default-features = false }
