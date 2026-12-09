@@ -8,7 +8,7 @@
       flake = false;
     };
     llm-agents = {
-      url = "github:numtide/llm-agents.nix?rev=658b3c0a0f2b76e860dd2ba1c5ee6bd5798279c9";
+      url = "github:numtide/llm-agents.nix?rev=8b86ebd164d983bb3355bbe9f109e807a741d528";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
