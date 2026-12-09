@@ -3,17 +3,17 @@
     "aspect-cli-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1796766521,
-        "narHash": "sha256-CV+fmryAiHWUQOP6dT/mn0ZgFEz7c3wi1MXrEzKrz68=",
+        "lastModified": 1796786518,
+        "narHash": "sha256-Govh+BHGTzZJptl4Kq+Xq3NWVgTa4p5xkKBYp4Xl5xg=",
         "owner": "aspect-build",
         "repo": "aspect-cli",
-        "rev": "fd655b41517904d1af3ee9f7108540cfedeb7b99",
+        "rev": "23928e359889269ad5126a0bfd6bbee8938a493c",
         "type": "github"
       },
       "original": {
         "owner": "aspect-build",
         "repo": "aspect-cli",
-        "rev": "fd655b41517904d1af3ee9f7108540cfedeb7b99",
+        "rev": "23928e359889269ad5126a0bfd6bbee8938a493c",
         "type": "github"
       }
     },
