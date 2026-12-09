@@ -4,7 +4,7 @@
   inputs = {
     nixpkgs.url = "git+https://github.com/NixOS/nixpkgs?shallow=1&ref=nixpkgs-unstable&rev=81aaf405385a4a2b475fa9983647adf5e057f87b";
     aspect-cli-src = {
-      url = "github:aspect-build/aspect-cli?rev=23928e359889269ad5126a0bfd6bbee8938a493c";
+      url = "github:aspect-build/aspect-cli?rev=8c3dc592c057b7b3f0fa933d84eb7a1734d18a80";
       flake = false;
     };
     llm-agents = {
