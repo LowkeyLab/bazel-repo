@@ -754,7 +754,7 @@ oci_extension.pull(
 )
 oci_extension.pull(
     name = "distroless_node24",
-    digest = "sha256:d481f257df84900b069e0accf2df87a153cfb1088b5dc45b00d8aff5a14dc64f",
+    digest = "sha256:51e7a46572a894c9c7be64145d557fc3f9ae167d52b86aa9dcf8daea99d06e55",
     image = "gcr.io/distroless/nodejs24-debian13",
     platforms = [
         "linux/amd64",
