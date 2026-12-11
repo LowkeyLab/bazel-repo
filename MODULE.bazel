@@ -144,7 +144,7 @@ git_override(
 bazel_dep(name = "buildifier_prebuilt")
 git_override(
     module_name = "buildifier_prebuilt",
-    commit = "26c393ed712f26b2635d3af579d0b66cfcc74c2b",
+    commit = "243833f9b57d0a030b492877957c2bd95ef3b610",
     remote = "https://github.com/keith/buildifier-prebuilt.git",
 )
 
