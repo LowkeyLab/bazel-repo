@@ -259,7 +259,7 @@ git_override(
 bazel_dep(name = "rules_jvm_external")
 git_override(
     module_name = "rules_jvm_external",
-    commit = "1e4b0ee48a071e9cf578a71e84acc155755aa116",
+    commit = "fa1aa4d96a99bc4855ae3e81ab4f28ec0d252a8a",
     patch_strip = 1,
     patches = ["//tools/coverage:rules_jvm_external_java.patch"],
     remote = "https://github.com/bazel-contrib/rules_jvm_external.git",
