@@ -4,7 +4,7 @@
     "@angular/cli": "catalog:",
     "astro": "catalog:",
     "@tailwindcss/cli": "catalog:",
-    "@fontsource/roboto": "5.3.0",
+    "@fontsource/roboto": "5.3.1",
     "@iconify-json/feather": "1.2.1"
   }
 }
