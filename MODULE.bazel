@@ -318,7 +318,7 @@ git_override(
 bazel_dep(name = "gazelle")
 git_override(
     module_name = "gazelle",
-    commit = "eaaba5f0b7c6e8cf63c81f972ac6316675b5b5bf",
+    commit = "4b06423e6133b83f6c4526106299725678ae0bb7",
     remote = "https://github.com/bazel-contrib/bazel-gazelle.git",
 )
 
