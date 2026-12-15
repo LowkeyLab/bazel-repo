@@ -179,7 +179,7 @@ git_override(
 bazel_dep(name = "rules_distroless")
 git_override(
     module_name = "rules_distroless",
-    commit = "cdd138b5931e0919b01ddab5a8957885885c40ce",
+    commit = "9534cd8eb89471f11f9b6c97ccfe5b17bfbe2906",
     remote = "https://github.com/bazel-contrib/rules_distroless.git",
 )
 
