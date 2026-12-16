@@ -494,7 +494,7 @@ maven.install(
         # Database dependencies
         "com.h2database:h2:2.5.252",
         "org.jetbrains.exposed:exposed-core:1.6.2",
-        "org.jetbrains.exposed:exposed-dao:1.6.1",
+        "org.jetbrains.exposed:exposed-dao:1.6.2",
         "org.jetbrains.exposed:exposed-jdbc:1.6.1",
         "org.postgresql:postgresql:42.7.15",
         # Logging
