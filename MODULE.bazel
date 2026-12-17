@@ -99,7 +99,7 @@ git_override(
     remote = "https://github.com/aspect-build/rules_ts.git",
 )
 
-bazel_dep(name = "aws-lc", version = "5.1.0.bcr.3")
+bazel_dep(name = "aws-lc", version = "5.12.0")
 bazel_dep(name = "bazelrc-preset.bzl")
 git_override(
     module_name = "bazelrc-preset.bzl",
