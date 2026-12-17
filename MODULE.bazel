@@ -311,7 +311,7 @@ git_override(
 bazel_dep(name = "platforms")
 git_override(
     module_name = "platforms",
-    commit = "a8caf3c48856056695f786636bd94cbb4d6d202d",
+    commit = "732cc5d8e339dccf7a19e0bb2d8c05a32a0dea4e",
     remote = "https://github.com/bazelbuild/platforms.git",
 )
 
