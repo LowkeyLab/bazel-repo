@@ -164,7 +164,7 @@ catalogs:
       version: 12.0.0
     prettier:
       specifier: ^3.7.4
-      version: 3.10.2
+      version: 3.10.3
     rxjs:
       specifier: ~7.8.0
       version: 7.8.2
@@ -229,7 +229,7 @@ importers:
     devDependencies:
       '@astrojs/check':
         specifier: 'catalog:'
-        version: 0.9.12(prettier@3.10.2)(typescript@7.0.2)
+        version: 0.9.12(prettier@3.10.3)(typescript@7.0.2)
       '@eslint/js':
         specifier: 'catalog:'
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))
@@ -277,7 +277,7 @@ importers:
         version: 1.65.2
       prettier:
         specifier: 'catalog:'
-        version: 3.10.2
+        version: 3.10.3
       stylelint:
         specifier: 'catalog:'
         version: 18.2.0
@@ -4999,8 +4999,8 @@ packages:
     resolution: {integrity: sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==}
     engines: {node: '>= 0.8.0'}
 
-  prettier@3.10.2:
-    resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
+  prettier@3.10.3:
+    resolution: {integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -6296,9 +6296,9 @@ snapshots:
       '@emnapi/runtime': 2.0.0-beta.3
       '@napi-rs/wasm-runtime': 1.2.7(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)
 
-  '@astrojs/check@0.9.12(prettier@3.10.2)(typescript@7.0.2)':
+  '@astrojs/check@0.9.12(prettier@3.10.3)(typescript@7.0.2)':
     dependencies:
-      '@astrojs/language-server': 2.17.3(prettier@3.10.2)(typescript@7.0.2)
+      '@astrojs/language-server': 2.17.3(prettier@3.10.3)(typescript@7.0.2)
       chokidar: 5.0.0
       kleur: 4.1.5
       typescript: 7.0.2
@@ -6423,7 +6423,7 @@ snapshots:
       unified: 11.0.5
       yaml: 2.9.1
 
-  '@astrojs/language-server@2.17.3(prettier@3.10.2)(typescript@7.0.2)':
+  '@astrojs/language-server@2.17.3(prettier@3.10.3)(typescript@7.0.2)':
     dependencies:
       '@astrojs/astro2tsx': 0.1.4
       '@astrojs/yaml2ts': 0.2.4
@@ -6436,14 +6436,14 @@ snapshots:
       volar-service-css: 0.0.71(@volar/language-service@2.4.30(typescript@7.0.2))
       volar-service-emmet: 0.0.71(@volar/language-service@2.4.30(typescript@7.0.2))
       volar-service-html: 0.0.71(@volar/language-service@2.4.30(typescript@7.0.2))
-      volar-service-prettier: 0.0.71(@volar/language-service@2.4.30(typescript@7.0.2))(prettier@3.10.2)
+      volar-service-prettier: 0.0.71(@volar/language-service@2.4.30(typescript@7.0.2))(prettier@3.10.3)
       volar-service-typescript: 0.0.71(@volar/language-service@2.4.30(typescript@7.0.2))(typescript@7.0.2)
       volar-service-typescript-twoslash-queries: 0.0.71(@volar/language-service@2.4.30(typescript@7.0.2))(typescript@7.0.2)
       volar-service-yaml: 0.0.71(@volar/language-service@2.4.30(typescript@7.0.2))
       vscode-html-languageservice: 5.6.2
       vscode-uri: 3.2.0
     optionalDependencies:
-      prettier: 3.10.2
+      prettier: 3.10.3
     transitivePeerDependencies:
       - typescript
 
@@ -10418,7 +10418,7 @@ snapshots:
 
   prelude-ls@1.2.1: {}
 
-  prettier@3.10.2: {}
+  prettier@3.10.3: {}
 
   pretty-hrtime@1.0.3: {}
 
@@ -11211,12 +11211,12 @@ snapshots:
     optionalDependencies:
       '@volar/language-service': 2.4.30(typescript@7.0.2)
 
-  volar-service-prettier@0.0.71(@volar/language-service@2.4.30(typescript@7.0.2))(prettier@3.10.2):
+  volar-service-prettier@0.0.71(@volar/language-service@2.4.30(typescript@7.0.2))(prettier@3.10.3):
     dependencies:
       vscode-uri: 3.2.0
     optionalDependencies:
       '@volar/language-service': 2.4.30(typescript@7.0.2)
-      prettier: 3.10.2
+      prettier: 3.10.3
 
   volar-service-typescript-twoslash-queries@0.0.71(@volar/language-service@2.4.30(typescript@7.0.2))(typescript@7.0.2):
     dependencies:
@@ -11354,7 +11354,7 @@ snapshots:
       ajv: 8.20.0
       ajv-draft-04: 1.0.0(ajv@8.20.0)
       ajv-i18n: 4.2.0(ajv@8.20.0)
-      prettier: 3.10.2
+      prettier: 3.10.3
       request-light: 0.5.8
       vscode-json-languageservice: 4.1.8
       vscode-languageserver: 9.0.1
