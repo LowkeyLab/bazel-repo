@@ -270,8 +270,8 @@ importers:
         specifier: 3.2.0
         version: 3.2.0
       jsdom:
-        specifier: 31.0.1
-        version: 31.0.1
+        specifier: 31.3.0
+        version: 31.3.0
       playwright:
         specifier: 'catalog:'
         version: 1.65.2
@@ -9248,7 +9248,7 @@ snapshots:
   data-urls@8.0.0:
     dependencies:
       whatwg-mimetype: 5.0.0
-      whatwg-url: 17.3.0
+      whatwg-url: 17.3.2
     transitivePeerDependencies:
       - '@noble/hashes'
 
