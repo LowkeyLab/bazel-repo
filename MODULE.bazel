@@ -326,7 +326,7 @@ bazel_dep(name = "rules_python_gazelle_plugin", version = "2.5.2", dev_dependenc
 bazel_dep(name = "bazel_skylib_gazelle_plugin", dev_dependency = True)
 git_override(
     module_name = "bazel_skylib_gazelle_plugin",
-    commit = "a920cdfe02154b916b493b4ffdd08087f0498fc7",
+    commit = "f624b844552cd70daa9737ce7e2c07bd0f6c0ccf",
     remote = "https://github.com/bazelbuild/bazel-skylib.git",
     strip_prefix = "gazelle",
 )
