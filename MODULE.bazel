@@ -93,7 +93,7 @@ git_override(
 bazel_dep(name = "aspect_rules_ts")
 git_override(
     module_name = "aspect_rules_ts",
-    commit = "b179426d1b02c13ec49d32e42e87b6446a3c5a46",
+    commit = "f18190fd5cd5250c509ac29de6974fbb7ae5f625",
     patch_strip = 1,
     patches = ["//3rdparty/rules_ts:rules_js_module.patch"],
     remote = "https://github.com/aspect-build/rules_ts.git",
