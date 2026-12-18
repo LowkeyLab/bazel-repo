@@ -781,7 +781,7 @@ oci_extension.pull(
 # Test fixtures: PostgreSQL 18 shared by all Testcontainers tests.
 oci_extension.pull(
     name = "test_postgres_18",
-    digest = "sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1",
+    digest = "sha256:ee424c089b6914364967a22e5a14775073126c4ac9e6b4b2e377d48dfea46f4f",
     image = "docker.io/library/postgres",
     platforms = ["linux/amd64"],
     tag = "18",
