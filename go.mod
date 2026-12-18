@@ -9,7 +9,7 @@ tool (
 )
 
 require (
-	github.com/bazelbuild/rules_go v0.65.0
+	github.com/bazelbuild/rules_go v0.66.0
 	github.com/gin-contrib/cors v1.7.11
 	github.com/gin-contrib/slog v1.2.5
 	github.com/gin-gonic/gin v1.12.0
