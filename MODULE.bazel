@@ -194,7 +194,7 @@ bazel_dep(name = "rules_rs")
 bazel_dep(name = "llvm")
 git_override(
     module_name = "llvm",
-    commit = "8d1529705a2d65c07171735b4bc6b3e61afbe71e",
+    commit = "2583c3d86910ded532c190df46109d03bf2f2d40",
     remote = "https://github.com/hermeticbuild/hermetic-llvm.git",
 )
 
