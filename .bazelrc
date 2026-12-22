@@ -89,6 +89,8 @@ test --test_verbose_timeout_warnings
 # Usage: bazel coverage //...
 # Or run: coverage (via the flake dev shell wrapper)
 coverage --combined_report=lcov
+# The JavaScript report verifies native V8 profiles after rules_js writes LCOV.
+coverage --test_env=JS_BINARY__KEEP_COVERAGE_PROFILES=1
 coverage --nobuild_tests_only
 coverage --build_tag_filters=python-coverage,go-coverage,rust-coverage,jvm-coverage
 # Rust integration-test binaries must be instrumented to emit dependency coverage.
