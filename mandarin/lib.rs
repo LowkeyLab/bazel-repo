@@ -1,4 +1,4 @@
-use std::collections::{HashMap, VecDeque};
+use std::collections::HashMap;
 
 fn marked(raw: &str) -> Option<String> {
     if raw == "xx5" {
@@ -140,11 +140,14 @@ impl Dictionary {
             syllables.push((word, gap));
             rest = next;
         }
-        let mut suffixes = VecDeque::from([vec![Sentence::default()]]);
+        // Each row stores the five best paths in lexical order. A backpointer
+        // into the same row therefore compares suffixes in constant time.
+        let mut paths: Vec<Vec<Sentence>> = (0..=syllables.len()).map(|_| Vec::new()).collect();
+        paths[syllables.len()].push(Sentence::default());
         for start in (0..syllables.len()).rev() {
             let mut best = Vec::new();
             let mut key = String::new();
-            for (offset, endings) in suffixes.iter().enumerate() {
+            for (offset, endings) in paths[start + 1..].iter().take(self.longest).enumerate() {
                 let index = start + offset;
                 if offset > 0 {
                     if !separator(syllables[index - 1].1) {
@@ -156,7 +159,7 @@ impl Dictionary {
                 key.push_str(token);
                 if let Some(matches) = self.hanzi.get(&key) {
                     for (word, score) in matches {
-                        for ending in endings {
+                        for (rank, ending) in endings.iter().enumerate() {
                             let space = if ending.converted && separator(gap) {
                                 ""
                             } else {
@@ -164,7 +167,9 @@ impl Dictionary {
                             };
                             best.push(Sentence {
                                 converted: true,
-                                text: format!("{word}{space}{}", ending.text),
+                                word,
+                                gap: space,
+                                next: (index + 1, rank),
                                 score: score + ending.score,
                                 segments: 1 + ending.segments,
                             });
@@ -174,24 +179,26 @@ impl Dictionary {
             }
             if best.is_empty() {
                 let (token, gap) = syllables[start];
-                for ending in &suffixes[0] {
+                for (rank, ending) in paths[start + 1].iter().enumerate() {
                     best.push(Sentence {
                         converted: false,
-                        text: format!("{token}{gap}{}", ending.text),
+                        word: token,
+                        gap,
+                        next: (start + 1, rank),
                         score: self.log_unit_probability + ending.score,
                         segments: 1 + ending.segments,
                     });
                 }
             }
-            let distinct = Sentence::top_results(best);
-            suffixes.push_front(distinct);
-            suffixes.truncate(self.longest.max(1));
+            let mut distinct = Sentence::top_results(best, &paths);
+            if start != 0 {
+                distinct.sort_by(|a, b| a.compare_text(b, &paths));
+            }
+            paths[start] = distinct;
         }
-        suffixes
-            .remove(0)
-            .unwrap_or_default()
-            .into_iter()
-            .map(|s| s.text)
+        paths[0]
+            .iter()
+            .map(|s| s.output(&paths).collect())
             .collect()
     }
 
@@ -239,15 +246,37 @@ fn separator(gap: &str) -> bool {
 }
 
 #[derive(Default)]
-struct Sentence {
+struct Sentence<'a> {
     converted: bool,
-    text: String,
+    word: &'a str,
+    gap: &'a str,
+    next: (usize, usize),
     score: f64,
     segments: usize,
 }
 
-impl Sentence {
-    fn top_results(mut candidates: Vec<Self>) -> Vec<Self> {
+impl Sentence<'_> {
+    fn output<'a>(&'a self, paths: &'a [Vec<Self>]) -> impl Iterator<Item = &'a str> {
+        std::iter::successors(Some(self), |s| {
+            let (row, rank) = s.next;
+            (row != 0).then(|| &paths[row][rank])
+        })
+        .flat_map(|s| [s.word, s.gap])
+    }
+
+    fn compare_text(&self, other: &Self, paths: &[Vec<Self>]) -> std::cmp::Ordering {
+        if self.next.0 == other.next.0 {
+            return self
+                .word
+                .cmp(other.word)
+                .then(self.next.1.cmp(&other.next.1));
+        }
+        self.output(paths)
+            .flat_map(str::bytes)
+            .cmp(other.output(paths).flat_map(str::bytes))
+    }
+
+    fn top_results(mut candidates: Vec<Self>, paths: &[Vec<Self>]) -> Vec<Self> {
         // Anchor rounding at the best remaining score. Pairwise tolerances
         // would make the sort order nontransitive.
         candidates.sort_by(|a, b| b.score.total_cmp(&a.score));
@@ -258,10 +287,13 @@ impl Sentence {
             candidates[..tied].sort_by(|a, b| {
                 a.segments
                     .cmp(&b.segments)
-                    .then_with(|| a.text.cmp(&b.text))
+                    .then_with(|| a.compare_text(b, paths))
             });
             for candidate in candidates.drain(..tied) {
-                if results.iter().any(|s: &Self| s.text == candidate.text) {
+                if results
+                    .iter()
+                    .any(|s: &Self| s.compare_text(&candidate, paths).is_eq())
+                {
                     continue;
                 }
                 results.push(candidate);
@@ -409,6 +441,17 @@ mod tests {
             dictionary.reverse("jia yi"),
             eq(&vec!["嘉义".to_owned(), "佳衣".to_owned()])
         );
+    }
+
+    #[test]
+    fn ranks_five_sentences_at_the_request_limit() {
+        let dictionary = Dictionary::new(
+            "啊 啊 [a1] /ah/\n阿 阿 [a1] /ah/\n呵 呵 [a1] /ah/\n嗄 嗄 [a2] /what/\n腌 腌 [a1] /pickle/",
+            "",
+        );
+        let sentences = dictionary.reverse(&"a ".repeat(32_768));
+        assert_that!(sentences.len(), eq(5));
+        assert_that!(&sentences[0], eq(&format!("{} ", "呵".repeat(32_768))));
     }
 
     const WORDS: &str = "甲 甲 [jia5] /first/
