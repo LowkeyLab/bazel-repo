@@ -43,6 +43,8 @@ fn marked(raw: &str) -> Option<String> {
     Some(word)
 }
 
+const RESULT_LIMIT: usize = 5;
+
 pub struct Dictionary {
     hanzi: HashMap<String, Vec<(String, f64)>>,
     words: HashMap<String, (f64, Vec<String>)>,
@@ -114,7 +116,7 @@ impl Dictionary {
             matches.sort_by(|(a, x), (b, y)| y.total_cmp(x).then(a.cmp(b)));
             matches.dedup();
             // All words with the same key share the same possible suffixes.
-            matches.truncate(5);
+            matches.truncate(RESULT_LIMIT);
         }
         Self {
             hanzi,
@@ -124,9 +126,12 @@ impl Dictionary {
         }
     }
 
+    #[must_use]
     pub fn reverse(&self, text: &str) -> Vec<String> {
-        let is_letter =
-            |c: char| c.is_ascii_alphabetic() || matches!(c, 'À'..='Ö' | 'Ø'..='ö' | 'ø'..='ɏ');
+        let is_letter = |c: char| {
+            c.is_ascii_alphabetic()
+                || matches!(c, 'À'..='Ö' | 'Ø'..='ö' | 'ø'..='ɏ' | '\u{300}'..='\u{36f}' | '\u{1e00}'..='\u{1eff}')
+        };
         let mut rest = text;
         let mut syllables = Vec::new();
         while !rest.is_empty() {
@@ -178,19 +183,7 @@ impl Dictionary {
                     });
                 }
             }
-            best.sort_by(Sentence::rank);
-            let mut distinct = Vec::new();
-            for sentence in best {
-                if !distinct
-                    .iter()
-                    .any(|other: &Sentence| other.text == sentence.text)
-                {
-                    distinct.push(sentence);
-                    if distinct.len() == 5 {
-                        break;
-                    }
-                }
-            }
+            let distinct = Sentence::top_results(best);
             suffixes.push_front(distinct);
             suffixes.truncate(self.longest.max(1));
         }
@@ -254,14 +247,30 @@ struct Sentence {
 }
 
 impl Sentence {
-    fn rank(&self, other: &Self) -> std::cmp::Ordering {
-        let rounding = 4.0 * f64::EPSILON * self.score.abs().max(other.score.abs());
-        if (self.score - other.score).abs() > rounding {
-            return other.score.total_cmp(&self.score);
+    fn top_results(mut candidates: Vec<Self>) -> Vec<Self> {
+        // Anchor rounding at the best remaining score. Pairwise tolerances
+        // would make the sort order nontransitive.
+        candidates.sort_by(|a, b| b.score.total_cmp(&a.score));
+        let mut results = Vec::new();
+        while let Some(first) = candidates.first() {
+            let rounding = 4.0 * f64::EPSILON * first.score.abs();
+            let tied = 1 + candidates[1..].partition_point(|s| first.score - s.score <= rounding);
+            candidates[..tied].sort_by(|a, b| {
+                a.segments
+                    .cmp(&b.segments)
+                    .then_with(|| a.text.cmp(&b.text))
+            });
+            for candidate in candidates.drain(..tied) {
+                if results.iter().any(|s: &Self| s.text == candidate.text) {
+                    continue;
+                }
+                results.push(candidate);
+                if results.len() == RESULT_LIMIT {
+                    return results;
+                }
+            }
         }
-        self.segments
-            .cmp(&other.segments)
-            .then(self.text.cmp(&other.text))
+        results
     }
 }
 
@@ -369,10 +378,10 @@ mod tests {
 里 里 [li3] /inside/
 立 立 [li4] /stand/
 丽 丽 [li4] /beautiful/";
-        let dictionary = Dictionary::new(entries, "王 50 n\n莉 20 n\n王力 8 n\n力 2 n");
+        let dictionary = Dictionary::new(entries, "王 50 n\n莉 20 n\n王力 8 n\n力 30 n");
         assert_that!(
             dictionary.reverse("wang li"),
-            eq(&["王莉", "王力", "王丽", "王李", "王立"]
+            eq(&["王力", "王莉", "王丽", "王李", "王立"]
                 .map(String::from)
                 .to_vec())
         );
@@ -385,8 +394,10 @@ mod tests {
             "",
         );
         assert_that!(
-            dictionary.reverse(" AI ai2, ai nü!\nxyz  ai shi ke."),
-            eq(&vec![" AI 爱2, 爱女!\nxyz  爱 shi ke.".to_owned()])
+            dictionary.reverse(" AI ai2, ai nü! ai\u{30c}\nxyz  ai shi ke."),
+            eq(&vec![
+                " AI 爱2, 爱女! ai\u{30c}\nxyz  爱 shi ke.".to_owned()
+            ])
         );
     }
 

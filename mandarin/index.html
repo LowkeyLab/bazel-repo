@@ -119,6 +119,7 @@
       event.preventDefault();
       const text = input.value;
       const path = direction.value;
+      const isCurrent = () => input.value === text && direction.value === path;
       button.disabled = true;
       try {
         const response = await fetch(path, {
@@ -128,7 +129,7 @@
         });
         if (!response.ok) throw new Error();
         const readings = await response.json();
-        if (input.value !== text || direction.value !== path) return;
+        if (!isCurrent()) return;
         if (path === "/hanzi") {
           output.textContent = readings;
           return;
@@ -144,7 +145,7 @@
           }),
         );
       } catch {
-        if (input.value === text && direction.value === path)
+        if (isCurrent())
           output.textContent = "Couldn’t convert the text. Try again.";
       } finally {
         button.disabled = false;
