@@ -1,3 +1,4 @@
+import { browserCoverage } from "../personal_website/tests/browser/browser-coverage.js";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
@@ -15,8 +16,15 @@ async function reader(t) {
     signal: AbortSignal.timeout(15000),
   });
   const browser = await chromium.launch();
-  t.after(() => browser.close());
   const page = await browser.newPage();
+  const finishCoverage = await browserCoverage(page, resolve("mandarin"));
+  t.after(async () => {
+    try {
+      await finishCoverage();
+    } finally {
+      await browser.close();
+    }
+  });
   page.setDefaultTimeout(5000);
   await page.goto(url);
   return page;

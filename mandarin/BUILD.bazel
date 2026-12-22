@@ -48,6 +48,7 @@ js_test(
     data = [
         ":server",
         "//:node_modules/playwright",
+        "//personal_website/tests/browser",
     ],
     entry_point = "correction.mjs",
     env = {"SERVER": "$(rootpath :server)"},
