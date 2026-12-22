@@ -17,7 +17,10 @@ async function reader(t) {
   });
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  const finishCoverage = await browserCoverage(page, resolve("mandarin"));
+  const finishCoverage = await browserCoverage(
+    page,
+    resolve("mandarin", "dist"),
+  );
   t.after(async () => {
     try {
       await finishCoverage();
@@ -34,7 +37,9 @@ test("lock a reading in only the selected sentence", async (t) => {
   const page = await reader(t);
   await page.fill("textarea", "我想睡觉。我想睡觉。");
   await page.click("form button");
-  await page.locator("output button").nth(3).click();
+  const character = page.locator("output button").nth(3);
+  await character.press("Enter");
+  await page.locator("section button:focus").waitFor();
   await page.getByRole("button", { name: "jué", exact: true }).click();
   await page
     .locator("output button.changed.locked", { hasText: "jué" })
@@ -44,9 +49,13 @@ test("lock a reading in only the selected sentence", async (t) => {
     .nth(7)
     .locator("rt", { hasText: "jiào" })
     .waitFor();
-  await page.getByText("Unlock", { exact: true }).click();
+  await page.locator("output button.locked:focus").waitFor();
+  await character.press("Enter");
   await page
-    .locator("output button.changed:not(.locked)", { hasText: "jiào" })
+    .locator("section button:focus", { hasText: "Unlock" })
+    .press("Enter");
+  await page
+    .locator("output button.changed:focus:not(.locked)", { hasText: "jiào" })
     .waitFor();
 });
 

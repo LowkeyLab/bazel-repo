@@ -244,6 +244,13 @@ impl Dictionary {
                     }
                 }
             }
+            // Copied Latin tokens precede Hanzi. Copied Hanzi follow pinyin,
+            // including every phrase still crossing this position.
+            let copy_rank = if reverse {
+                0
+            } else {
+                RESULT_LIMIT + pending.len() + 1
+            };
             let mut best = advance(&mut pending, selection.contains(&index));
             if best.is_empty() && !locks.contains_key(&index) {
                 let mut endings: Vec<_> = paths[index + 1].iter().enumerate().collect();
@@ -253,7 +260,7 @@ impl Dictionary {
                         units: &[],
                         gap,
                         next: (index + 1, slot),
-                        rank: OutputRank(rank),
+                        rank: OutputRank(copy_rank + rank),
                         selection_id: if selection.contains(&index) {
                             SelectionId(rank)
                         } else {
@@ -450,6 +457,14 @@ mod tests {
         let entries = "invalid\n甲 [jia3] /missing head/\n乙 乙 [yi3\n丙 丙 [bing3] /third/";
         let dictionary = Dictionary::new(entries, "");
         assert_that!(dictionary.convert("甲乙丙"), eq(&vec!["甲", "乙", "bǐng"]));
+    }
+
+    #[test]
+    fn orders_readings_before_copied_hanzi_in_tied_sentences() {
+        let entries =
+            "甲 甲 [jia1] /first/\n甲乙 甲乙 [jia1 yi1] /pair/\n乙丙 乙丙 [yi1 bing1] /pair/";
+        let dictionary = Dictionary::new(entries, "");
+        assert_that!(dictionary.convert("甲乙丙"), eq(&vec!["jiā", "yī", "bīng"]));
     }
 
     #[test]

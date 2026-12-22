@@ -63,6 +63,18 @@ fn app() -> Router {
             "/",
             get(async || Html(include_str!("index.html"))).post(convert),
         )
+        .route(
+            "/conversion.js",
+            get(async || {
+                (
+                    [(
+                        axum::http::header::CONTENT_TYPE,
+                        "text/javascript; charset=utf-8",
+                    )],
+                    include_str!(env!("READER_JS")),
+                )
+            }),
+        )
         .route("/correct", post(correct))
         .route("/hanzi", post(hanzi))
         .route("/jieba", get(async || include_str!("data/LICENSE")))
@@ -96,6 +108,7 @@ mod tests {
         let site = app();
         for (path, expected) in [
             ("/", "Show readings"),
+            ("/conversion.js", "/correct"),
             ("/jieba", "Copyright (c) 2013 Sun Junyi"),
         ] {
             let request = Request::get(path).body(Body::empty())?;
@@ -103,6 +116,47 @@ mod tests {
             assert_that!(response.status(), eq(StatusCode::OK));
             let body = to_bytes(response.into_body(), 16384).await?;
             assert_that!(std::str::from_utf8(&body)?, contains_substring(expected));
+        }
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn ranks_only_the_selected_reading_and_honors_other_locks() -> anyhow::Result<()> {
+        let request = Request::post("/correct")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                r#"{"text":"睡觉。觉","reverse":false,"locks":{"3":"jué"},"selection":[1,2]}"#,
+            ))?;
+        let response = app().oneshot(request).await?;
+        assert_that!(response.status(), eq(StatusCode::OK));
+        assert_that!(
+            response.headers()["cache-control"].to_str()?,
+            eq("no-store")
+        );
+        let body = to_bytes(response.into_body(), 1024).await?;
+        assert_that!(
+            std::str::from_utf8(&body)?,
+            eq(
+                r#"[[["睡","shuì",""],["觉","jiào",""],["。","。",""],["觉","jué",""]],[["jiào"],["jué"]]]"#
+            )
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn rejects_invalid_spans_and_incompatible_locks() -> anyhow::Result<()> {
+        let site = app();
+        for payload in [
+            r#"{"text":"shui jiao","reverse":true,"locks":{},"selection":[1,0]}"#,
+            r#"{"text":"shui jiao","reverse":true,"locks":{},"selection":[0,3]}"#,
+            r#"{"text":"shui jiao","reverse":true,"locks":{"2":"水"},"selection":[0,1]}"#,
+            r#"{"text":"shui jiao","reverse":true,"locks":{"0":"觉"},"selection":[0,1]}"#,
+        ] {
+            let request = Request::post("/correct")
+                .header("content-type", "application/json")
+                .body(Body::from(payload))?;
+            let response = site.clone().oneshot(request).await?;
+            assert_that!(response.status(), eq(StatusCode::UNPROCESSABLE_ENTITY));
         }
         Ok(())
     }
