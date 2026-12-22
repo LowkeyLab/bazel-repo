@@ -227,6 +227,20 @@ mod tests {
         assert_that!(dictionary.convert(&input), eq(&vec!["rén"; 15_999]));
     }
 
+    #[test]
+    fn ignores_incomplete_entries_without_losing_valid_readings() {
+        let entries = "invalid\n甲 [jia3] /missing head/\n乙 乙 [yi3\n丙 丙 [bing3] /third/";
+        let dictionary = Dictionary::new(entries, "");
+        assert_that!(dictionary.convert("甲乙丙"), eq(&vec!["甲", "乙", "bǐng"]));
+    }
+
+    #[test]
+    fn resolves_equal_length_paths_by_the_first_different_reading() {
+        let entries = "甲 甲 [jia3] /first/\n乙丙 乙丙 [yi3 bing3] /pair/\n甲乙 甲乙 [jia3 yi4] /pair/\n丙 丙 [bing3] /third/";
+        let dictionary = Dictionary::new(entries, "甲 1 n\n乙丙 1 n\n甲乙 1 n\n丙 1 n");
+        assert_that!(dictionary.convert("甲乙丙"), eq(&vec!["jiǎ", "yì", "bǐng"]));
+    }
+
     const WORDS: &str = "甲 甲 [jia5] /first/
 乙 乙 [yi3] /second/
 甲乙 甲乙 [jia4 yi4] /pair/

@@ -14,47 +14,63 @@ async fn convert(State(dictionary): State<Arc<Dictionary>>, input: String) -> im
     ([(CACHE_CONTROL, "no-store")], response)
 }
 
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
+fn app() -> Router {
     let dictionary = Dictionary::new(
         include_str!("data/cedict.txt"),
         include_str!("data/dict.txt"),
     );
-    let app = Router::new()
+    Router::new()
         .route(
             "/",
             get(async || Html(include_str!("index.html"))).post(convert),
         )
         .route("/jieba", get(async || include_str!("data/LICENSE")))
         .layer(DefaultBodyLimit::max(65536))
-        .with_state(Arc::new(dictionary));
+        .with_state(Arc::new(dictionary))
+}
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
     let listener = TcpListener::bind("127.0.0.1:3000").await?;
-    axum::serve(listener, app).await?;
+    axum::serve(listener, app()).await?;
     Ok(())
 }
 
 #[cfg(test)]
 mod tests {
-    use axum::extract::State;
-    use axum::response::IntoResponse;
-    use googletest::prelude::{assert_that, eq};
+    use axum::body::{Body, to_bytes};
+    use axum::http::{Request, StatusCode};
+    use googletest::prelude::{assert_that, contains_substring, eq};
+    use tower::ServiceExt;
 
-    use super::{Dictionary, convert};
+    use super::app;
+
+    #[tokio::test]
+    async fn serves_the_reader_and_frequency_license() -> anyhow::Result<()> {
+        let site = app();
+        for (path, expected) in [
+            ("/", "Show readings"),
+            ("/jieba", "Copyright (c) 2013 Sun Junyi"),
+        ] {
+            let request = Request::get(path).body(Body::empty())?;
+            let response = site.clone().oneshot(request).await?;
+            assert_that!(response.status(), eq(StatusCode::OK));
+            let body = to_bytes(response.into_body(), 16384).await?;
+            assert_that!(std::str::from_utf8(&body)?, contains_substring(expected));
+        }
+        Ok(())
+    }
 
     #[tokio::test]
     async fn serves_aligned_readings_without_caching() -> anyhow::Result<()> {
-        let dictionary = Dictionary::new(
-            include_str!("data/cedict.txt"),
-            include_str!("data/dict.txt"),
-        );
-        let response = convert(State(dictionary.into()), "睡觉 觉得".into())
-            .await
-            .into_response();
+        let request = Request::post("/").body(Body::from("睡觉 觉得"))?;
+        let response = app().oneshot(request).await?;
+        assert_that!(response.status(), eq(StatusCode::OK));
         assert_that!(
             response.headers()["cache-control"].to_str()?,
             eq("no-store")
         );
-        let body = axum::body::to_bytes(response.into_body(), 1024).await?;
+        let body = to_bytes(response.into_body(), 1024).await?;
         assert_that!(
             std::str::from_utf8(&body)?,
             eq(r#"["shuì","jiào"," ","jué","de"]"#)

@@ -34,5 +34,8 @@ rust_binary(
 rust_test(
     name = "service_test",
     crate = ":server",
-    deps = ["@crates//:googletest"],
+    deps = [
+        "@crates//:googletest",
+        "@crates//:tower",
+    ],
 )
