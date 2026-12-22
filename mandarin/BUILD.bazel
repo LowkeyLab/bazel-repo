@@ -1,4 +1,5 @@
 # gazelle:ignore
+load("//tools/coverage:javascript.bzl", "js_test")
 load("//tools/coverage:rust.bzl", "rust_binary", "rust_library", "rust_test")
 
 rust_library(
@@ -27,6 +28,7 @@ rust_binary(
         ":mandarin",
         "@crates//:anyhow",
         "@crates//:axum",
+        "@crates//:serde",
         "@crates//:tokio",
     ],
 )
@@ -38,4 +40,18 @@ rust_test(
         "@crates//:googletest",
         "@crates//:tower",
     ],
+)
+
+js_test(
+    name = "correction_test",
+    browser = True,
+    data = [
+        ":server",
+        "//:node_modules/playwright",
+    ],
+    entry_point = "correction.mjs",
+    env = {"SERVER": "$(rootpath :server)"},
+    exec_properties = {
+        "container-image": "docker://mcr.microsoft.com/playwright@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579",
+    },
 )

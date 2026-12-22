@@ -58,6 +58,30 @@
       font: 1.1rem system-ui;
       color: #9c422b;
     }
+
+    output button {
+      display: inline-block;
+      background: transparent;
+      color: inherit;
+      padding: 0.2rem;
+      vertical-align: middle;
+    }
+    output button:hover,
+    output [aria-pressed="true"] {
+      outline: 2px solid #12635a;
+    }
+    .locked {
+      box-shadow: inset 0 -4px #12635a;
+    }
+    .changed {
+      background: #ffe59a;
+    }
+    section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
     footer {
       border-top: 1px solid #ccd5ce;
       padding-top: 1rem;
@@ -86,6 +110,8 @@
       ></textarea>
       <button>Show readings</button>
     </form>
+    <p id="status" role="status"></p>
+    <section aria-label="Corrections"></section>
     <output lang="zh-Hans" aria-live="polite"></output>
   </main>
   <footer>
@@ -112,44 +138,140 @@
       input.placeholder = reverse ? "wo xiang shui jiao" : "我想睡觉";
       input.lang = reverse ? "zh-Latn" : "zh-Hans";
       button.textContent = reverse ? "Show Hanzi" : "Show readings";
-      output.replaceChildren();
+      reset();
     };
-    input.oninput = () => output.replaceChildren();
-    form.onsubmit = async (event) => {
+
+    const panel = document.querySelector("section");
+    const message = document.querySelector("#status");
+    let rows = [];
+    let locks = new Map();
+    let request = 0;
+    function reset() {
+      request++;
+      rows = [];
+      locks.clear();
+      panel.replaceChildren();
+      output.replaceChildren();
+      message.textContent = "";
+      button.disabled = false;
+    }
+    input.oninput = reset;
+    form.onsubmit = (event) => {
       event.preventDefault();
-      const text = input.value;
-      const path = direction.value;
-      const isCurrent = () => input.value === text && direction.value === path;
+      reset();
+      update(locks);
+    };
+
+    function control(label, action) {
+      const element = document.createElement("button");
+      element.textContent = label;
+      element.onclick = action;
+      return element;
+    }
+
+    function render(changed, start, end) {
+      output.replaceChildren();
+      rows.forEach(([source, value, gap], index) => {
+        if (source === value) {
+          output.append(source, gap);
+          return;
+        }
+        const item = control(value, () => {
+          const lock = locks.get(index);
+          update(locks, lock?.start ?? index, lock?.end ?? index + 1);
+        });
+        if (direction.value === "/") {
+          const ruby = document.createElement("ruby");
+          const tone = document.createElement("rt");
+          tone.textContent = value;
+          ruby.append(source, tone);
+          item.replaceChildren(ruby);
+        }
+        item.setAttribute("aria-pressed", index >= start && index < end);
+        if (locks.has(index)) {
+          item.classList.add("locked");
+          item.title = "Locked. Select to unlock.";
+        }
+        if (changed.has(index)) item.classList.add("changed");
+        output.append(item, gap);
+      });
+    }
+
+    let changes = new Set();
+    function choices(start, end, alternatives) {
+      panel.replaceChildren();
+      if (start === end) return;
+      const next = new Map(locks);
+      if (locks.has(start)) {
+        for (let i = start; i < end; i++) next.delete(i);
+        panel.append(control("Unlock", () => update(next)));
+        return;
+      }
+      const joiner = direction.value === "/" ? " " : "";
+      for (const values of alternatives) {
+        panel.append(
+          control(values.join(joiner), () => {
+            values.forEach((value, i) =>
+              next.set(start + i, { start, end, value }),
+            );
+            update(next, start, end);
+          }),
+        );
+      }
+      if (
+        end < rows.length &&
+        !locks.has(end) &&
+        !rows[end - 1][2] &&
+        rows[end][0] !== rows[end][1]
+      ) {
+        panel.append(
+          control("Extend phrase", () => update(locks, start, end + 1)),
+        );
+      }
+      if (end > start + 1)
+        panel.append(
+          control("Shorten phrase", () => update(locks, start, end - 1)),
+        );
+    }
+
+    async function update(next, start = 0, end = 0) {
+      const id = ++request;
       button.disabled = true;
       try {
-        const response = await fetch(path, {
+        const response = await fetch("/correct", {
           method: "POST",
-          body: text,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: input.value,
+            reverse: direction.value === "/hanzi",
+            locks: Object.fromEntries(
+              Array.from(next, ([i, lock]) => [i, lock.value]),
+            ),
+            selection: [start, end],
+          }),
           cache: "no-store",
         });
         if (!response.ok) throw new Error();
-        const readings = await response.json();
-        if (!isCurrent()) return;
-        if (path === "/hanzi") {
-          output.textContent = readings;
-          return;
+        const [result, alternatives] = await response.json();
+        if (request !== id) return;
+        if (start === end || next !== locks) {
+          changes = new Set();
+          result.forEach(([, value], i) => {
+            if (rows[i] && value !== rows[i][1]) changes.add(i);
+          });
+          rows = result;
+          locks = next;
         }
-        output.replaceChildren(
-          ...Array.from(text, (character, i) => {
-            if (character === readings[i]) return character;
-            const ruby = document.createElement("ruby");
-            const tone = document.createElement("rt");
-            tone.textContent = readings[i];
-            ruby.append(character, tone);
-            return ruby;
-          }),
-        );
+        message.textContent =
+          "Select a result to correct it. Underlines show locks. Yellow highlights show changes.";
+        render(changes, start, end);
+        choices(start, end, alternatives);
       } catch {
-        if (isCurrent())
-          output.textContent = "Couldn’t convert the text. Try again.";
+        if (request === id)
+          message.textContent = "Couldn’t convert the text. Try again.";
       } finally {
-        button.disabled = false;
+        if (request === id) button.disabled = false;
       }
-    };
+    }
   </script>
 </html>

@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use axum::extract::{DefaultBodyLimit, State};
@@ -23,6 +24,34 @@ async fn hanzi(State(dictionary): State<Arc<Dictionary>>, input: String) -> impl
     ([(CACHE_CONTROL, "no-store")], Json(best))
 }
 
+#[derive(serde::Deserialize)]
+struct Correction {
+    text: String,
+    reverse: bool,
+    locks: HashMap<usize, String>,
+    selection: [usize; 2],
+}
+
+async fn correct(
+    State(dictionary): State<Arc<Dictionary>>,
+    Json(request): Json<Correction>,
+) -> impl IntoResponse {
+    let [start, end] = request.selection;
+    let rows = dictionary.correct(&request.text, request.reverse, &request.locks, start..end);
+    let Some(best) = rows.first() else {
+        return axum::http::StatusCode::UNPROCESSABLE_ENTITY.into_response();
+    };
+    let result: Vec<_> = best
+        .iter()
+        .map(|unit| (unit.source, unit.value, unit.gap))
+        .collect();
+    let alternatives: Vec<Vec<_>> = rows
+        .iter()
+        .map(|row| row[start..end].iter().map(|unit| unit.value).collect())
+        .collect();
+    ([(CACHE_CONTROL, "no-store")], Json((result, alternatives))).into_response()
+}
+
 fn app() -> Router {
     let dictionary = Dictionary::new(
         include_str!("data/cedict.txt"),
@@ -33,6 +62,7 @@ fn app() -> Router {
             "/",
             get(async || Html(include_str!("index.html"))).post(convert),
         )
+        .route("/correct", post(correct))
         .route("/hanzi", post(hanzi))
         .route("/jieba", get(async || include_str!("data/LICENSE")))
         .layer(DefaultBodyLimit::max(65536))
