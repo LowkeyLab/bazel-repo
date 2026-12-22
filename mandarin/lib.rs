@@ -100,8 +100,8 @@ impl Dictionary {
         }
         Self {
             words,
-            longest,
             log_unit_probability,
+            longest,
         }
     }
 
