@@ -6,6 +6,10 @@ fn marked(raw: &str) -> Option<String> {
     }
     let tone = raw.chars().last()?.to_digit(10)?;
     let mut word = raw[..raw.len() - 1].to_lowercase().replace("u:", "ü");
+    // A contracted entry such as 兙 [shi2ke4] has no single aligned syllable.
+    if word.bytes().any(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
     if tone == 5 {
         return Some(word);
     }
@@ -140,7 +144,7 @@ impl Dictionary {
                 end: start + 1,
             });
         }
-        paths[0].output(&paths).collect()
+        paths[0].output(&paths).copied().collect()
     }
 }
 
@@ -153,9 +157,9 @@ struct Path<'a> {
 }
 
 impl<'a> Path<'a> {
-    fn output<'b>(&'b self, paths: &'b [Self]) -> impl Iterator<Item = &'a str> + 'b {
+    fn output<'b>(&'b self, paths: &'b [Self]) -> impl Iterator<Item = &'b &'a str> + 'b {
         std::iter::successors(Some(self), |path| (path.end != 0).then(|| &paths[path.end]))
-            .flat_map(|path| path.reading.iter().copied())
+            .flat_map(|path| path.reading.iter())
     }
 
     fn better_than(&self, other: &Self, paths: &[Self]) -> bool {
@@ -164,10 +168,20 @@ impl<'a> Path<'a> {
         if (self.score - other.score).abs() > rounding {
             return self.score > other.score;
         }
-        self.segments
-            .cmp(&other.segments)
-            .then_with(|| self.output(paths).cmp(other.output(paths)))
-            .is_lt()
+        if self.segments != other.segments {
+            return self.segments < other.segments;
+        }
+        // Both paths cover the same characters. Once they reach the same
+        // slot in a stored path, all remaining readings are shared.
+        for (left, right) in self.output(paths).zip(other.output(paths)) {
+            if std::ptr::eq(left, right) {
+                break;
+            }
+            if left != right {
+                return left < right;
+            }
+        }
+        false
     }
 }
 
@@ -195,6 +209,22 @@ mod tests {
     fn copies_characters_without_a_pronunciation() {
         let dictionary = Dictionary::new("働 働 [xx5] /work/", "");
         assert_that!(dictionary.convert("働"), eq(&vec!["働"]));
+    }
+
+    #[test]
+    fn copies_contracted_entries_without_a_single_reading() {
+        let dictionary = Dictionary::new("兙 兙 [shi2ke4] /cg/\n兛 兛 [qian1ke4] /kg/", "");
+        assert_that!(dictionary.convert("兙兛"), eq(&vec!["兙", "兛"]));
+    }
+
+    #[test]
+    fn aligns_repeated_readings_across_tied_segmentations() {
+        let dictionary = Dictionary::new(
+            "人 人 [ren2] /person/\n人人 人人 [ren2 ren2] /everyone/",
+            "人 1 n\n人人 1 n",
+        );
+        let input = "人".repeat(15_999);
+        assert_that!(dictionary.convert(&input), eq(&vec!["rén"; 15_999]));
     }
 
     const WORDS: &str = "甲 甲 [jia5] /first/
