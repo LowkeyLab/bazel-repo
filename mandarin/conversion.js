@@ -1,3 +1,4 @@
+/* global document, fetch */
 const form = document.querySelector("form");
 const output = document.querySelector("output");
 const input = document.querySelector("textarea");
