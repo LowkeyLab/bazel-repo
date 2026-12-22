@@ -97,8 +97,10 @@ impl Dictionary {
                 longest = longest.max(syllables.len());
                 let score =
                     frequencies.get(word).copied().unwrap_or(1.0).ln() + log_unit_probability;
+                // Reverse lookup walks backward from each phrase ending.
                 let key = reading
                     .split_whitespace()
+                    .rev()
                     .map(|raw| raw[..raw.len() - 1].to_lowercase().replace("u:", "ü"))
                     .collect::<Vec<_>>()
                     .join(" ");
@@ -140,61 +142,85 @@ impl Dictionary {
             syllables.push((word, gap));
             rest = next;
         }
-        // Each row stores the five best paths in lexical order. A backpointer
-        // into the same row therefore compares suffixes in constant time.
         let mut paths: Vec<Vec<Sentence>> = (0..=syllables.len()).map(|_| Vec::new()).collect();
         paths[syllables.len()].push(Sentence::default());
-        for start in (0..syllables.len()).rev() {
-            let mut best = Vec::new();
+        let mut pending = Vec::new();
+        for index in (0..syllables.len()).rev() {
+            let (token, gap) = syllables[index];
             let mut key = String::new();
-            for (offset, endings) in paths[start + 1..].iter().take(self.longest).enumerate() {
-                let index = start + offset;
-                if offset > 0 {
-                    if !separator(syllables[index - 1].1) {
+            for start in (0..=index).rev().take(self.longest) {
+                if start != index {
+                    if !separator(syllables[start].1) {
                         break;
                     }
                     key.push(' ');
                 }
-                let (token, gap) = syllables[index];
-                key.push_str(token);
+                key.push_str(syllables[start].0);
                 if let Some(matches) = self.hanzi.get(&key) {
                     for (word, score) in matches {
-                        for (rank, ending) in endings.iter().enumerate() {
-                            let space = if ending.converted && separator(gap) {
-                                ""
-                            } else {
-                                gap
-                            };
-                            best.push(Sentence {
-                                converted: true,
-                                word,
-                                gap: space,
-                                next: (index + 1, rank),
-                                score: score + ending.score,
-                                segments: 1 + ending.segments,
-                            });
+                        for (slot, ending) in paths[index + 1].iter().enumerate() {
+                            pending.push((
+                                word.chars(),
+                                Sentence {
+                                    converted: true,
+                                    word,
+                                    gap: if ending.converted && separator(gap) {
+                                        ""
+                                    } else {
+                                        gap
+                                    },
+                                    next: (index + 1, slot),
+                                    rank: ending.rank,
+                                    score: score + ending.score,
+                                    segments: 1 + ending.segments,
+                                },
+                            ));
                         }
                     }
                 }
             }
+
+            // Advance every overlapping phrase by one character. Equal characters
+            // and equal suffix ranks identify the same output across segmentations.
+            pending.sort_unstable_by_key(|(chars, path)| (chars.clone().next_back(), path.rank));
+            let mut rank = 0;
+            let mut previous = None;
+            let mut best = Vec::new();
+            pending.retain_mut(|(chars, path)| {
+                let key = (chars.next_back(), path.rank);
+                if previous != Some(key) {
+                    rank += 1;
+                    previous = Some(key);
+                }
+                path.rank = rank;
+                if chars.as_str().is_empty() {
+                    best.push(std::mem::take(path));
+                    false
+                } else {
+                    true
+                }
+            });
             if best.is_empty() {
-                let (token, gap) = syllables[start];
-                for (rank, ending) in paths[start + 1].iter().enumerate() {
+                // Copied Latin tokens sort before Hanzi. Reserve the first
+                // ranks for them when a longer phrase also spans this slot.
+                for (_, path) in &mut pending {
+                    path.rank += RESULT_LIMIT;
+                }
+                let mut endings: Vec<_> = paths[index + 1].iter().enumerate().collect();
+                endings.sort_by_key(|(_, ending)| ending.rank);
+                for (rank, (slot, ending)) in endings.into_iter().enumerate() {
                     best.push(Sentence {
                         converted: false,
                         word: token,
                         gap,
-                        next: (start + 1, rank),
+                        next: (index + 1, slot),
+                        rank,
                         score: self.log_unit_probability + ending.score,
                         segments: 1 + ending.segments,
                     });
                 }
             }
-            let mut distinct = Sentence::top_results(best, &paths);
-            if start != 0 {
-                distinct.sort_by(|a, b| a.compare_text(b, &paths));
-            }
-            paths[start] = distinct;
+            paths[index] = Sentence::top_results(best);
         }
         paths[0]
             .iter()
@@ -251,6 +277,7 @@ struct Sentence<'a> {
     word: &'a str,
     gap: &'a str,
     next: (usize, usize),
+    rank: usize,
     score: f64,
     segments: usize,
 }
@@ -264,19 +291,7 @@ impl Sentence<'_> {
         .flat_map(|s| [s.word, s.gap])
     }
 
-    fn compare_text(&self, other: &Self, paths: &[Vec<Self>]) -> std::cmp::Ordering {
-        if self.next.0 == other.next.0 {
-            return self
-                .word
-                .cmp(other.word)
-                .then(self.next.1.cmp(&other.next.1));
-        }
-        self.output(paths)
-            .flat_map(str::bytes)
-            .cmp(other.output(paths).flat_map(str::bytes))
-    }
-
-    fn top_results(mut candidates: Vec<Self>, paths: &[Vec<Self>]) -> Vec<Self> {
+    fn top_results(mut candidates: Vec<Self>) -> Vec<Self> {
         // Anchor rounding at the best remaining score. Pairwise tolerances
         // would make the sort order nontransitive.
         candidates.sort_by(|a, b| b.score.total_cmp(&a.score));
@@ -284,16 +299,10 @@ impl Sentence<'_> {
         while let Some(first) = candidates.first() {
             let rounding = 4.0 * f64::EPSILON * first.score.abs();
             let tied = 1 + candidates[1..].partition_point(|s| first.score - s.score <= rounding);
-            candidates[..tied].sort_by(|a, b| {
-                a.segments
-                    .cmp(&b.segments)
-                    .then_with(|| a.compare_text(b, paths))
-            });
+            candidates[..tied]
+                .sort_by(|a, b| a.segments.cmp(&b.segments).then(a.rank.cmp(&b.rank)));
             for candidate in candidates.drain(..tied) {
-                if results
-                    .iter()
-                    .any(|s: &Self| s.compare_text(&candidate, paths).is_eq())
-                {
+                if results.iter().any(|s: &Self| s.rank == candidate.rank) {
                     continue;
                 }
                 results.push(candidate);
@@ -452,6 +461,18 @@ mod tests {
         let sentences = dictionary.reverse(&"a ".repeat(32_768));
         assert_that!(sentences.len(), eq(5));
         assert_that!(&sentences[0], eq(&format!("{} ", "呵".repeat(32_768))));
+    }
+
+    #[test]
+    fn collapses_overlapping_phrases_at_the_request_limit() {
+        let dictionary = Dictionary::new(
+            "人 人 [ren2] /person/\n人人 人人 [ren2 ren2] /everyone/",
+            "人 1 n\n人人 1 n",
+        );
+        assert_that!(
+            dictionary.reverse(&"ren ".repeat(16_384)),
+            eq(&vec![format!("{} ", "人".repeat(16_384))])
+        );
     }
 
     const WORDS: &str = "甲 甲 [jia5] /first/
