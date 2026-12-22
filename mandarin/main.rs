@@ -3,7 +3,7 @@ use std::sync::Arc;
 use axum::extract::{DefaultBodyLimit, State};
 use axum::http::header::CACHE_CONTROL;
 use axum::response::{Html, IntoResponse};
-use axum::routing::get;
+use axum::routing::{get, post};
 use axum::{Json, Router};
 use tokio::net::TcpListener;
 
@@ -12,6 +12,15 @@ use mandarin::Dictionary;
 async fn convert(State(dictionary): State<Arc<Dictionary>>, input: String) -> impl IntoResponse {
     let response = Json(dictionary.convert(&input)).into_response();
     ([(CACHE_CONTROL, "no-store")], response)
+}
+
+async fn hanzi(State(dictionary): State<Arc<Dictionary>>, input: String) -> impl IntoResponse {
+    let best = dictionary
+        .reverse(&input)
+        .into_iter()
+        .next()
+        .unwrap_or(input);
+    ([(CACHE_CONTROL, "no-store")], Json(best))
 }
 
 fn app() -> Router {
@@ -24,6 +33,7 @@ fn app() -> Router {
             "/",
             get(async || Html(include_str!("index.html"))).post(convert),
         )
+        .route("/hanzi", post(hanzi))
         .route("/jieba", get(async || include_str!("data/LICENSE")))
         .layer(DefaultBodyLimit::max(65536))
         .with_state(Arc::new(dictionary))
@@ -58,6 +68,20 @@ mod tests {
             let body = to_bytes(response.into_body(), 16384).await?;
             assert_that!(std::str::from_utf8(&body)?, contains_substring(expected));
         }
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn serves_only_the_best_sentence_without_caching() -> anyhow::Result<()> {
+        let request = Request::post("/hanzi").body(Body::from("AI 2: shui jiao!"))?;
+        let response = app().oneshot(request).await?;
+        assert_that!(response.status(), eq(StatusCode::OK));
+        assert_that!(
+            response.headers()["cache-control"].to_str()?,
+            eq("no-store")
+        );
+        let body = to_bytes(response.into_body(), 1024).await?;
+        assert_that!(std::str::from_utf8(&body)?, eq(r#""AI 2: 睡觉!""#));
         Ok(())
     }
 

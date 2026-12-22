@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 
 fn marked(raw: &str) -> Option<String> {
     if raw == "xx5" {
@@ -44,6 +44,7 @@ fn marked(raw: &str) -> Option<String> {
 }
 
 pub struct Dictionary {
+    hanzi: HashMap<String, Vec<(String, f64)>>,
     words: HashMap<String, (f64, Vec<String>)>,
     log_unit_probability: f64,
     longest: usize,
@@ -65,6 +66,7 @@ impl Dictionary {
         }
         let log_unit_probability = -total.max(1.0).ln();
         let mut words = HashMap::new();
+        let mut hanzi = HashMap::<String, Vec<(String, f64)>>::new();
         let mut longest = 0;
         for line in cedict.lines().filter(|line| !line.starts_with('#')) {
             let Some((heads, rest)) = line.split_once(" [") else {
@@ -93,6 +95,12 @@ impl Dictionary {
                 longest = longest.max(syllables.len());
                 let score =
                     frequencies.get(word).copied().unwrap_or(1.0).ln() + log_unit_probability;
+                let key = reading
+                    .split_whitespace()
+                    .map(|raw| raw[..raw.len() - 1].to_lowercase().replace("u:", "ü"))
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                hanzi.entry(key).or_default().push((word.to_owned(), score));
                 // Every reading of a headword has the same frequency and suffix.
                 let (_, reading) = words
                     .entry(word.to_owned())
@@ -102,11 +110,96 @@ impl Dictionary {
                 }
             }
         }
+        for matches in hanzi.values_mut() {
+            matches.sort_by(|(a, x), (b, y)| y.total_cmp(x).then(a.cmp(b)));
+            matches.dedup();
+            // All words with the same key share the same possible suffixes.
+            matches.truncate(5);
+        }
         Self {
+            hanzi,
             words,
             log_unit_probability,
             longest,
         }
+    }
+
+    pub fn reverse(&self, text: &str) -> Vec<String> {
+        let is_letter =
+            |c: char| c.is_ascii_alphabetic() || matches!(c, 'À'..='Ö' | 'Ø'..='ö' | 'ø'..='ɏ');
+        let mut rest = text;
+        let mut syllables = Vec::new();
+        while !rest.is_empty() {
+            let (word, tail) = rest.split_at(rest.find(|c| !is_letter(c)).unwrap_or(rest.len()));
+            let (gap, next) = tail.split_at(tail.find(is_letter).unwrap_or(tail.len()));
+            syllables.push((word, gap));
+            rest = next;
+        }
+        let mut suffixes = VecDeque::from([vec![Sentence::default()]]);
+        for start in (0..syllables.len()).rev() {
+            let mut best = Vec::new();
+            let mut key = String::new();
+            for (offset, endings) in suffixes.iter().enumerate() {
+                let index = start + offset;
+                if offset > 0 {
+                    if !separator(syllables[index - 1].1) {
+                        break;
+                    }
+                    key.push(' ');
+                }
+                let (token, gap) = syllables[index];
+                key.push_str(token);
+                if let Some(matches) = self.hanzi.get(&key) {
+                    for (word, score) in matches {
+                        for ending in endings {
+                            let space = if ending.converted && separator(gap) {
+                                ""
+                            } else {
+                                gap
+                            };
+                            best.push(Sentence {
+                                converted: true,
+                                text: format!("{word}{space}{}", ending.text),
+                                score: score + ending.score,
+                                segments: 1 + ending.segments,
+                            });
+                        }
+                    }
+                }
+            }
+            if best.is_empty() {
+                let (token, gap) = syllables[start];
+                for ending in &suffixes[0] {
+                    best.push(Sentence {
+                        converted: false,
+                        text: format!("{token}{gap}{}", ending.text),
+                        score: self.log_unit_probability + ending.score,
+                        segments: 1 + ending.segments,
+                    });
+                }
+            }
+            best.sort_by(Sentence::rank);
+            let mut distinct = Vec::new();
+            for sentence in best {
+                if !distinct
+                    .iter()
+                    .any(|other: &Sentence| other.text == sentence.text)
+                {
+                    distinct.push(sentence);
+                    if distinct.len() == 5 {
+                        break;
+                    }
+                }
+            }
+            suffixes.push_front(distinct);
+            suffixes.truncate(self.longest.max(1));
+        }
+        suffixes
+            .remove(0)
+            .unwrap_or_default()
+            .into_iter()
+            .map(|s| s.text)
+            .collect()
     }
 
     pub fn convert<'a>(&'a self, text: &'a str) -> Vec<&'a str> {
@@ -145,6 +238,30 @@ impl Dictionary {
             });
         }
         paths[0].output(&paths).copied().collect()
+    }
+}
+
+fn separator(gap: &str) -> bool {
+    !gap.is_empty() && gap.bytes().all(|b| b == b' ')
+}
+
+#[derive(Default)]
+struct Sentence {
+    converted: bool,
+    text: String,
+    score: f64,
+    segments: usize,
+}
+
+impl Sentence {
+    fn rank(&self, other: &Self) -> std::cmp::Ordering {
+        let rounding = 4.0 * f64::EPSILON * self.score.abs().max(other.score.abs());
+        if (self.score - other.score).abs() > rounding {
+            return other.score.total_cmp(&self.score);
+        }
+        self.segments
+            .cmp(&other.segments)
+            .then(self.text.cmp(&other.text))
     }
 }
 
@@ -239,6 +356,48 @@ mod tests {
         let entries = "甲 甲 [jia3] /first/\n乙丙 乙丙 [yi3 bing3] /pair/\n甲乙 甲乙 [jia3 yi4] /pair/\n丙 丙 [bing3] /third/";
         let dictionary = Dictionary::new(entries, "甲 1 n\n乙丙 1 n\n甲乙 1 n\n丙 1 n");
         assert_that!(dictionary.convert("甲乙丙"), eq(&vec!["jiǎ", "yì", "bǐng"]));
+    }
+
+    #[test]
+    fn ranks_distinct_sentences_including_names() {
+        let entries = "王 王 [Wang2] /surname/
+王 王 [wang4] /rule/
+莉 莉 [li4] /jasmine/
+力 力 [li4] /strength/
+王力 王力 [Wang2 Li4] /name/
+李 李 [li3] /plum/
+里 里 [li3] /inside/
+立 立 [li4] /stand/
+丽 丽 [li4] /beautiful/";
+        let dictionary = Dictionary::new(entries, "王 50 n\n莉 20 n\n王力 8 n\n力 2 n");
+        assert_that!(
+            dictionary.reverse("wang li"),
+            eq(&["王莉", "王力", "王丽", "王李", "王立"]
+                .map(String::from)
+                .to_vec())
+        );
+    }
+
+    #[test]
+    fn preserves_text_outside_converted_syllables() {
+        let dictionary = Dictionary::new(
+            "愛 爱 [ai4] /love/\n女 女 [nu:3] /woman/\n兙 兙 [shi2ke4] /cg/",
+            "",
+        );
+        assert_that!(
+            dictionary.reverse(" AI ai2, ai nü!\nxyz  ai shi ke."),
+            eq(&vec![" AI 爱2, 爱女!\nxyz  爱 shi ke.".to_owned()])
+        );
+    }
+
+    #[test]
+    fn prefers_a_phrase_over_an_equally_likely_pair_in_unicode_order() {
+        let entries = "佳 佳 [jia1] /good/\n衣 衣 [yi1] /clothing/\n嘉义 嘉义 [Jia1 yi4] /place/";
+        let dictionary = Dictionary::new(entries, "佳 4 n\n衣 4 n\n丙 8 n");
+        assert_that!(
+            dictionary.reverse("jia yi"),
+            eq(&vec!["嘉义".to_owned(), "佳衣".to_owned()])
+        );
     }
 
     const WORDS: &str = "甲 甲 [jia5] /first/

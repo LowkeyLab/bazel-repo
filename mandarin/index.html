@@ -2,7 +2,7 @@
 <html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hanzi to pinyin</title>
+  <title>Hanzi and pinyin</title>
   <style>
     body {
       margin: 8vh auto;
@@ -17,6 +17,7 @@
         2.6rem Georgia,
         serif;
     }
+    select,
     textarea,
     button {
       display: block;
@@ -67,8 +68,13 @@
     }
   </style>
   <main>
-    <h1>Hanzi to pinyin</h1>
+    <h1>Hanzi and pinyin</h1>
     <form autocomplete="off">
+      <label for="direction">Convert</label>
+      <select id="direction">
+        <option value="/">Hanzi to pinyin</option>
+        <option value="/hanzi">Pinyin to Hanzi</option>
+      </select>
       <label for="text">Enter simplified Chinese</label>
       <textarea
         id="text"
@@ -89,28 +95,44 @@
     >
     under
     <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
-    The converter selects simplified entries and converts tone numbers to marks.
-    Frequencies from <a href="/jieba">Jieba (MIT)</a>.
+    The converter selects simplified entries and uses readings with or without
+    tone marks. Frequencies from <a href="/jieba">Jieba (MIT)</a>.
   </footer>
   <script>
     const form = document.querySelector("form");
     const output = document.querySelector("output");
     const input = document.querySelector("textarea");
+    const direction = document.querySelector("select");
+    const button = form.querySelector("button");
+    direction.onchange = () => {
+      const reverse = direction.value === "/hanzi";
+      document.querySelector('label[for="text"]').textContent = reverse
+        ? "Enter lowercase pinyin without tones. Separate syllables with spaces."
+        : "Enter simplified Chinese";
+      input.placeholder = reverse ? "wo xiang shui jiao" : "我想睡觉";
+      input.lang = reverse ? "zh-Latn" : "zh-Hans";
+      button.textContent = reverse ? "Show Hanzi" : "Show readings";
+      output.replaceChildren();
+    };
     input.oninput = () => output.replaceChildren();
     form.onsubmit = async (event) => {
       event.preventDefault();
       const text = input.value;
-      const button = form.querySelector("button");
+      const path = direction.value;
       button.disabled = true;
       try {
-        const response = await fetch("/", {
+        const response = await fetch(path, {
           method: "POST",
           body: text,
           cache: "no-store",
         });
         if (!response.ok) throw new Error();
         const readings = await response.json();
-        if (input.value !== text) return;
+        if (input.value !== text || direction.value !== path) return;
+        if (path === "/hanzi") {
+          output.textContent = readings;
+          return;
+        }
         output.replaceChildren(
           ...Array.from(text, (character, i) => {
             if (character === readings[i]) return character;
@@ -122,7 +144,8 @@
           }),
         );
       } catch {
-        output.textContent = "Couldn’t load readings. Try again.";
+        if (input.value === text && direction.value === path)
+          output.textContent = "Couldn’t convert the text. Try again.";
       } finally {
         button.disabled = false;
       }
