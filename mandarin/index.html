@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hanzi to pinyin</title>
+  <style>
+    body {
+      margin: 8vh auto;
+      max-width: 42rem;
+      padding: 1rem;
+      font: 1rem/1.6 system-ui;
+      color: #163532;
+      background: #fbfaf5;
+    }
+    h1 {
+      font:
+        2.6rem Georgia,
+        serif;
+    }
+    textarea,
+    button {
+      display: block;
+      padding: 0.8rem;
+      border-radius: 0.5rem;
+      font: inherit;
+    }
+    textarea {
+      box-sizing: border-box;
+      width: 100%;
+      margin: 0.5rem 0 1rem;
+      border: 1px solid #809892;
+      font-size: 1.3rem;
+    }
+    button {
+      background: #12635a;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    output {
+      display: block;
+      min-height: 6rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 2rem 0;
+      font-size: 1.7rem;
+      line-height: 2.6;
+    }
+    ruby {
+      display: inline-block;
+      text-align: center;
+      padding: 0 0.25rem;
+      line-height: 1.5;
+    }
+    rt {
+      display: block;
+      font: 1.1rem system-ui;
+      color: #9c422b;
+    }
+    footer {
+      border-top: 1px solid #ccd5ce;
+      padding-top: 1rem;
+      font-size: 0.85rem;
+    }
+    a {
+      color: #12635a;
+    }
+  </style>
+  <main>
+    <h1>Hanzi to pinyin</h1>
+    <form autocomplete="off">
+      <label for="text">Enter simplified Chinese</label>
+      <textarea
+        id="text"
+        rows="4"
+        lang="zh-Hans"
+        maxlength="16000"
+        placeholder="我想睡觉"
+        required
+      ></textarea>
+      <button>Show readings</button>
+    </form>
+    <output lang="zh-Hans" aria-live="polite"></output>
+  </main>
+  <footer>
+    Readings adapted from
+    <a href="https://www.mdbg.net/chinese/dictionary?page=cc-cedict"
+      >MDBG and CC-CEDICT contributors</a
+    >
+    under
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.
+    The converter selects simplified entries and converts tone numbers to marks.
+    Frequencies from <a href="/jieba">Jieba (MIT)</a>.
+  </footer>
+  <script>
+    const form = document.querySelector("form");
+    const output = document.querySelector("output");
+    const input = document.querySelector("textarea");
+    input.oninput = () => output.replaceChildren();
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      const text = input.value;
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        const response = await fetch("/", {
+          method: "POST",
+          body: text,
+          cache: "no-store",
+        });
+        if (!response.ok) throw new Error();
+        const readings = await response.json();
+        if (input.value !== text) return;
+        output.replaceChildren(
+          ...Array.from(text, (character, i) => {
+            if (character === readings[i]) return character;
+            const ruby = document.createElement("ruby");
+            const tone = document.createElement("rt");
+            tone.textContent = readings[i];
+            ruby.append(character, tone);
+            return ruby;
+          }),
+        );
+      } catch {
+        output.textContent = "Couldn’t load readings. Try again.";
+      } finally {
+        button.disabled = false;
+      }
+    };
+  </script>
+</html>

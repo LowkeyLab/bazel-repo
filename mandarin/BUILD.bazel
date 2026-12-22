@@ -1,0 +1,41 @@
+# gazelle:ignore
+load("//tools/coverage:rust.bzl", "rust_binary", "rust_library", "rust_test")
+
+rust_library(
+    name = "mandarin",
+    srcs = ["lib.rs"],
+    edition = "2024",
+)
+
+rust_test(
+    name = "tests",
+    crate = ":mandarin",
+    deps = ["@crates//:googletest"],
+)
+
+rust_binary(
+    name = "server",
+    srcs = ["main.rs"],
+    compile_data = [
+        "data/LICENSE",
+        "data/cedict.txt",
+        "data/dict.txt",
+        "index.html",
+    ],
+    edition = "2024",
+    deps = [
+        ":mandarin",
+        "@crates//:anyhow",
+        "@crates//:axum",
+        "@crates//:tokio",
+    ],
+)
+
+rust_test(
+    name = "service_test",
+    crate = ":server",
+    deps = [
+        "@crates//:googletest",
+        "@crates//:tower",
+    ],
+)
