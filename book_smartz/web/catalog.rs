@@ -81,7 +81,7 @@ impl Catalog {
                 revision,
                 aud: "book-smartz-offer".into(),
             },
-            &EncodingKey::from_secret(&self.signing_key),
+            &EncodingKey::from_secret(&self.signing_key)?,
         )?)
     }
     pub fn verify_offer(
@@ -99,7 +99,7 @@ impl Catalog {
         validation.set_audience(&["book-smartz-offer"]);
         let offer = decode::<Offer>(
             token,
-            &DecodingKey::from_secret(&self.signing_key),
+            &DecodingKey::from_secret(&self.signing_key)?,
             &validation,
         )?
         .claims;
@@ -156,7 +156,7 @@ impl Catalog {
                 exp: now + 900,
                 work,
             },
-            &EncodingKey::from_secret(&self.signing_key),
+            &EncodingKey::from_secret(&self.signing_key)?,
         )
     }
     /// Verifies the complete retained selection locally; never consults the provider.
@@ -169,7 +169,7 @@ impl Catalog {
         validation.set_required_spec_claims(&["exp", "iss", "aud"]);
         let selection = decode::<Selection>(
             token,
-            &DecodingKey::from_secret(&self.signing_key),
+            &DecodingKey::from_secret(&self.signing_key)?,
             &validation,
         )?
         .claims;

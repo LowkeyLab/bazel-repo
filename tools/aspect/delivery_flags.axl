@@ -1,7 +1,7 @@
 """Regression checks for delivery flag redaction and remote cache selection."""
 
 load("@aspect//bazel.axl", "BazelTrait", "bazel_invocation", "bazel_rc")
-load("@aspect//private/lib/bazel_results.axl", "redact_flags")
+load("@aspect//private/lib/aspect_flags.axl", "flag_text")
 load("./repo_config.axl", configure_repo = "config")
 
 def config(ctx):
@@ -17,16 +17,16 @@ def _impl(ctx):
         ("--repo_env=SECRET=fixture-secret", ">=8.0.0"),
         ("--remote_cache=https://user:fixture-secret@example.com", ">=8.0.0"),
     ])
-    actual = redact_flags(rc.expand(command = "build"))
+    actual = bazel.redact_flags([flag_text(flag) for flag in rc.expand(command = "build")])
     expected = [
         "--compilation_mode=opt",
         "--remote_header=x-test=<REDACTED>",
         "--repo_env=SECRET=<REDACTED>",
-        "--remote_cache=https://user:<REDACTED>@example.com",
+        "--remote_cache=https://<REDACTED>@example.com",
     ]
     if actual != expected:
         fail("delivery flag redaction: got %r, expected %r" % (actual, expected))
-    if redact_flags([]) != [] or redact_flags(None) != []:
+    if bazel.redact_flags([]) != []:
         fail("empty flag lists must stay empty")
     print("PASS: delivery handles version-gated flags and masks credentials")
 

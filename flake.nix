@@ -29,13 +29,11 @@
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          # Upstream 618f5c4 passes version-gated flag tuples to its redactor.
           aspect = (import ./nix/packages/aspect {
             inherit pkgs;
             inputs = { inherit aspect-cli-src; };
           }).overrideAttrs (old: {
             patches = (old.patches or [ ]) ++ [
-              ./3rdparty/aspect_cli/delivery_versioned_flags.patch
               ./3rdparty/aspect_cli/python_typing.patch
               ./3rdparty/aspect_cli/lint_output_integrity.patch
             ];

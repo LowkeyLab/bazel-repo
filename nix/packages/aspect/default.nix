@@ -3,7 +3,7 @@
 let
   aspectSrc = inputs.aspect-cli-src;
 in
-pkgs.rustPlatform.buildRustPackage (
+pkgs.rustPackages_1_100.rustPlatform.buildRustPackage (
   finalAttrs:
   let
     patchedCrate = crate: version: pkgs.applyPatches {
@@ -22,6 +22,9 @@ pkgs.rustPlatform.buildRustPackage (
 
     src = aspectSrc;
 
+    # Avoid linking the full dependency graph into each test with fat LTO.
+    env.CARGO_PROFILE_RELEASE_LTO = "off";
+
     cargoLock = {
       lockFile = "${aspectSrc}/Cargo.lock";
       allowBuiltinFetchGit = true;
@@ -37,6 +40,7 @@ pkgs.rustPlatform.buildRustPackage (
 
       # The integration-test daemon stand-in must exist in the Nix sandbox.
       substituteInPlace crates/aspect-cli/tests/exec_log_event.rs \
+        crates/aspect-cli/tests/gitlab_lint_patch.rs \
         crates/aspect-cli/tests/no_change_set.rs \
         --replace-fail '"/bin/sleep"' '"${pkgs.coreutils}/bin/sleep"'
 

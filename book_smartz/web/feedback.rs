@@ -14,7 +14,8 @@ const COOKIE: &str = "__Host-book-smartz-feedback";
 const AUDIENCE: &str = "book-smartz-confirmed-display";
 
 pub struct Feedback {
-    key: Vec<u8>,
+    encoding_key: EncodingKey,
+    decoding_key: DecodingKey,
 }
 #[derive(Clone, Copy, Serialize, Deserialize)]
 pub enum SaveKind {
@@ -95,7 +96,10 @@ impl Feedback {
             key.len() >= 32,
             "display signing key must contain at least 32 bytes"
         );
-        Ok(Self { key })
+        Ok(Self {
+            encoding_key: EncodingKey::from_secret(&key)?,
+            decoding_key: DecodingKey::from_secret(&key)?,
+        })
     }
     // Presentation failures cannot change an already confirmed command outcome.
     pub fn issue(&self, cx: &Cx, reader: ReaderId, receipt: Receipt) {
@@ -105,11 +109,7 @@ impl Feedback {
             exp: chrono::Utc::now().timestamp() + 60,
             receipt,
         };
-        if let Ok(token) = encode(
-            &Header::new(Algorithm::HS256),
-            &claims,
-            &EncodingKey::from_secret(&self.key),
-        ) {
+        if let Ok(token) = encode(&Header::new(Algorithm::HS256), &claims, &self.encoding_key) {
             cookies(cx).add(
                 Cookie::build((COOKIE, token))
                     .path("/")
@@ -137,13 +137,9 @@ impl Feedback {
         let mut validation = Validation::new(Algorithm::HS256);
         validation.leeway = 0;
         validation.set_audience(&[AUDIENCE]);
-        let claims = decode::<Claims>(
-            cookie.value(),
-            &DecodingKey::from_secret(&self.key),
-            &validation,
-        )
-        .ok()?
-        .claims;
+        let claims = decode::<Claims>(cookie.value(), &self.decoding_key, &validation)
+            .ok()?
+            .claims;
         (claims.reader == *reader.as_uuid()).then_some(claims.receipt)
     }
 }

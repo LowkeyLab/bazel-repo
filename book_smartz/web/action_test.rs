@@ -69,7 +69,7 @@ pub async fn offer(
     let selection = jsonwebtoken::encode(
         &jsonwebtoken::Header::new(jsonwebtoken::Algorithm::HS256),
         &json!({"iss":"book-smartz-selection","aud":"book-smartz-add","reader":reader.as_uuid(),"iat":expires-900,"exp":expires,"work":work}),
-        &jsonwebtoken::EncodingKey::from_secret(b"public-fixture-key-at-least-thirty-two-bytes"),
+        &jsonwebtoken::EncodingKey::from_secret(b"public-fixture-key-at-least-thirty-two-bytes")?,
     )?;
     let response = post(
         app,
@@ -2932,7 +2932,7 @@ async fn display_feedback_is_reader_bound_and_distinguishes_fresh_saves_from_rep
             claims,
             &jsonwebtoken::EncodingKey::from_secret(
                 b"public-fixture-key-at-least-thirty-two-bytes",
-            ),
+            )?,
         )
     };
     let mut expired = claims.clone();

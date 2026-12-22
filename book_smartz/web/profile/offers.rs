@@ -40,7 +40,7 @@ impl Offers {
                 reader: *reader.as_uuid(),
                 offer,
             },
-            &EncodingKey::from_secret(&self.key),
+            &EncodingKey::from_secret(&self.key)?,
         )
     }
     pub fn verify(&self, reader: ReaderId, token: &str) -> anyhow::Result<Offer> {
@@ -51,7 +51,7 @@ impl Offers {
         validation.set_required_spec_claims(&["aud"]);
         validation.set_audience(&[AUDIENCE]);
         let claims =
-            decode::<Claims>(token, &DecodingKey::from_secret(&self.key), &validation)?.claims;
+            decode::<Claims>(token, &DecodingKey::from_secret(&self.key)?, &validation)?.claims;
         anyhow::ensure!(
             claims.reader == *reader.as_uuid() && claims.offer.revision >= 0,
             "invalid profile submission"

@@ -288,6 +288,10 @@ async fn handle_login_attempt(
     }
 }
 
+/// Signs a token for the user that expires after 24 hours.
+///
+/// # Errors
+/// Returns an error if the secret is empty or token encoding fails.
 pub async fn encode_jwt(username: String, jwt_secret: &str) -> anyhow::Result<String> {
     let now = chrono::Utc::now();
     let expire = chrono::Duration::hours(24);
@@ -297,16 +301,19 @@ pub async fn encode_jwt(username: String, jwt_secret: &str) -> anyhow::Result<St
     let jwt = encode(
         &jsonwebtoken::Header::default(),
         &claims,
-        &jsonwebtoken::EncodingKey::from_secret(jwt_secret.as_bytes()),
+        &jsonwebtoken::EncodingKey::from_secret(jwt_secret.as_bytes())?,
     )?;
     Ok(jwt)
 }
 
-#[allow(dead_code)]
+/// Verifies the token and returns its claims.
+///
+/// # Errors
+/// Returns an error if the secret is empty or token decoding or validation fails.
 pub async fn decode_jwt(token: &str, jwt_secret: &str) -> anyhow::Result<Claims> {
     let token_data = jsonwebtoken::decode(
         token,
-        &jsonwebtoken::DecodingKey::from_secret(jwt_secret.as_bytes()),
+        &jsonwebtoken::DecodingKey::from_secret(jwt_secret.as_bytes())?,
         &jsonwebtoken::Validation::default(),
     )?;
     Ok(token_data.claims)

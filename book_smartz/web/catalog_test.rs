@@ -230,7 +230,7 @@ async fn selections_reject_tampering_expiry_wrong_reader_and_invalid_metadata_wi
             &claims,
             &jsonwebtoken::EncodingKey::from_secret(
                 b"public-fixture-key-at-least-thirty-two-bytes",
-            ),
+            )?,
         )?;
         assert_that!(
             post(
