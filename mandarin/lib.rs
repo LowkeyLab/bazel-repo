@@ -1,0 +1,216 @@
+use std::collections::HashMap;
+
+fn marked(raw: &str) -> Option<String> {
+    if raw == "xx5" {
+        return None;
+    }
+    let tone = raw.chars().last()?.to_digit(10)?;
+    let mut word = raw[..raw.len() - 1].to_lowercase().replace("u:", "ü");
+    if tone == 5 {
+        return Some(word);
+    }
+    let index = word
+        .find('a')
+        .or_else(|| word.find('e'))
+        .or_else(|| word.find("ou"))
+        .or_else(|| word.rfind(['i', 'o', 'u', 'ü']))
+        .or_else(|| word.find(['m', 'n']))?;
+    let vowel = word[index..].chars().next()?;
+    let marks = match vowel {
+        'a' => "āáǎà",
+        'e' => "ēéěè",
+        'i' => "īíǐì",
+        'o' => "ōóǒò",
+        'u' => "ūúǔù",
+        'ü' => "ǖǘǚǜ",
+        'n' => "nńňǹ",
+        'm' => "mḿmm",
+        _ => return None,
+    };
+    let mark = marks.chars().nth(tone.checked_sub(1)? as usize)?;
+    if mark == vowel {
+        word.insert(
+            index + 1,
+            ['\u{304}', '\u{301}', '\u{30c}', '\u{300}'][tone as usize - 1],
+        );
+    } else {
+        word.replace_range(index..index + vowel.len_utf8(), &mark.to_string());
+    }
+    Some(word)
+}
+
+pub struct Dictionary {
+    words: HashMap<String, (f64, Vec<String>)>,
+    log_unit_probability: f64,
+    longest: usize,
+}
+
+impl Dictionary {
+    pub fn new(cedict: &str, counts: &str) -> Self {
+        let mut total = 0.0_f64;
+        let mut frequencies = HashMap::new();
+        for line in counts.lines() {
+            let mut fields = line.split_whitespace();
+            if let (Some(word), Some(count)) = (
+                fields.next(),
+                fields.next().and_then(|v| v.parse::<f64>().ok()),
+            ) {
+                total += count;
+                frequencies.insert(word, count);
+            }
+        }
+        let log_unit_probability = -total.max(1.0).ln();
+        let mut words = HashMap::new();
+        let mut longest = 0;
+        for line in cedict.lines().filter(|line| !line.starts_with('#')) {
+            let Some((heads, rest)) = line.split_once(" [") else {
+                continue;
+            };
+            let Some((_, word)) = heads.split_once(' ') else {
+                continue;
+            };
+            if !word
+                .chars()
+                .all(|c| matches!(c,'㐀'..='䶿'|'一'..='鿿'|'〇'|'𠀀'..='𲎯'))
+            {
+                continue;
+            }
+            let Some((reading, _)) = rest.split_once(']') else {
+                continue;
+            };
+            let Some(syllables) = reading
+                .split_whitespace()
+                .map(marked)
+                .collect::<Option<Vec<_>>>()
+            else {
+                continue;
+            };
+            if syllables.len() == word.chars().count() {
+                longest = longest.max(syllables.len());
+                let score =
+                    frequencies.get(word).copied().unwrap_or(1.0).ln() + log_unit_probability;
+                // Every reading of a headword has the same frequency and suffix.
+                let (_, reading) = words
+                    .entry(word.to_owned())
+                    .or_insert_with(|| (score, syllables.clone()));
+                if syllables < *reading {
+                    *reading = syllables;
+                }
+            }
+        }
+        Self {
+            words,
+            longest,
+            log_unit_probability,
+        }
+    }
+
+    pub fn convert<'a>(&'a self, text: &'a str) -> Vec<&'a str> {
+        let offsets: Vec<_> = text
+            .char_indices()
+            .map(|(i, _)| i)
+            .chain([text.len()])
+            .collect();
+        let n = offsets.len() - 1;
+        let mut paths = vec![Path::default(); n + 1];
+        for start in (0..n).rev() {
+            let mut best = None;
+            for end in start + 1..=n.min(start + self.longest) {
+                let Some((score, reading)) = self.words.get(&text[offsets[start]..offsets[end]])
+                else {
+                    continue;
+                };
+                let candidate = Path {
+                    score: paths[end].score + score,
+                    segments: paths[end].segments + 1,
+                    reading: reading.iter().map(String::as_str).collect(),
+                    end,
+                };
+                if best
+                    .as_ref()
+                    .is_none_or(|current| candidate.better_than(current, &paths))
+                {
+                    best = Some(candidate);
+                }
+            }
+            paths[start] = best.unwrap_or_else(|| Path {
+                score: paths[start + 1].score + self.log_unit_probability,
+                segments: paths[start + 1].segments + 1,
+                reading: vec![&text[offsets[start]..offsets[start + 1]]],
+                end: start + 1,
+            });
+        }
+        paths[0].output(&paths).collect()
+    }
+}
+
+#[derive(Clone, Default)]
+struct Path<'a> {
+    score: f64,
+    segments: usize,
+    reading: Vec<&'a str>,
+    end: usize,
+}
+
+impl<'a> Path<'a> {
+    fn output<'b>(&'b self, paths: &'b [Self]) -> impl Iterator<Item = &'a str> + 'b {
+        std::iter::successors(Some(self), |path| (path.end != 0).then(|| &paths[path.end]))
+            .flat_map(|path| path.reading.iter().copied())
+    }
+
+    fn better_than(&self, other: &Self, paths: &[Self]) -> bool {
+        // Equal products can round differently when adding logarithms.
+        let rounding = 4.0 * f64::EPSILON * self.score.abs().max(other.score.abs());
+        if (self.score - other.score).abs() > rounding {
+            return self.score > other.score;
+        }
+        self.segments
+            .cmp(&other.segments)
+            .then_with(|| self.output(paths).cmp(other.output(paths)))
+            .is_lt()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use googletest::prelude::{assert_that, eq};
+
+    use super::Dictionary;
+
+    #[test]
+    fn aligns_citation_and_neutral_tones_with_mixed_text() {
+        let dictionary = Dictionary::new(
+            "覺得 觉得 [jue2 de5] /feel/\n女 女 [nu:3] /woman/\n水 水 [shui3] /water/",
+            "",
+        );
+        assert_that!(
+            dictionary.convert("AI 觉得女水!\n龘1"),
+            eq(&vec![
+                "A", "I", " ", "jué", "de", "nǚ", "shuǐ", "!", "\n", "龘", "1"
+            ])
+        );
+    }
+
+    #[test]
+    fn copies_characters_without_a_pronunciation() {
+        let dictionary = Dictionary::new("働 働 [xx5] /work/", "");
+        assert_that!(dictionary.convert("働"), eq(&vec!["働"]));
+    }
+
+    const WORDS: &str = "甲 甲 [jia5] /first/
+乙 乙 [yi3] /second/
+甲乙 甲乙 [jia4 yi4] /pair/
+甲乙 甲乙 [jia1 yi1] /alternative/";
+
+    #[test]
+    fn frequent_characters_beat_a_rare_phrase() {
+        let dictionary = Dictionary::new(WORDS, "甲 40 n\n乙 40 n");
+        assert_that!(dictionary.convert("甲乙"), eq(&vec!["jia", "yǐ"]));
+    }
+
+    #[test]
+    fn equal_probabilities_favor_fewer_segments_then_unicode_order() {
+        let dictionary = Dictionary::new(WORDS, "甲 4 n\n乙 4 n\n丙 8 n");
+        assert_that!(dictionary.convert("甲乙"), eq(&vec!["jià", "yì"]));
+    }
+}
