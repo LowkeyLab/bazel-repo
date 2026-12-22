@@ -146,6 +146,12 @@
     let rows = [];
     let locks = new Map();
     let request = 0;
+    function setBusy(busy) {
+      button.disabled = busy;
+      panel.inert = busy;
+      output.inert = busy;
+    }
+
     function reset() {
       request++;
       rows = [];
@@ -153,7 +159,7 @@
       panel.replaceChildren();
       output.replaceChildren();
       message.textContent = "";
-      button.disabled = false;
+      setBusy(false);
     }
     input.oninput = reset;
     form.onsubmit = (event) => {
@@ -236,7 +242,7 @@
 
     async function update(next, start = 0, end = 0) {
       const id = ++request;
-      button.disabled = true;
+      setBusy(true);
       try {
         const response = await fetch("/correct", {
           method: "POST",
@@ -270,7 +276,7 @@
         if (request === id)
           message.textContent = "Couldn’t convert the text. Try again.";
       } finally {
-        if (request === id) button.disabled = false;
+        if (request === id) setBusy(false);
       }
     }
   </script>

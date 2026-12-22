@@ -1,17 +1,23 @@
 import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { createInterface } from "node:readline";
 import { resolve } from "node:path";
 import { chromium } from "playwright";
 import { test } from "node:test";
 
 async function reader(t) {
-  const server = spawn(resolve(process.env.SERVER), [], { stdio: "inherit" });
+  const server = spawn(resolve(process.env.SERVER), ["--ephemeral"], {
+    stdio: ["ignore", "pipe", "inherit"],
+  });
   t.after(() => server.kill());
+  const lines = createInterface({ input: server.stdout });
+  const [url] = await once(lines, "line", {
+    signal: AbortSignal.timeout(15000),
+  });
   const browser = await chromium.launch();
   t.after(() => browser.close());
   const page = await browser.newPage();
   page.setDefaultTimeout(5000);
-  const url = "http://127.0.0.1:3000";
-  await t.waitFor(async () => (await fetch(url)).ok, { timeout: 10000 });
   await page.goto(url);
   return page;
 }
@@ -54,11 +60,6 @@ test("rerank around a character and retain a separate phrase lock", async (t) =>
   await choose("水饺");
   await page.locator("output .locked").nth(2).waitFor();
   await units.nth(0).click();
-  await page
-    .locator('output [aria-pressed="true"]')
-    .first()
-    .filter({ hasText: "水" })
-    .waitFor();
   await t.waitFor(
     async () => (await units.nth(0).getAttribute("aria-pressed")) === "true",
   );

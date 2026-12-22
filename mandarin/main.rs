@@ -1,4 +1,5 @@
 use std::collections::HashMap;
+use std::io::Write;
 use std::sync::Arc;
 
 use axum::extract::{DefaultBodyLimit, State};
@@ -71,8 +72,13 @@ fn app() -> Router {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let listener = TcpListener::bind("127.0.0.1:3000").await?;
-    axum::serve(listener, app()).await?;
+    let ephemeral = std::env::args().nth(1).as_deref() == Some("--ephemeral");
+    let listener = TcpListener::bind(("127.0.0.1", if ephemeral { 0 } else { 3000 })).await?;
+    let site = app();
+    if ephemeral {
+        writeln!(std::io::stdout(), "http://{}", listener.local_addr()?)?;
+    }
+    axum::serve(listener, site).await?;
     Ok(())
 }
 

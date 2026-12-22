@@ -236,7 +236,7 @@ impl Dictionary {
                                 },
                                 next: (index + 1, slot),
                                 rank: ending.rank,
-                                selection: ending.selection,
+                                selection_id: ending.selection_id,
                                 score: entry.score + ending.score,
                                 segments: 1 + ending.segments,
                             },
@@ -253,11 +253,11 @@ impl Dictionary {
                         units: &[],
                         gap,
                         next: (index + 1, slot),
-                        rank,
-                        selection: if selection.contains(&index) {
-                            rank
+                        rank: OutputRank(rank),
+                        selection_id: if selection.contains(&index) {
+                            SelectionId(rank)
                         } else {
-                            ending.selection
+                            ending.selection_id
                         },
                         score: self.log_unit_probability + ending.score,
                         segments: 1 + ending.segments,
@@ -306,13 +306,19 @@ fn separator(gap: &str) -> bool {
     !gap.is_empty() && gap.bytes().all(|b| b == b' ')
 }
 
+#[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+struct OutputRank(usize);
+
+#[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
+struct SelectionId(usize);
+
 #[derive(Default)]
 struct Sentence<'a> {
     units: &'a [String],
     gap: &'a str,
     next: (usize, usize),
-    rank: usize,
-    selection: usize,
+    rank: OutputRank,
+    selection_id: SelectionId,
     score: f64,
     segments: usize,
 }
@@ -335,10 +341,10 @@ fn advance<'a>(
             rank += 1;
             previous = Some(key);
         }
-        path.rank = rank;
+        path.rank = OutputRank(rank);
         if selected {
-            let id = projections.len() + RESULT_LIMIT;
-            path.selection = *projections.entry((unit, path.selection)).or_insert(id);
+            let id = SelectionId(projections.len() + RESULT_LIMIT);
+            path.selection_id = *projections.entry((unit, path.selection_id)).or_insert(id);
         }
         if units.len() == 0 {
             best.push(std::mem::take(path));
@@ -383,7 +389,7 @@ impl<'a> Sentence<'a> {
             for candidate in candidates.drain(..tied) {
                 if results
                     .iter()
-                    .any(|s: &Self| s.selection == candidate.selection)
+                    .any(|s: &Self| s.selection_id == candidate.selection_id)
                 {
                     continue;
                 }
