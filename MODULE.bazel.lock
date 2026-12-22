@@ -5811,7 +5811,7 @@
         {
           "importpath": "github.com/aymanbagabas/go-udiff",
           "sha256": "c03ad1d34f81476b00ebc5b3b31ab7535b64631e3b24331ad33945182e77492d",
-          "version": "v0.4.1"
+          "version": "v0.4.2"
         },
         {
           "importpath": "github.com/gogo/protobuf",
