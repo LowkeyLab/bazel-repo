@@ -75,6 +75,7 @@ assert.equal(child.stdout, '23');
   const collectorEnvironment = {
     ...process.env,
     COVERAGE_DIR: profiles,
+    JS_BINARY__KEEP_COVERAGE_PROFILES: "1",
     COVERAGE_MANIFEST: manifest,
     JS_COVERAGE__RUNFILES: path.dirname(runfiles),
     TEST_WORKSPACE: "_main",

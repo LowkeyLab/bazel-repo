@@ -151,7 +151,7 @@ async fn rejects_invalid_identity_claims_signatures_and_callback_state() -> anyh
     let token = jsonwebtoken::encode(
         &jsonwebtoken::Header::new(jsonwebtoken::Algorithm::HS256),
         &Fixture::claims(&login, "reader"),
-        &jsonwebtoken::EncodingKey::from_secret(b"public-invalid-test-key"),
+        &jsonwebtoken::EncodingKey::from_secret(b"public-invalid-test-key")?,
     )?;
     assert_that!(
         app.finish_token(&login, &token).await?.status().as_u16(),

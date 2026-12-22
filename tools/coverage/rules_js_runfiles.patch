@@ -73,7 +73,7 @@ diff --git a/js/private/coverage/coverage.js b/js/private/coverage/coverage.js
      }
  }
  
-+const { pathToFileURL } = require$$2$1;
++const { pathToFileURL } = require('node:url');
 +
 +// Node resolves a plain child's main-module symlink. Match only aliases of
 +// manifest files, then give c8 their original runfiles URLs before it merges
@@ -82,21 +82,21 @@ diff --git a/js/private/coverage/coverage.js b/js/private/coverage/coverage.js
 +const aliases = new Map()
 +for (const file of include) {
 +    const original = path.resolve(pwd, file)
-+    if (!require$$0$1.existsSync(original)) continue
-+    const physical = pathToFileURL(require$$0$1.realpathSync(original)).href
++    if (!fs.existsSync(original)) continue
++    const physical = pathToFileURL(fs.realpathSync(original)).href
 +    const logical = pathToFileURL(original).href
 +    aliases.set(physical, aliases.has(physical) && aliases.get(physical) !== logical ? null : logical)
 +}
 +const originalUrl = (url) => manifestUrls.has(url) ? url : (aliases.get(url) || url)
-+const profileDirectory = require$$0$1.mkdtempSync(path.join(process.env.COVERAGE_DIR, '.runfiles-'))
-+for (const file of require$$0$1.readdirSync(process.env.COVERAGE_DIR)) {
-+    if (!require$$0$1.statSync(path.join(process.env.COVERAGE_DIR, file)).isFile()) continue
-+    const bytes = require$$0$1.readFileSync(path.join(process.env.COVERAGE_DIR, file))
++const profileDirectory = fs.mkdtempSync(path.join(process.env.COVERAGE_DIR, '.runfiles-'))
++for (const file of fs.readdirSync(process.env.COVERAGE_DIR)) {
++    if (!fs.statSync(path.join(process.env.COVERAGE_DIR, file)).isFile()) continue
++    const bytes = fs.readFileSync(path.join(process.env.COVERAGE_DIR, file))
 +    let profile
 +    try {
 +        profile = JSON.parse(bytes)
 +    } catch {
-+        require$$0$1.writeFileSync(path.join(profileDirectory, file), bytes)
++        fs.writeFileSync(path.join(profileDirectory, file), bytes)
 +        continue
 +    }
 +    if (profile && Array.isArray(profile.result)) {
@@ -107,7 +107,7 @@ diff --git a/js/private/coverage/coverage.js b/js/private/coverage/coverage.js
 +            )
 +        }
 +    }
-+    require$$0$1.writeFileSync(path.join(profileDirectory, file), JSON.stringify(profile))
++    fs.writeFileSync(path.join(profileDirectory, file), JSON.stringify(profile))
 +}
 +
  // `include`, `exclude`, `extension`, `excludeNodeModules` and `allowExternal` are omitted:
@@ -124,7 +124,7 @@ diff --git a/js/private/coverage/coverage.js b/js/private/coverage/coverage.js
          const total = (Number(process.hrtime.bigint() - started) / 1e6).toFixed(0);
          logDebug(`coverage report generated in ${total}ms`);
      })
-+    .finally(() => require$$0$1.rmSync(profileDirectory, { recursive: true, force: true }))
++    .finally(() => fs.rmSync(profileDirectory, { recursive: true, force: true }))
      .catch((err) => {
          console.error(err);
          process.exit(1);

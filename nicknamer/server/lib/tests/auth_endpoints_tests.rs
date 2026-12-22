@@ -48,6 +48,18 @@ async fn create_test_app_with_logged_in_user() -> (axum::Router, Arc<AuthState>)
 }
 
 #[tokio::test]
+async fn jwt_rejects_empty_signing_and_verification_keys() {
+    assert_that!(encode_jwt("admin".to_string(), "").await, err(anything()));
+    let token = encode_jwt("admin".to_string(), "test-only-key")
+        .await
+        .unwrap();
+    assert_that!(
+        nicknamer_server::auth::decode_jwt(&token, "").await,
+        err(anything())
+    );
+}
+
+#[tokio::test]
 async fn can_login_with_valid_credentials() {
     let (app, _auth_state) = create_test_app().await;
 

@@ -2,8 +2,8 @@
 
 The pinned upstream module declares `rules_js`.
 The root uses `aspect_rules_js` as its apparent repository name.
-The module patches for `rules_lint`, `rules_lint_rust`, `esbuild`, `swc`, TypeScript, and Angular retain that alias.
-All seven aliases must resolve to the same canonical `rules_js+` repository.
+The module patches for `rules_lint`, `esbuild`, `swc`, TypeScript, and Angular retain that alias.
+All six aliases must resolve to the same canonical `rules_js+` repository.
 This keeps existing loads and provider identities consistent without a dependency update.
 
 ## Focused regression test
@@ -24,11 +24,11 @@ Set `BAZEL` to select a different Bazel executable when necessary.
 The test verifies these conditions:
 
 - The old root module identity fails upstream name validation.
-- The root and six integrations resolve their aliases to `rules_js+`.
+- The root and five integrations resolve their aliases to `rules_js+`.
 - Removing the TypeScript module patch makes the shared-identity assertion fail.
 - Restoring the patch makes the assertion pass again.
 
-The fixture contains `rules_js`, `rules_lint`, `rules_lint_rust`, `esbuild`, `swc`, TypeScript, Angular,
+The fixture contains `rules_js`, `rules_lint`, `esbuild`, `swc`, TypeScript, Angular,
 `rules_nodejs`, and their transitive module dependencies.
 It retains the root `rules_lint` Python typing patch as well as the module identity patches.
 The combined test verifies that the patches apply for both #3125 and #3126.

@@ -15,7 +15,7 @@ mkdir "$fixture"
 bazel_command=${BAZEL:-bazel}
 
 printf 'module(name = "rules_js_identity_probe")\n' >"$fixture/MODULE.bazel"
-for module in rules_js rules_lint rules_lint_rust aspect_rules_esbuild aspect_rules_swc aspect_rules_ts rules_angular rules_nodejs; do
+for module in rules_js rules_lint aspect_rules_esbuild aspect_rules_swc aspect_rules_ts rules_angular rules_nodejs; do
 	# Select complete declarations from the current root, not copied dependency pins.
 	awk -v module="$module" '
     /^bazel_dep\(/ && index($0, "name = \"" module "\"") { print; dependency++ }
@@ -43,7 +43,6 @@ for package in rules_lint rules_esbuild rules_swc rules_ts rules_angular; do
 	cp "$repository/3rdparty/$package/rules_js_module.patch" "$fixture/3rdparty/$package/"
 	printf 'exports_files(glob(["*.patch"]))\n' >"$fixture/3rdparty/$package/BUILD.bazel"
 done
-cp "$repository/3rdparty/rules_lint/rust_rules_js_module.patch" "$fixture/3rdparty/rules_lint/"
 cp "$repository/3rdparty/rules_lint/js_output_capture.patch" "$fixture/3rdparty/rules_lint/"
 cp "$repository/3rdparty/rules_lint/no_files_sarif.patch" "$fixture/3rdparty/rules_lint/"
 cp "$repository/3rdparty/rules_angular/fix.patch" "$fixture/3rdparty/rules_angular/"
@@ -65,7 +64,7 @@ assert_aliases() {
 			;;
 		esac
 	done <"$1"
-	[[ "$count" == 7 ]]
+	[[ "$count" == 6 ]]
 }
 
 # The old root declaration must trigger upstream module-name validation.
@@ -81,13 +80,13 @@ grep -Fq 'declares a different name (rules_js)' "$evidence/identity-red.log"
 printf 'Old identity rejected: exit %s\n' "$status"
 
 cp "$evidence/module.good" "$fixture/MODULE.bazel"
-mapping '' rules_lint+ rules_lint_rust+ aspect_rules_esbuild+ aspect_rules_swc+ aspect_rules_ts+ rules_angular+ >"$evidence/mapping-green.log" 2>&1
+mapping '' rules_lint+ aspect_rules_esbuild+ aspect_rules_swc+ aspect_rules_ts+ rules_angular+ >"$evidence/mapping-green.log" 2>&1
 assert_aliases "$evidence/mapping-green.log"
-printf 'Root and six integrations resolve to rules_js+.\n'
+printf 'Root and five integrations resolve to rules_js+.\n'
 
 # Prove the assertion detects a second, legacy provider implementation.
 awk '!index($0, "//3rdparty/rules_ts:rules_js_module.patch")' "$evidence/module.good" >"$fixture/MODULE.bazel"
-mapping '' rules_lint+ rules_lint_rust+ aspect_rules_esbuild+ aspect_rules_swc+ aspect_rules_ts+ rules_angular+ >"$evidence/transitive-red.log" 2>&1
+mapping '' rules_lint+ aspect_rules_esbuild+ aspect_rules_swc+ aspect_rules_ts+ rules_angular+ >"$evidence/transitive-red.log" 2>&1
 if assert_aliases "$evidence/transitive-red.log"; then
 	printf 'The check accepted the unpatched TS dependency.\n' >&2
 	exit 1
@@ -96,6 +95,6 @@ grep -Fq '"aspect_rules_js":"aspect_rules_js+"' "$evidence/transitive-red.log"
 printf 'Unpatched TS alias rejected by the shared-identity check.\n'
 
 cp "$evidence/module.good" "$fixture/MODULE.bazel"
-mapping '' rules_lint+ rules_lint_rust+ aspect_rules_esbuild+ aspect_rules_swc+ aspect_rules_ts+ rules_angular+ >"$evidence/mapping-final.log" 2>&1
+mapping '' rules_lint+ aspect_rules_esbuild+ aspect_rules_swc+ aspect_rules_ts+ rules_angular+ >"$evidence/mapping-final.log" 2>&1
 assert_aliases "$evidence/mapping-final.log"
 printf 'PASS: reduced-graph identity checks. Full repository acceptance is separate.\n'

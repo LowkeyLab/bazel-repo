@@ -8,7 +8,7 @@
       flake = false;
     };
     llm-agents = {
-      url = "github:numtide/llm-agents.nix?rev=0514d242fe44cc40c30fc344e2084b05e8ec04fc";
+      url = "github:numtide/llm-agents.nix?rev=e74d995463b46319bf3099c232e768a1316e562c";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -29,13 +29,11 @@
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
-          # Upstream 618f5c4 passes version-gated flag tuples to its redactor.
           aspect = (import ./nix/packages/aspect {
             inherit pkgs;
             inputs = { inherit aspect-cli-src; };
           }).overrideAttrs (old: {
             patches = (old.patches or [ ]) ++ [
-              ./3rdparty/aspect_cli/delivery_versioned_flags.patch
               ./3rdparty/aspect_cli/python_typing.patch
               ./3rdparty/aspect_cli/lint_output_integrity.patch
             ];
