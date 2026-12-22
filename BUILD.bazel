@@ -114,6 +114,8 @@ js_library(
 # gazelle:ts_npm_link_pattern //:node_modules/{pkg}
 gazelle(
     name = "gazelle",
+    # Java prefetch assumes Gazelle's recursion flag implements flag.Getter.
+    extra_args = ["-java-batch-size=0"],
     gazelle = ":gazelle_bin",
 )
 

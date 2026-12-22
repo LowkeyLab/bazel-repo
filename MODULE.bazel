@@ -52,16 +52,6 @@ use_repo(
     "vale_macOS_arm64",
 )
 
-bazel_dep(name = "rules_lint_rust")
-git_override(
-    module_name = "rules_lint_rust",
-    commit = "f6837ce20af443c6fde28da3b569cfff43d65ba1",
-    patch_strip = 1,
-    patches = ["//3rdparty/rules_lint:rust_rules_js_module.patch"],
-    remote = "https://github.com/aspect-build/rules_lint.git",
-    strip_prefix = "lint/rust",
-)
-
 bazel_dep(name = "aspect_rules_esbuild")
 git_override(
     module_name = "aspect_rules_esbuild",
@@ -222,6 +212,9 @@ rules_rust.patch(
 )
 use_repo(rules_rust, "rules_rust")
 
+lint_rulesets = use_extension("@rules_lint//lint:extensions.bzl", "rulesets")
+lint_rulesets.rust(rules_rust = "@rules_rust")
+
 rules_rust_bindgen = use_extension("@rules_rs//rs:rules_rust_bindgen.bzl", "rules_rust_bindgen")
 use_repo(rules_rust_bindgen, "rules_rust_bindgen")
 
@@ -260,8 +253,6 @@ bazel_dep(name = "rules_jvm_external")
 git_override(
     module_name = "rules_jvm_external",
     commit = "15e5f2df63c223f46a15e418643638c99912ac71",
-    patch_strip = 1,
-    patches = ["//tools/coverage:rules_jvm_external_java.patch"],
     remote = "https://github.com/bazel-contrib/rules_jvm_external.git",
 )
 
@@ -277,10 +268,7 @@ git_override(
     module_name = "rules_go",
     commit = "245cfa979cdc9201393bf7ce27d6f72edd9ee0d2",
     patch_strip = 1,
-    patches = [
-        "//tools/go:required_coverage.patch",
-        "//tools/go:linux_bootstrap.patch",
-    ],
+    patches = ["//tools/go:required_coverage.patch"],
     remote = "https://github.com/bazel-contrib/rules_go.git",
 )
 
@@ -590,8 +578,6 @@ toolchains = use_extension(
     "@rules_rs//rs/toolchains:module_extension.bzl",
     "toolchains",
 )
-
-# Share the stable toolchain with rules_lint_rust, which imports this name.
 toolchains.toolchain(
     name = "default_rust_toolchains",
     edition = "2024",

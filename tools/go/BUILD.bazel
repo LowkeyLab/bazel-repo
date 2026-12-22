@@ -3,7 +3,6 @@ load("//tools/python:defs.bzl", "py_test")
 
 exports_files([
     "defs.bzl",
-    "linux_bootstrap.patch",
     "required_coverage.patch",
 ])
 
