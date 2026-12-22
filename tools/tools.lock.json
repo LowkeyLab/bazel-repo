@@ -4,15 +4,15 @@
     "binaries": [
       {
         "kind": "file",
-        "url": "https://github.com/aspect-build/aspect-cli/releases/download/v2026.51.20/aspect-cli-x86_64-unknown-linux-musl",
-        "sha256": "fe5b23bf07f829c262fd60ad2e9cf150e5585fffd774e2e7d026c91a31e4b3ca",
+        "url": "https://github.com/aspect-build/aspect-cli/releases/download/v2026.52.3/aspect-cli-x86_64-unknown-linux-musl",
+        "sha256": "583395f46f7404d04c6bc3d4d143112f6f1c4cbc61a9b4e438ae71fe52c88514",
         "os": "linux",
         "cpu": "x86_64"
       },
       {
         "kind": "file",
-        "url": "https://github.com/aspect-build/aspect-cli/releases/download/v2026.51.20/aspect-cli-aarch64-apple-darwin",
-        "sha256": "16be1fa40f7457915007e97ef94da57417402d27cd756dda31d843a167209d68",
+        "url": "https://github.com/aspect-build/aspect-cli/releases/download/v2026.52.3/aspect-cli-aarch64-apple-darwin",
+        "sha256": "f27783d496c526e55ac266eedb35292ee24de08e5273d11d1bc069c010515ccd",
         "os": "macos",
         "cpu": "arm64"
       }
