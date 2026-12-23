@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+use std::io::Write;
 use std::sync::Arc;
 
 use axum::extract::{DefaultBodyLimit, State};
@@ -23,6 +25,34 @@ async fn hanzi(State(dictionary): State<Arc<Dictionary>>, input: String) -> impl
     ([(CACHE_CONTROL, "no-store")], Json(best))
 }
 
+#[derive(serde::Deserialize)]
+struct Correction {
+    text: String,
+    reverse: bool,
+    locks: HashMap<usize, String>,
+    selection: [usize; 2],
+}
+
+async fn correct(
+    State(dictionary): State<Arc<Dictionary>>,
+    Json(request): Json<Correction>,
+) -> impl IntoResponse {
+    let [start, end] = request.selection;
+    let rows = dictionary.correct(&request.text, request.reverse, &request.locks, start..end);
+    let Some(best) = rows.first() else {
+        return axum::http::StatusCode::UNPROCESSABLE_ENTITY.into_response();
+    };
+    let result: Vec<_> = best
+        .iter()
+        .map(|unit| (unit.source, unit.value, unit.gap))
+        .collect();
+    let alternatives: Vec<Vec<_>> = rows
+        .iter()
+        .map(|row| row[start..end].iter().map(|unit| unit.value).collect())
+        .collect();
+    ([(CACHE_CONTROL, "no-store")], Json((result, alternatives))).into_response()
+}
+
 fn app() -> Router {
     let dictionary = Dictionary::new(
         include_str!("data/cedict.txt"),
@@ -33,6 +63,19 @@ fn app() -> Router {
             "/",
             get(async || Html(include_str!("index.html"))).post(convert),
         )
+        .route(
+            "/conversion.js",
+            get(async || {
+                (
+                    [(
+                        axum::http::header::CONTENT_TYPE,
+                        "text/javascript; charset=utf-8",
+                    )],
+                    include_str!(env!("READER_JS")),
+                )
+            }),
+        )
+        .route("/correct", post(correct))
         .route("/hanzi", post(hanzi))
         .route("/jieba", get(async || include_str!("data/LICENSE")))
         .layer(DefaultBodyLimit::max(65536))
@@ -41,8 +84,13 @@ fn app() -> Router {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
-    let listener = TcpListener::bind("127.0.0.1:3000").await?;
-    axum::serve(listener, app()).await?;
+    let ephemeral = std::env::args().nth(1).as_deref() == Some("--ephemeral");
+    let listener = TcpListener::bind(("127.0.0.1", if ephemeral { 0 } else { 3000 })).await?;
+    let site = app();
+    if ephemeral {
+        writeln!(std::io::stdout(), "http://{}", listener.local_addr()?)?;
+    }
+    axum::serve(listener, site).await?;
     Ok(())
 }
 
@@ -60,6 +108,7 @@ mod tests {
         let site = app();
         for (path, expected) in [
             ("/", "Show readings"),
+            ("/conversion.js", "/correct"),
             ("/jieba", "Copyright (c) 2013 Sun Junyi"),
         ] {
             let request = Request::get(path).body(Body::empty())?;
@@ -67,6 +116,47 @@ mod tests {
             assert_that!(response.status(), eq(StatusCode::OK));
             let body = to_bytes(response.into_body(), 16384).await?;
             assert_that!(std::str::from_utf8(&body)?, contains_substring(expected));
+        }
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn ranks_only_the_selected_reading_and_honors_other_locks() -> anyhow::Result<()> {
+        let request = Request::post("/correct")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                r#"{"text":"睡觉。觉","reverse":false,"locks":{"3":"jué"},"selection":[1,2]}"#,
+            ))?;
+        let response = app().oneshot(request).await?;
+        assert_that!(response.status(), eq(StatusCode::OK));
+        assert_that!(
+            response.headers()["cache-control"].to_str()?,
+            eq("no-store")
+        );
+        let body = to_bytes(response.into_body(), 1024).await?;
+        assert_that!(
+            std::str::from_utf8(&body)?,
+            eq(
+                r#"[[["睡","shuì",""],["觉","jiào",""],["。","。",""],["觉","jué",""]],[["jiào"],["jué"]]]"#
+            )
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn rejects_invalid_spans_and_incompatible_locks() -> anyhow::Result<()> {
+        let site = app();
+        for payload in [
+            r#"{"text":"shui jiao","reverse":true,"locks":{},"selection":[1,0]}"#,
+            r#"{"text":"shui jiao","reverse":true,"locks":{},"selection":[0,3]}"#,
+            r#"{"text":"shui jiao","reverse":true,"locks":{"2":"水"},"selection":[0,1]}"#,
+            r#"{"text":"shui jiao","reverse":true,"locks":{"0":"觉"},"selection":[0,1]}"#,
+        ] {
+            let request = Request::post("/correct")
+                .header("content-type", "application/json")
+                .body(Body::from(payload))?;
+            let response = site.clone().oneshot(request).await?;
+            assert_that!(response.status(), eq(StatusCode::UNPROCESSABLE_ENTITY));
         }
         Ok(())
     }

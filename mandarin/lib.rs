@@ -45,9 +45,17 @@ fn marked(raw: &str) -> Option<String> {
 
 const RESULT_LIMIT: usize = 5;
 
+#[derive(PartialEq)]
+struct Entry {
+    units: Vec<String>,
+    score: f64,
+}
+
+type Index = HashMap<String, Vec<Entry>>;
+
 pub struct Dictionary {
-    hanzi: HashMap<String, Vec<(String, f64)>>,
-    words: HashMap<String, (f64, Vec<String>)>,
+    hanzi: Index,
+    words: Index,
     log_unit_probability: f64,
     longest: usize,
 }
@@ -67,8 +75,8 @@ impl Dictionary {
             }
         }
         let log_unit_probability = -total.max(1.0).ln();
-        let mut words = HashMap::new();
-        let mut hanzi = HashMap::<String, Vec<(String, f64)>>::new();
+        let mut words = Index::new();
+        let mut hanzi = Index::new();
         let mut longest = 0;
         for line in cedict.lines().filter(|line| !line.starts_with('#')) {
             let Some((heads, rest)) = line.split_once(" [") else {
@@ -104,21 +112,23 @@ impl Dictionary {
                     .map(|raw| raw[..raw.len() - 1].to_lowercase().replace("u:", "ü"))
                     .collect::<Vec<_>>()
                     .join(" ");
-                hanzi.entry(key).or_default().push((word.to_owned(), score));
-                // Every reading of a headword has the same frequency and suffix.
-                let (_, reading) = words
-                    .entry(word.to_owned())
-                    .or_insert_with(|| (score, syllables.clone()));
-                if syllables < *reading {
-                    *reading = syllables;
-                }
+
+                hanzi.entry(key).or_default().push(Entry {
+                    units: word.chars().map(|c| c.to_string()).collect(),
+                    score,
+                });
+                words
+                    .entry(word.chars().rev().collect())
+                    .or_default()
+                    .push(Entry {
+                        units: syllables,
+                        score,
+                    });
             }
         }
-        for matches in hanzi.values_mut() {
-            matches.sort_by(|(a, x), (b, y)| y.total_cmp(x).then(a.cmp(b)));
+        for matches in hanzi.values_mut().chain(words.values_mut()) {
+            matches.sort_by(|a, b| b.score.total_cmp(&a.score).then(a.units.cmp(&b.units)));
             matches.dedup();
-            // All words with the same key share the same possible suffixes.
-            matches.truncate(RESULT_LIMIT);
         }
         Self {
             hanzi,
@@ -130,91 +140,132 @@ impl Dictionary {
 
     #[must_use]
     pub fn reverse(&self, text: &str) -> Vec<String> {
-        let is_letter = |c: char| {
-            c.is_ascii_alphabetic()
-                || matches!(c, 'À'..='Ö' | 'Ø'..='ö' | 'ø'..='ɏ' | '\u{300}'..='\u{36f}' | '\u{1e00}'..='\u{1eff}')
-        };
-        let mut rest = text;
-        let mut syllables = Vec::new();
-        while !rest.is_empty() {
-            let (word, tail) = rest.split_at(rest.find(|c| !is_letter(c)).unwrap_or(rest.len()));
-            let (gap, next) = tail.split_at(tail.find(is_letter).unwrap_or(tail.len()));
-            syllables.push((word, gap));
-            rest = next;
+        let tokens = tokenize(text, true);
+        self.rank(&tokens, true, &HashMap::new(), 0..tokens.len())
+            .into_iter()
+            .map(|row| {
+                row.into_iter()
+                    .flat_map(|unit| [unit.value, unit.gap])
+                    .collect()
+            })
+            .collect()
+    }
+
+    #[must_use]
+    pub fn convert<'a>(&'a self, text: &'a str) -> Vec<&'a str> {
+        self.rank(&tokenize(text, false), false, &HashMap::new(), 0..0)
+            .remove(0)
+            .into_iter()
+            .map(|unit| unit.value)
+            .collect()
+    }
+
+    #[must_use]
+    pub fn correct<'a>(
+        &'a self,
+        text: &'a str,
+        reverse: bool,
+        locks: &HashMap<usize, String>,
+        selection: std::ops::Range<usize>,
+    ) -> Vec<Vec<Unit<'a>>> {
+        let tokens = tokenize(text, reverse);
+        if selection.start > selection.end
+            || selection.end > tokens.len()
+            || locks.keys().any(|i| *i >= tokens.len())
+        {
+            return Vec::new();
         }
-        let mut paths: Vec<Vec<Sentence>> = (0..=syllables.len()).map(|_| Vec::new()).collect();
-        paths[syllables.len()].push(Sentence::default());
+        self.rank(&tokens, reverse, locks, selection)
+    }
+
+    fn rank<'a>(
+        &'a self,
+        tokens: &[(&'a str, &'a str)],
+        reverse: bool,
+        locks: &HashMap<usize, String>,
+        selection: std::ops::Range<usize>,
+    ) -> Vec<Vec<Unit<'a>>> {
+        let dictionary = if reverse { &self.hanzi } else { &self.words };
+        let mut paths: Vec<Vec<Sentence>> = (0..=tokens.len()).map(|_| Vec::new()).collect();
+        paths[tokens.len()].push(Sentence::default());
         let mut pending = Vec::new();
-        for index in (0..syllables.len()).rev() {
-            let (token, gap) = syllables[index];
+        for index in (0..tokens.len()).rev() {
+            let (_, gap) = tokens[index];
             let mut key = String::new();
             for start in (0..=index).rev().take(self.longest) {
-                if start != index {
-                    if !separator(syllables[start].1) {
+                if reverse && start != index {
+                    if !separator(tokens[start].1) {
                         break;
                     }
                     key.push(' ');
                 }
-                key.push_str(syllables[start].0);
-                if let Some(matches) = self.hanzi.get(&key) {
-                    for (word, score) in matches {
-                        for (slot, ending) in paths[index + 1].iter().enumerate() {
-                            pending.push((
-                                word.chars(),
-                                Sentence {
-                                    converted: true,
-                                    word,
-                                    gap: if ending.converted && separator(gap) {
-                                        ""
-                                    } else {
-                                        gap
-                                    },
-                                    next: (index + 1, slot),
-                                    rank: ending.rank,
-                                    score: score + ending.score,
-                                    segments: 1 + ending.segments,
+                key.push_str(tokens[start].0);
+                let Some(matches) = dictionary.get(&key) else {
+                    continue;
+                };
+                // Only candidates that differ within the selection need separate slots.
+                let limit =
+                    if start >= selection.end || index < selection.start || selection.is_empty() {
+                        1
+                    } else if selection.start <= start && index < selection.end {
+                        RESULT_LIMIT
+                    } else {
+                        matches.len()
+                    };
+                for entry in matches
+                    .iter()
+                    .filter(|entry| {
+                        locks.is_empty()
+                            || entry.units.iter().enumerate().all(|(offset, value)| {
+                                locks
+                                    .get(&(start + offset))
+                                    .is_none_or(|lock| lock == value)
+                            })
+                    })
+                    .take(limit)
+                {
+                    for (slot, ending) in paths[index + 1].iter().enumerate() {
+                        pending.push((
+                            entry.units.iter(),
+                            Sentence {
+                                units: &entry.units,
+                                gap: if !ending.units.is_empty() && separator(gap) {
+                                    ""
+                                } else {
+                                    gap
                                 },
-                            ));
-                        }
+                                next: (index + 1, slot),
+                                rank: ending.rank,
+                                selection_id: ending.selection_id,
+                                score: entry.score + ending.score,
+                                segments: 1 + ending.segments,
+                            },
+                        ));
                     }
                 }
             }
-
-            // Advance every overlapping phrase by one character. Equal characters
-            // and equal suffix ranks identify the same output across segmentations.
-            pending.sort_unstable_by_key(|(chars, path)| (chars.clone().next_back(), path.rank));
-            let mut rank = 0;
-            let mut previous = None;
-            let mut best = Vec::new();
-            pending.retain_mut(|(chars, path)| {
-                let key = (chars.next_back(), path.rank);
-                if previous != Some(key) {
-                    rank += 1;
-                    previous = Some(key);
-                }
-                path.rank = rank;
-                if chars.as_str().is_empty() {
-                    best.push(std::mem::take(path));
-                    false
-                } else {
-                    true
-                }
-            });
-            if best.is_empty() {
-                // Copied Latin tokens sort before Hanzi. Reserve the first
-                // ranks for them when a longer phrase also spans this slot.
-                for (_, path) in &mut pending {
-                    path.rank += RESULT_LIMIT;
-                }
+            // Copied Latin tokens precede Hanzi. Copied Hanzi follow pinyin,
+            // including every phrase still crossing this position.
+            let copy_rank = if reverse {
+                0
+            } else {
+                RESULT_LIMIT + pending.len() + 1
+            };
+            let mut best = advance(&mut pending, selection.contains(&index));
+            if best.is_empty() && !locks.contains_key(&index) {
                 let mut endings: Vec<_> = paths[index + 1].iter().enumerate().collect();
                 endings.sort_by_key(|(_, ending)| ending.rank);
                 for (rank, (slot, ending)) in endings.into_iter().enumerate() {
                     best.push(Sentence {
-                        converted: false,
-                        word: token,
+                        units: &[],
                         gap,
                         next: (index + 1, slot),
-                        rank,
+                        rank: OutputRank(copy_rank + rank),
+                        selection_id: if selection.contains(&index) {
+                            SelectionId(rank)
+                        } else {
+                            ending.selection_id
+                        },
                         score: self.log_unit_probability + ending.score,
                         segments: 1 + ending.segments,
                     });
@@ -224,71 +275,112 @@ impl Dictionary {
         }
         paths[0]
             .iter()
-            .map(|s| s.output(&paths).collect())
+            .map(|first| first.aligned(tokens, &paths))
             .collect()
     }
+}
 
-    pub fn convert<'a>(&'a self, text: &'a str) -> Vec<&'a str> {
-        let offsets: Vec<_> = text
+pub struct Unit<'a> {
+    pub source: &'a str,
+    pub value: &'a str,
+    pub gap: &'a str,
+}
+
+fn tokenize(text: &str, reverse: bool) -> Vec<(&str, &str)> {
+    if !reverse {
+        return text
             .char_indices()
-            .map(|(i, _)| i)
-            .chain([text.len()])
+            .map(|(i, c)| (&text[i..i + c.len_utf8()], ""))
             .collect();
-        let n = offsets.len() - 1;
-        let mut paths = vec![Path::default(); n + 1];
-        for start in (0..n).rev() {
-            let mut best = None;
-            for end in start + 1..=n.min(start + self.longest) {
-                let Some((score, reading)) = self.words.get(&text[offsets[start]..offsets[end]])
-                else {
-                    continue;
-                };
-                let candidate = Path {
-                    score: paths[end].score + score,
-                    segments: paths[end].segments + 1,
-                    reading: reading.iter().map(String::as_str).collect(),
-                    end,
-                };
-                if best
-                    .as_ref()
-                    .is_none_or(|current| candidate.better_than(current, &paths))
-                {
-                    best = Some(candidate);
-                }
-            }
-            paths[start] = best.unwrap_or_else(|| Path {
-                score: paths[start + 1].score + self.log_unit_probability,
-                segments: paths[start + 1].segments + 1,
-                reading: vec![&text[offsets[start]..offsets[start + 1]]],
-                end: start + 1,
-            });
-        }
-        paths[0].output(&paths).copied().collect()
     }
+    let is_letter = |c: char| {
+        c.is_ascii_alphabetic()
+            || matches!(c, 'À'..='Ö' | 'Ø'..='ö' | 'ø'..='ɏ' | '\u{300}'..='\u{36f}' | '\u{1e00}'..='\u{1eff}')
+    };
+    let mut rest = text;
+    let mut syllables = Vec::new();
+    while !rest.is_empty() {
+        let (word, tail) = rest.split_at(rest.find(|c| !is_letter(c)).unwrap_or(rest.len()));
+        let (gap, next) = tail.split_at(tail.find(is_letter).unwrap_or(tail.len()));
+        syllables.push((word, gap));
+        rest = next;
+    }
+
+    syllables
 }
 
 fn separator(gap: &str) -> bool {
     !gap.is_empty() && gap.bytes().all(|b| b == b' ')
 }
 
+#[derive(Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+struct OutputRank(usize);
+
+#[derive(Clone, Copy, Default, PartialEq, Eq, Hash)]
+struct SelectionId(usize);
+
 #[derive(Default)]
 struct Sentence<'a> {
-    converted: bool,
-    word: &'a str,
+    units: &'a [String],
     gap: &'a str,
     next: (usize, usize),
-    rank: usize,
+    rank: OutputRank,
+    selection_id: SelectionId,
     score: f64,
     segments: usize,
 }
 
-impl Sentence<'_> {
-    fn output<'a>(&'a self, paths: &'a [Vec<Self>]) -> impl Iterator<Item = &'a str> {
-        std::iter::successors(Some(self), |s| {
-            let (row, rank) = s.next;
-            (row != 0).then(|| &paths[row][rank])
-        })
-        .flat_map(|s| [s.word, s.gap])
+fn advance<'a>(
+    pending: &mut Vec<(std::slice::Iter<'a, String>, Sentence<'a>)>,
+    selected: bool,
+) -> Vec<Sentence<'a>> {
+    // Rank full outputs for Unicode ties, and selected outputs separately
+    // so an unrelated ambiguity cannot crowd out a correction.
+    pending.sort_unstable_by_key(|(units, path)| (units.clone().next_back(), path.rank));
+    let mut rank = RESULT_LIMIT;
+    let mut previous = None;
+    let mut projections = HashMap::new();
+    let mut best = Vec::new();
+    pending.retain_mut(|(units, path)| {
+        let unit = units.next_back();
+        let key = (unit, path.rank);
+        if previous != Some(key) {
+            rank += 1;
+            previous = Some(key);
+        }
+        path.rank = OutputRank(rank);
+        if selected {
+            let id = SelectionId(projections.len() + RESULT_LIMIT);
+            path.selection_id = *projections.entry((unit, path.selection_id)).or_insert(id);
+        }
+        if units.len() == 0 {
+            best.push(std::mem::take(path));
+            false
+        } else {
+            true
+        }
+    });
+
+    best
+}
+
+impl<'a> Sentence<'a> {
+    fn aligned(&self, tokens: &[(&'a str, &'a str)], paths: &[Vec<Self>]) -> Vec<Unit<'a>> {
+        let mut row = Vec::with_capacity(tokens.len());
+        let mut path = self;
+        while path.next.0 != 0 {
+            let (end, slot) = path.next;
+            let start = row.len();
+            for (index, &(source, _)) in tokens.iter().enumerate().take(end).skip(row.len()) {
+                row.push(Unit {
+                    source,
+                    value: path.units.get(index - start).map_or(source, String::as_str),
+                    gap: if index + 1 == end { path.gap } else { "" },
+                });
+            }
+            path = &paths[end][slot];
+        }
+        row
     }
 
     fn top_results(mut candidates: Vec<Self>) -> Vec<Self> {
@@ -302,7 +394,10 @@ impl Sentence<'_> {
             candidates[..tied]
                 .sort_by(|a, b| a.segments.cmp(&b.segments).then(a.rank.cmp(&b.rank)));
             for candidate in candidates.drain(..tied) {
-                if results.iter().any(|s: &Self| s.rank == candidate.rank) {
+                if results
+                    .iter()
+                    .any(|s: &Self| s.selection_id == candidate.selection_id)
+                {
                     continue;
                 }
                 results.push(candidate);
@@ -312,43 +407,6 @@ impl Sentence<'_> {
             }
         }
         results
-    }
-}
-
-#[derive(Clone, Default)]
-struct Path<'a> {
-    score: f64,
-    segments: usize,
-    reading: Vec<&'a str>,
-    end: usize,
-}
-
-impl<'a> Path<'a> {
-    fn output<'b>(&'b self, paths: &'b [Self]) -> impl Iterator<Item = &'b &'a str> + 'b {
-        std::iter::successors(Some(self), |path| (path.end != 0).then(|| &paths[path.end]))
-            .flat_map(|path| path.reading.iter())
-    }
-
-    fn better_than(&self, other: &Self, paths: &[Self]) -> bool {
-        // Equal products can round differently when adding logarithms.
-        let rounding = 4.0 * f64::EPSILON * self.score.abs().max(other.score.abs());
-        if (self.score - other.score).abs() > rounding {
-            return self.score > other.score;
-        }
-        if self.segments != other.segments {
-            return self.segments < other.segments;
-        }
-        // Both paths cover the same characters. Once they reach the same
-        // slot in a stored path, all remaining readings are shared.
-        for (left, right) in self.output(paths).zip(other.output(paths)) {
-            if std::ptr::eq(left, right) {
-                break;
-            }
-            if left != right {
-                return left < right;
-            }
-        }
-        false
     }
 }
 
@@ -399,6 +457,14 @@ mod tests {
         let entries = "invalid\n甲 [jia3] /missing head/\n乙 乙 [yi3\n丙 丙 [bing3] /third/";
         let dictionary = Dictionary::new(entries, "");
         assert_that!(dictionary.convert("甲乙丙"), eq(&vec!["甲", "乙", "bǐng"]));
+    }
+
+    #[test]
+    fn orders_readings_before_copied_hanzi_in_tied_sentences() {
+        let entries =
+            "甲 甲 [jia1] /first/\n甲乙 甲乙 [jia1 yi1] /pair/\n乙丙 乙丙 [yi1 bing1] /pair/";
+        let dictionary = Dictionary::new(entries, "");
+        assert_that!(dictionary.convert("甲乙丙"), eq(&vec!["jiā", "yī", "bīng"]));
     }
 
     #[test]

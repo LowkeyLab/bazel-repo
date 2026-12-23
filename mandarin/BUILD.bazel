@@ -1,4 +1,6 @@
 # gazelle:ignore
+load("@aspect_rules_ts//ts:defs.bzl", "ts_project")
+load("//tools/coverage:javascript.bzl", "js_test")
 load("//tools/coverage:rust.bzl", "rust_binary", "rust_library", "rust_test")
 
 rust_library(
@@ -13,6 +15,21 @@ rust_test(
     deps = ["@crates//:googletest"],
 )
 
+ts_project(
+    name = "reader",
+    srcs = ["conversion.js"],
+    allow_js = True,
+    out_dir = "dist",
+    source_map = True,
+    tsconfig = {
+        "compilerOptions": {
+            "inlineSources": True,
+            "target": "ES2022",
+            "types": [],
+        },
+    },
+)
+
 rust_binary(
     name = "server",
     srcs = ["main.rs"],
@@ -21,12 +38,15 @@ rust_binary(
         "data/cedict.txt",
         "data/dict.txt",
         "index.html",
+        ":dist/conversion.js",
     ],
     edition = "2024",
+    rustc_env = {"READER_JS": "$(execpath :dist/conversion.js)"},
     deps = [
         ":mandarin",
         "@crates//:anyhow",
         "@crates//:axum",
+        "@crates//:serde",
         "@crates//:tokio",
     ],
 )
@@ -38,4 +58,20 @@ rust_test(
         "@crates//:googletest",
         "@crates//:tower",
     ],
+)
+
+js_test(
+    name = "correction_test",
+    browser = True,
+    data = [
+        ":reader",
+        ":server",
+        "//:node_modules/playwright",
+        "//personal_website/tests/browser",
+    ],
+    entry_point = "correction.mjs",
+    env = {"SERVER": "$(rootpath :server)"},
+    exec_properties = {
+        "container-image": "docker://mcr.microsoft.com/playwright@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579",
+    },
 )
