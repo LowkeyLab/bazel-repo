@@ -75,3 +75,21 @@ js_test(
         "container-image": "docker://mcr.microsoft.com/playwright@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579",
     },
 )
+
+rust_binary(
+    name = "benchmark",
+    srcs = ["benchmark.rs"],
+    edition = "2024",
+    deps = [
+        ":mandarin",
+        "@crates//:anyhow",
+        "@crates//:serde",
+        "@crates//:serde_json",
+    ],
+)
+
+rust_test(
+    name = "benchmark_test",
+    crate = ":benchmark",
+    deps = ["@crates//:googletest"],
+)
