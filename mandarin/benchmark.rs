@@ -45,7 +45,7 @@ const fn is_hanzi(c: char) -> bool {
 #[serde(deny_unknown_fields)]
 struct Reference {
     source: String,
-    reviewer: String,
+    sessions: [String; 4],
     category: Category,
     hanzi: String,
     readings: Vec<Vec<String>>,
@@ -70,8 +70,16 @@ fn read(data: &str, counts: [usize; 3]) -> Result<Vec<Reference>> {
         let n = index + 1;
         let row: Reference = serde_json::from_str(line).with_context(|| format!("line {n}"))?;
         ensure!(
-            !row.source.trim().is_empty() && !row.reviewer.trim().is_empty(),
-            "Missing provenance or review on line {n}"
+            !row.source.trim().is_empty()
+                && row.sessions.iter().all(|s| !s.trim().is_empty())
+                && row
+                    .sessions
+                    .iter()
+                    .map(|s| s.trim())
+                    .collect::<HashSet<_>>()
+                    .len()
+                    == 4,
+            "Missing provenance or invalid verification sessions on line {n}"
         );
         ensure!(
             sources.insert(row.source.clone())
@@ -356,19 +364,19 @@ mod tests {
     use super::read;
 
     #[test]
-    fn requires_review_and_full_category_counts() {
-        let row = r#"{"source":"Tatoeba/2","reviewer":"Li","category":"everyday","hanzi":"我","readings":[["wǒ"]],"pinyin":"wo","answers":["我"]}"#;
+    fn requires_independent_sessions_and_full_category_counts() {
+        let row = r#"{"source":"Tatoeba/2","sessions":["f1","f2","r1","r2"],"category":"everyday","hanzi":"我","readings":[["wǒ"]],"pinyin":"wo","answers":["我"]}"#;
         assert_that!(read(row, [1, 0, 0]).is_ok(), eq(true));
-        assert_that!(read(&row.replace("Li", " "), [1, 0, 0]).is_err(), eq(true));
+        assert_that!(read(&row.replace("r2", "r1"), [1, 0, 0]).is_err(), eq(true));
         assert_that!(read(row, [6000, 3000, 1000]).is_err(), eq(true));
     }
 
     #[test]
     fn scores_complete_pairs_and_keeps_rank_and_tone_errors_separate() -> anyhow::Result<()> {
         let rows = read(
-            r#"{"source":"1","reviewer":"Li","category":"context","hanzi":"银行","readings":[["yín","háng"]],"pinyin":"yin hang","answers":["银行"],"pair":{"id":"1","input":"hanzi","local":"行"},"ambiguous":[1],"hidden":[1]}
-{"source":"2","reviewer":"Li","category":"context","hanzi":"行走","readings":[["xíng","zǒu"]],"pinyin":"xing zou","answers":["行走"],"pair":{"id":"1","input":"hanzi","local":"行"},"ambiguous":[0]}
-{"source":"3","reviewer":"Li","category":"edge","hanzi":"他!","readings":[["tā","!"]],"pinyin":"ta!","answers":["他!","她!"]}"#,
+            r#"{"source":"1","sessions":["f1","f2","r1","r2"],"category":"context","hanzi":"银行","readings":[["yín","háng"]],"pinyin":"yin hang","answers":["银行"],"pair":{"id":"1","input":"hanzi","local":"行"},"ambiguous":[1],"hidden":[1]}
+{"source":"2","sessions":["f1","f2","r1","r2"],"category":"context","hanzi":"行走","readings":[["xíng","zǒu"]],"pinyin":"xing zou","answers":["行走"],"pair":{"id":"1","input":"hanzi","local":"行"},"ambiguous":[0]}
+{"source":"3","sessions":["f1","f2","r1","r2"],"category":"edge","hanzi":"他!","readings":[["tā","!"]],"pinyin":"ta!","answers":["他!","她!"]}"#,
             [0, 2, 1],
         )?;
         let results = super::score(
@@ -393,8 +401,8 @@ mod tests {
     #[test]
     fn reverse_pair_requires_both_sentences_in_the_first_five() -> anyhow::Result<()> {
         let rows = read(
-            r#"{"source":"1","reviewer":"Li","category":"context","hanzi":"是我","readings":[["shì","wǒ"]],"pinyin":"shi wo","answers":["是我"],"pair":{"id":"1","input":"pinyin","local":"shi"}}
-{"source":"2","reviewer":"Li","category":"context","hanzi":"十个","readings":[["shí","gè"]],"pinyin":"shi ge","answers":["十个"],"pair":{"id":"1","input":"pinyin","local":"shi"}}"#,
+            r#"{"source":"1","sessions":["f1","f2","r1","r2"],"category":"context","hanzi":"是我","readings":[["shì","wǒ"]],"pinyin":"shi wo","answers":["是我"],"pair":{"id":"1","input":"pinyin","local":"shi"}}
+{"source":"2","sessions":["f1","f2","r1","r2"],"category":"context","hanzi":"十个","readings":[["shí","gè"]],"pinyin":"shi ge","answers":["十个"],"pair":{"id":"1","input":"pinyin","local":"shi"}}"#,
             [0, 2, 0],
         )?;
         let data = r#"{"source":"1","reading":["shì","wǒ"],"ranked":["是我"]}
@@ -410,7 +418,7 @@ mod tests {
     #[test]
     fn baseline_hides_both_character_and_phrase_entries() -> anyhow::Result<()> {
         let rows = read(
-            r#"{"source":"1","reviewer":"Li","category":"everyday","hanzi":"银行","readings":[["yín","háng"]],"pinyin":"yin hang","answers":["银行"],"hidden":[1]}"#,
+            r#"{"source":"1","sessions":["f1","f2","r1","r2"],"category":"everyday","hanzi":"银行","readings":[["yín","háng"]],"pinyin":"yin hang","answers":["银行"],"hidden":[1]}"#,
             [1, 0, 0],
         )?;
         assert_that!(super::check_coverage(&rows).is_err(), eq(true));

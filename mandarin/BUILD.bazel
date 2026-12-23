@@ -1,7 +1,9 @@
-# gazelle:ignore
 load("@aspect_rules_ts//ts:defs.bzl", "ts_project")
 load("//tools/coverage:javascript.bzl", "js_test")
 load("//tools/coverage:rust.bzl", "rust_binary", "rust_library", "rust_test")
+
+# gazelle:ignore
+load("//tools/python:defs.bzl", "py_binary", "py_library", "py_test")
 
 rust_library(
     name = "mandarin",
@@ -92,4 +94,24 @@ rust_test(
     name = "benchmark_test",
     crate = ":benchmark",
     deps = ["@crates//:googletest"],
+)
+
+py_library(
+    name = "verification",
+    srcs = ["verify.py"],
+)
+
+py_binary(
+    name = "verify",
+    srcs = ["verify.py"],
+)
+
+py_test(
+    name = "verify_test",
+    size = "small",
+    srcs = ["verify_test.py"],
+    deps = [
+        ":verification",
+        "@pypi//pytest",
+    ],
 )
