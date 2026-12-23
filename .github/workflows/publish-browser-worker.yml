@@ -23,6 +23,7 @@ jobs:
           repository-cache: false
           bazelrc: |
             common --remote_header=x-buildbuddy-api-key=${{ secrets.BUILDBUDDY_API_KEY }}
+            common --bes_header=x-buildbuddy-api-key=${{ secrets.BUILDBUDDY_API_KEY }}
       - name: Validate worker runtime and resolve artifact
         id: image
         run: |
@@ -57,6 +58,7 @@ jobs:
           repository-cache: false
           bazelrc: |
             common --remote_header=x-buildbuddy-api-key=${{ secrets.BUILDBUDDY_API_KEY }}
+            common --bes_header=x-buildbuddy-api-key=${{ secrets.BUILDBUDDY_API_KEY }}
       - name: Retrieve and validate all image content anonymously
         env:
           WORKER_DIGEST: ${{ needs.publish.outputs.digest }}

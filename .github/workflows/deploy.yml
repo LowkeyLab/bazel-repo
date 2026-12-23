@@ -31,6 +31,7 @@ jobs:
           bazelrc: |
             common --config=ci
             common --remote_header=x-buildbuddy-api-key=${{ secrets.BUILDBUDDY_API_KEY }}
+            common --bes_header=x-buildbuddy-api-key=${{ secrets.BUILDBUDDY_API_KEY }}
       - name: Install Aspect from flake
         env:
           ASPECT_PATH: ${{ steps.aspect.outputs.path }}
