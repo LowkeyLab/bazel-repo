@@ -2,7 +2,7 @@
 
 ## Candidate sources
 
-Contributors to [the sentence collection](https://tatoeba.org/) provide text and
+Contributors to [`Tatoeba`](https://tatoeba.org/) provide text and
 transcriptions under [CC BY 2.0 France](https://creativecommons.org/licenses/by/2.0/fr/).
 The license permits redistribution, adaptation, and commercial use with attribution.
 Retain contributor names, sentence IDs, the source and license links, and a
@@ -61,27 +61,12 @@ bazel run //mandarin:benchmark -- "$refs" "$predictions"
 The following examples show the reference and prediction formats.
 Replace the example metadata after review.
 
-```json
-{
-  "source": "example/1",
-  "reviewer": "example",
-  "category": "everyday",
-  "hanzi": "银行",
-  "readings": [["yín", "háng"]],
-  "pinyin": "yin hang",
-  "answers": ["银行"],
-  "ambiguous": [1],
-  "hidden": [1]
-}
+```text
+{"source": "example/1","reviewer": "example","category": "everyday","hanzi": "银行","readings": [["yín", "háng"]],"pinyin": "yin hang","answers": ["银行"],"ambiguous": [1],"hidden": [1]}
 ```
 
-```json
-{
-  "source": "example/1",
-  "reading": ["yín", "háng"],
-  "ranked": ["银行"],
-  "masked": ["yín", "行"]
-}
+```text
+{"source": "example/1","reading": ["yín", "háng"],"ranked": ["银行"],"masked": ["yín", "行"]}
 ```
 
 Use a unique source ID that links to the attribution record. Include each
@@ -92,9 +77,17 @@ For masked predictions, omit every dictionary entry whose simplified form
 contains any hidden character from the entire set.
 
 Use 6,000 `everyday`, 3,000 `context`, and 1,000 `edge` rows. Give each
-context pair a shared `pair` string. Reviewers must check that the same local
+context pair a unique ID and the same `pair` object on both rows. For example,
+use `{"id":"1","input":"hanzi","local":"行"}` for a shared Hanzi input or
+`{"id":"2","input":"pinyin","local":"shi"}` for a shared syllable.
+Reviewers must check that the same local
 input needs different answers in the two contexts.
 
+Include ambiguous and hidden positions and the five bidirectional regressions
+from [the evaluation criteria](https://github.com/LowkeyLab/bazel-repo/issues/3705).
+
+Only Hanzi contribute to tone accuracy. A pair counts in its declared input
+direction. If either member has multiple answers, the pair belongs to that group.
 Each output value contains the correct count followed by the total.
 The scorer separates unique and multiple answers by direction. It uses
 the closest complete reading by character matches, with the last reference
