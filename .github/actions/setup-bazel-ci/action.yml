@@ -39,6 +39,7 @@ runs:
           common:lint --config=ci-lint
           common:lint --build_tag_filters=-no-lint
           common --remote_header=x-buildbuddy-api-key=${{ inputs.buildbuddy-api-key }}
+          common --bes_header=x-buildbuddy-api-key=${{ inputs.buildbuddy-api-key }}
           test --test_env=XDG_CACHE_HOME
     - name: Authenticate Aspect
       uses: aspect-build/setup-aspect@ccc445383a7d4cea499744d823a7698ae077a407 # v2026.45.0
