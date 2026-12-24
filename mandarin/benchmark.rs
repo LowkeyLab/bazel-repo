@@ -198,6 +198,7 @@ fn tone_errors(row: &Reference, actual: &[String], expected: &[String]) -> usize
 fn best_reading<'a>(row: &'a Reference, values: &[String]) -> &'a [String] {
     row.readings
         .iter()
+        .rev()
         .min_by_key(|r| tone_errors(row, values, r))
         .expect("validated readings")
 }
@@ -457,6 +458,21 @@ mod tests {
         assert_that!(read(row, [1, 0, 0]).is_ok(), eq(true));
         assert_that!(read(&row.replace("r2", "r1"), [1, 0, 0]).is_err(), eq(true));
         assert_that!(read(row, [6000, 3000, 1000]).is_err(), eq(true));
+    }
+
+    #[test]
+    fn last_reading_wins_ties_even_when_punctuation_matches_the_first() -> anyhow::Result<()> {
+        let rows = read(
+            r#"{"source":"1","sessions":["f1","f2","r1","r2"],"category":"edge","hanzi":"你好！","readings":[["nǐ","hǎo","！"],["ní","hào","!"]],"pinyin":"ni hao!","answers":["你好！"],"ambiguous":[0],"hidden":[1]}"#,
+            [0, 0, 1],
+        )?;
+        let results = super::score(
+            &rows,
+            r#"{"source":"1","reading":["ní","hǎo","！"],"ranked":["你好！"],"masked":["ní","hǎo","！"]}"#,
+        )?;
+        assert_that!(results["edge/multiple/ambiguous"], eq([1, 1]));
+        assert_that!(results["edge/multiple/hidden"], eq([0, 1]));
+        Ok(())
     }
 
     #[test]
