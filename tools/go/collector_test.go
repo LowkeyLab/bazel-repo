@@ -1,7 +1,6 @@
 package go_test
 
 import (
-	"flag"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -16,10 +15,8 @@ func TestCollectorChild(t *testing.T) {
 		return
 	}
 	if os.Getenv("GO_COLLECTOR_KIND") == "file" {
-		if err := flag.Set("test.coverprofile", filepath.Join(os.Getenv("COVERAGE_DIR"), "missing.profile")); err != nil {
-			t.Fatal(err)
-		}
-		if err := bzltestutil.ConvertCoverToLcov(); err != nil {
+		// Simulate a successful collector that didn't write its profile.
+		if err := bzltestutil.ConvertCoverToLcov(t.TempDir(), func(_, _ string) error { return nil }); err != nil {
 			t.Fatal(err)
 		}
 		return
