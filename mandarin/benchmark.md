@@ -95,6 +95,7 @@ bzcat cmn_transcriptions.tsv.bz2 cmn_sentences_detailed.tsv.bz2 |
 ## Blind verification
 
 Run the verifier from the repository root with the Codex command-line tool signed in.
+Set `refs="$PWD/mandarin/evaluation/v1/references.jsonl"` for version 1.
 Use absolute paths. Each run can start many billed or quota-limited sessions.
 
 ```sh
@@ -138,8 +139,35 @@ Reserve both members of every pair and exclude all references and near
 duplicates from training and validation. Freeze the verified file and its
 SHA-256 digest in version control before generating training data.
 
+## Dictionary baseline for version 1
+
+The dictionary produced the correct reading and tone for 88,556 of 91,945
+Hanzi (96.31%). It missed 3,389 of 50,051 ambiguous readings. For the
+8,011 unmarked inputs with one accepted sentence, it returned the exact
+sentence first 39.95% of the time and within five results 59.87% of the time.
+The required gain of 10 percentage points remains possible.
+
+The [complete results](evaluation/baseline-v1.json) include contrast pairs,
+hidden characters, and regressions. The table groups each direction by
+its own number of accepted answers. Each fraction shows a count and its
+total. Copied Hanzi and unmatched syllables count as errors.
+
+| Category | Answers  | Correct tones | Ambiguous reading errors | First match at rank 1 | Match within five |
+| -------- | -------- | ------------- | ------------------------ | --------------------- | ----------------- |
+| Everyday | One      | 47,921/49,870 | 1,949/26,303             | 1,934/4,661           | 2,875/4,661       |
+| Everyday | Multiple | 431/446       | 15/266                   | 626/1,339             | 870/1,339         |
+| Context  | One      | 28,219/29,179 | 960/16,539               | 969/2,528             | 1,471/2,528       |
+| Context  | Multiple | 214/217       | 3/123                    | 183/472               | 258/472           |
+| Edge     | One      | 11,720/12,182 | 462/6,788                | 297/822               | 450/822           |
+| Edge     | Multiple | 51/51         | 0/32                     | 62/178                | 89/178            |
+
+Run `bazel test //mandarin:benchmark_test --nocache_test_results` to compare
+a fresh run with all recorded counts. The dictionary command warns on
+standard error if rank-one accuracy for unique reverse inputs exceeds 90%.
+
 ## Run the benchmark
 
+Set `refs="$PWD/mandarin/evaluation/v1/references.jsonl"` for version 1.
 Use absolute paths. Supply one JSON object per line in each file. Run the
 dictionary baseline and the model against the same verified references.
 
@@ -181,7 +209,8 @@ Only Hanzi contribute to tone accuracy. A pair counts in its declared input
 direction. If either member has multiple answers, the pair belongs to that group.
 Check each mandatory example separately in the `regression/<sentence>/` results.
 The scorer reports exact forward readings and reverse matches at ranks 1 and 1–5.
-Each output value contains the correct count followed by the total.
+Each value contains the correct count followed by the total, except for
+`ambiguous_errors`, which counts errors followed by the total.
 The scorer separates unique and multiple answers by direction. It uses
 the closest complete reading by character matches, with the last reference
 winning ties. A pair passes a metric only when both sentences pass.

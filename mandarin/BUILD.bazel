@@ -93,6 +93,7 @@ rust_test(
     data = [
         "data/cedict.txt",
         "data/dict.txt",
+        "evaluation/baseline-v1.json",  # keep
         "evaluation/v1/references.jsonl",
     ],
     deps = ["@crates//:googletest"],
