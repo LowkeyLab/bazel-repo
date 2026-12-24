@@ -10,7 +10,10 @@ go_test(
     name = "collector_test",
     size = "small",
     srcs = ["collector_test.go"],
-    deps = ["@rules_go//go/tools/bzltestutil"],
+    deps = [
+        "@com_github_stretchr_testify//require",
+        "@rules_go//go/tools/bzltestutil",
+    ],
 )
 
 go_coverage_settings(
