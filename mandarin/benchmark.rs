@@ -254,6 +254,11 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
                         format!("{category}/{forward}/ambiguous"),
                         actual == expected,
                     );
+                    record(
+                        &mut report,
+                        format!("{category}/{forward}/ambiguous_errors"),
+                        actual != expected,
+                    );
                 }
             }
             if !row.hidden.is_empty() {
@@ -355,6 +360,10 @@ fn check_coverage(rows: &[Reference]) -> Result<()> {
     Ok(())
 }
 
+const fn needs_review([correct, total]: [usize; 2]) -> bool {
+    correct * 10 > total * 9
+}
+
 fn main() -> Result<()> {
     run(
         std::env::args_os().skip(1).map(std::path::PathBuf::from),
@@ -371,7 +380,8 @@ fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Writ
     let path = args
         .next()
         .context("Provide predictions or dictionary and counts")?;
-    let predictions = if let Some(counts) = args.next() {
+    let counts_path = args.next();
+    let predictions = if let Some(counts) = &counts_path {
         baseline(
             &rows,
             &std::fs::read_to_string(path)?,
@@ -381,6 +391,17 @@ fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Writ
         std::fs::read_to_string(path)?
     };
     let results = score(&rows, &predictions)?;
+    if counts_path.is_some()
+        && results
+            .get("all/unique/top1")
+            .copied()
+            .is_some_and(needs_review)
+    {
+        writeln!(
+            std::io::stderr(),
+            "Review the baseline. Unique reverse rank-one accuracy exceeds 90%. A gain of 10 percentage points would exceed 100%."
+        )?;
+    }
     writeln!(output, "{}", serde_json::to_string_pretty(&results)?)?;
     Ok(())
 }
@@ -390,6 +411,11 @@ mod tests {
     use googletest::prelude::{assert_that, eq};
 
     use super::read;
+    #[test]
+    fn only_baselines_above_ninety_percent_need_review() {
+        assert_that!(super::needs_review([9, 10]), eq(false));
+        assert_that!(super::needs_review([901, 1000]), eq(true));
+    }
     #[test]
     fn dictionary_run_scores_every_regression_in_both_directions() -> anyhow::Result<()> {
         let mut output = Vec::new();
@@ -404,6 +430,9 @@ mod tests {
             &mut output,
         )?;
         let scores: super::Report = serde_json::from_slice(&output)?;
+        let frozen: super::Report =
+            serde_json::from_slice(&std::fs::read("mandarin/evaluation/baseline-v1.json")?)?;
+        assert_that!(&scores, eq(&frozen));
         for sentence in ["我想睡觉", "他睡着了", "我今晚睡得着", "觉得", "看着"] {
             for metric in ["tones", "top1", "top5"] {
                 assert_that!(scores[&format!("regression/{sentence}/{metric}")][1], eq(1));
@@ -488,6 +517,14 @@ mod tests {
 {"source":"3","reading":["tá","!"],"ranked":["她!"]}"#;
         let results = super::score(&rows, data)?;
         let corrected = super::score(&rows, &data.replace("hǎng", "háng"))?;
+        assert_that!(corrected["context/unique/ambiguous_errors"], eq([0, 2]));
+        let unmatched = super::score(
+            &rows,
+            &data.replace("hǎng", "行").replace("银行。", "银hang。"),
+        )?;
+        assert_that!(unmatched["all/unique/ambiguous_errors"], eq([1, 2]));
+        assert_that!(unmatched["all/unique/tones"], eq([3, 5]));
+        assert_that!(unmatched["all/unique/top5"], eq([1, 2]));
         assert_that!(corrected["pairs/unique/tones"], eq([1, 1]));
         let get = |metric: &str| results[metric];
         assert_that!(get("context/unique/tones"), eq([3, 4]));
