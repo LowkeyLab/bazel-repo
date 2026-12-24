@@ -24,21 +24,6 @@ func TestCollectorChild(t *testing.T) {
 	if err := bzltestutil.ConvertCoverFromReaderToLcov(strings.NewReader(os.Getenv("GO_COLLECTOR_INPUT"))); err != nil {
 		t.Fatal(err)
 	}
-	if os.Getenv("GO_COLLECTOR_KIND") == "measured" {
-		files, err := filepath.Glob(filepath.Join(os.Getenv("COVERAGE_DIR"), "go_coverage.*.dat"))
-		if err != nil || len(files) != 1 {
-			t.Fatalf("collector reports = %v: %v", files, err)
-		}
-		report, err := os.ReadFile(files[0])
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, record := range []string{"SF:fixture.go\n", "DA:3,7\n", "DA:4,7\n", "DA:5,7\n"} {
-			if !strings.Contains(string(report), record) {
-				t.Fatalf("missing %q in %s", record, report)
-			}
-		}
-	}
 }
 
 func TestCollectorValidatesRequiredOutput(t *testing.T) {
@@ -52,7 +37,7 @@ func TestCollectorValidatesRequiredOutput(t *testing.T) {
 		{name: "truncated", input: "mode: set\n" + strings.Repeat("x", 70000), fails: true},
 		{name: "missing", kind: "file", fails: true},
 		{name: "no_executable_lines", input: "mode: set\n"},
-		{name: "measured_lines", kind: "measured", input: "mode: set\nfixture.go:3.1,5.2 1 7\n"},
+		{name: "measured_lines", input: "mode: set\nfixture.go:3.1,5.2 1 7\n"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -67,6 +52,31 @@ func TestCollectorValidatesRequiredOutput(t *testing.T) {
 			output, err := child.CombinedOutput()
 			if (err != nil) != tc.fails {
 				t.Fatalf("collector error = %v, expected failure = %v: %s", err, tc.fails, output)
+			}
+			if tc.name == "measured_lines" {
+				files, err := filepath.Glob(filepath.Join(directory, "go_coverage.*.dat"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				// An instrumented child also writes its own process coverage.
+				var report string
+				for _, file := range files {
+					data, err := os.ReadFile(file)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if strings.Contains(string(data), "SF:fixture.go\n") {
+						report += string(data)
+					}
+				}
+				if strings.Count(report, "SF:fixture.go\n") != 1 {
+					t.Fatalf("expected one fixture report in %v, got %s", files, report)
+				}
+				for _, record := range []string{"DA:3,7\n", "DA:4,7\n", "DA:5,7\n"} {
+					if !strings.Contains(report, record) {
+						t.Fatalf("missing %q in %s", record, report)
+					}
+				}
 			}
 		})
 	}
