@@ -18,6 +18,11 @@ py_test(
     name = "frozen_test",
     srcs = ["frozen_test.py"],
     data = [
+        "//mandarin:evaluation/inputs/SHA256SUMS",
+        "//mandarin:evaluation/inputs/additional.jsonl.gz",
+        "//mandarin:evaluation/inputs/distinct.jsonl.gz",
+        "//mandarin:evaluation/inputs/mixed.jsonl.gz",
+        "//mandarin:evaluation/inputs/regression.jsonl.gz",
         "//mandarin:evaluation/v1/SHA256SUMS",
         "//mandarin:evaluation/v1/references.jsonl",
         "//mandarin:evaluation/v1/sources.tsv",

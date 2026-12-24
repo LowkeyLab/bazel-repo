@@ -5,13 +5,7 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from mandarin.verification.freeze import (
-    Candidate,
-    candidates,
-    contrasts,
-    edge_rows,
-    freeze,
-)
+from mandarin.verification.freeze import candidates, freeze
 
 DATA = Path(__file__).parent.parent / "evaluation" / "v1"
 
@@ -88,50 +82,19 @@ def test_both_members_require_different_local_answers() -> None:
         assert left[2].isdisjoint(right[2])
 
 
-def test_selects_verified_inputs_and_rejects_duplicates(tmp_path: Path) -> None:
-    decisions = tmp_path / "decisions"
-    with decisions.open("w") as out:
-        out.write('{"status":"uncertain"}\n')
-        for line in (DATA / "references.jsonl").read_text().splitlines():
-            row = json.loads(line)
-            for key in ("category", "pair", "hidden"):
-                row.pop(key, None)
-            row.update(status="AI-verified", owner="owner", transcriber="editor")
-            out.write(json.dumps(row) + "\n")
-    rows = candidates([decisions, decisions])
-    assert len(rows) == 10000
-    edges = edge_rows(rows)
-    assert len(edges) == 1000
-    pairs = contrasts([r for r in rows if r.source not in edges])
-    assert {p["input"] for p in pairs.values()} == {"pinyin", "hanzi"}
-    assert all(
-        count == 2 for count in Counter(p["id"] for p in pairs.values()).values()
-    )
-    output = tmp_path / "snapshot"
-    # Pair selection can change when the input omits the original surplus rows.
-    for text, reading, pinyin in [
-        ("慢点儿", ["màn", "diǎn", "ér"], "man dian er"),
-        ("歇一歇", ["xiē", "yī", "xiē"], "xie yi xie"),
-        ("喝茶吗", ["hē", "chá", "ma"], "he cha ma"),
-    ]:
-        rows.append(
-            Candidate(
-                "fixture/" + text,
-                "test",
-                "test",
-                ["a", "b", "c", "d"],
-                text,
-                pinyin,
-                [reading],
-                [text],
-                [],
-            )
-        )
-    freeze(rows, output)
-    replay = [
-        json.loads(line)
-        for line in (output / "references.jsonl").read_text().splitlines()
+def test_reproduce_snapshot(tmp_path: Path) -> None:
+    inputs = DATA.parent / "inputs"
+    files = [
+        inputs / f"{name}.jsonl.gz"
+        for name in ("regression", "mixed", "distinct", "additional")
     ]
-    assert len({r["source"] for r in replay}) == 10000
-    assert {r["source"] for r in replay} <= {r.source for r in rows}
-    assert sum(r["category"] == "context" for r in replay) == 3000
+    checksums = "".join(
+        f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.name}\n"
+        for path in sorted(files)
+    )
+    assert checksums == (inputs / "SHA256SUMS").read_text()
+    rows = candidates(files)
+    assert all(row.source != "Tatoeba/413248" for row in rows)
+    freeze(rows, tmp_path)
+    for name in ("references.jsonl", "sources.tsv", "SHA256SUMS"):
+        assert (tmp_path / name).read_bytes() == (DATA / name).read_bytes()

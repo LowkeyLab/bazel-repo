@@ -187,6 +187,21 @@ fn parse_predictions(data: &str) -> Result<HashMap<String, Prediction>> {
     Ok(predictions)
 }
 
+fn tone_errors(row: &Reference, actual: &[String], expected: &[String]) -> usize {
+    row.hanzi
+        .chars()
+        .zip(actual.iter().zip(expected))
+        .filter(|(c, (a, b))| is_hanzi(*c) && a != b)
+        .count()
+}
+
+fn best_reading<'a>(row: &'a Reference, values: &[String]) -> &'a [String] {
+    row.readings
+        .iter()
+        .min_by_key(|r| tone_errors(row, values, r))
+        .expect("validated readings")
+}
+
 fn score(rows: &[Reference], data: &str) -> Result<Report> {
     let mut predictions = parse_predictions(data)?;
     let mut report = Report::new();
@@ -203,21 +218,12 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
         );
         let forward = group(row.readings.len());
         let reverse = group(row.answers.len());
-        let best = |values: &[String]| {
-            row.readings
-                .iter()
-                .max_by_key(|r| r.iter().zip(values).filter(|(a, b)| a == b).count())
-                .expect("validated readings")
-        };
-        let reference = best(&p.reading);
+        let reference = best_reading(row, &p.reading);
+        let tones_correct = tone_errors(row, &p.reading, reference) == 0;
         let top1 = p.ranked.first().is_some_and(|a| row.answers.contains(a));
         let top5 = p.ranked.iter().take(5).any(|a| row.answers.contains(a));
         if REGRESSIONS.iter().any(|(hanzi, _, _)| *hanzi == row.hanzi) {
-            for (metric, hit) in [
-                ("tones", p.reading == *reference),
-                ("top1", top1),
-                ("top5", top5),
-            ] {
+            for (metric, hit) in [("tones", tones_correct), ("top1", top1), ("top5", top5)] {
                 record(
                     &mut report,
                     format!("regression/{}/{metric}", row.hanzi),
@@ -252,7 +258,7 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
             if !row.hidden.is_empty() {
                 let masked = p.masked.as_ref().context("Missing masked prediction")?;
                 ensure!(masked.len() == size, "Misaligned masked prediction");
-                let expected = best(masked);
+                let expected = best_reading(row, masked);
                 for &i in &row.hidden {
                     record(
                         &mut report,
@@ -271,7 +277,7 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
                 *alternatives = (*alternatives).max(count);
             };
             match pair.input {
-                Input::Hanzi => include("tones", p.reading == *reference, row.readings.len()),
+                Input::Hanzi => include("tones", tones_correct, row.readings.len()),
                 Input::Pinyin => {
                     include("top1", top1, row.answers.len());
                     include("top5", top5, row.answers.len());
@@ -456,17 +462,17 @@ mod tests {
     #[test]
     fn scores_complete_pairs_and_keeps_rank_and_tone_errors_separate() -> anyhow::Result<()> {
         let rows = read(
-            r#"{"source":"1","sessions":["f1","f2","r1","r2"],"category":"context","hanzi":"银行","readings":[["yín","háng"]],"pinyin":"yin hang","answers":["银行"],"pair":{"id":"1","input":"hanzi","local":"行"},"ambiguous":[1],"hidden":[1]}
+            r#"{"source":"1","sessions":["f1","f2","r1","r2"],"category":"context","hanzi":"银行。","readings":[["yín","háng","。"]],"pinyin":"yin hang。","answers":["银行。"],"pair":{"id":"1","input":"hanzi","local":"行"},"ambiguous":[1],"hidden":[1]}
 {"source":"2","sessions":["f1","f2","r1","r2"],"category":"context","hanzi":"行走","readings":[["xíng","zǒu"]],"pinyin":"xing zou","answers":["行走"],"pair":{"id":"1","input":"hanzi","local":"行"},"ambiguous":[0]}
 {"source":"3","sessions":["f1","f2","r1","r2"],"category":"edge","hanzi":"他!","readings":[["tā","!"]],"pinyin":"ta!","answers":["他!","她!"]}"#,
             [0, 2, 1],
         )?;
-        let results = super::score(
-            &rows,
-            r#"{"source":"1","reading":["yín","hǎng"],"ranked":["a","b","c","d","银行"],"masked":["yín","行"]}
+        let data = r#"{"source":"1","reading":["yín","hǎng","!"],"ranked":["a","b","c","d","银行。"],"masked":["yín","行","。"]}
 {"source":"2","reading":["xíng","zǒu"],"ranked":["行走"]}
-{"source":"3","reading":["tá","!"],"ranked":["她!"]}"#,
-        )?;
+{"source":"3","reading":["tá","!"],"ranked":["她!"]}"#;
+        let results = super::score(&rows, data)?;
+        let corrected = super::score(&rows, &data.replace("hǎng", "háng"))?;
+        assert_that!(corrected["pairs/unique/tones"], eq([1, 1]));
         let get = |metric: &str| results[metric];
         assert_that!(get("context/unique/tones"), eq([3, 4]));
         assert_that!(get("context/unique/ambiguous"), eq([1, 2]));

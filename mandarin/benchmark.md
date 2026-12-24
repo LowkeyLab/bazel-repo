@@ -44,14 +44,18 @@ bazel test //mandarin/verification:frozen_test
 To reproduce the selection from the archived decisions, use a new output
 directory. Keep all version 1 rows and their near duplicates out of training
 and validation. The verification records describe model agreement. They
-cannot rule out shared errors.
+cannot rule out shared errors. The additional decisions include a second
+blind check of `Tatoeba/413248`. The sessions disagreed, so the selector
+excludes that sentence.
 
 ```sh
-base="$HOME/Downloads/mandarin-3857"
-extra="$base/supplement"
-bazel run //mandarin/verification:freeze -- "$base/replay" \
-  "$extra/regression/decisions.jsonl" "$extra/mixed/decisions.jsonl" \
-  "$base/sessions/distinct.jsonl" "$extra/additional/decisions.jsonl"
+inputs="$PWD/mandarin/evaluation/inputs"
+(cd "$inputs" && sha256sum -c SHA256SUMS)
+out=$(mktemp -d)
+bazel run //mandarin/verification:freeze -- "$out" \
+  "$inputs/regression.jsonl.gz" "$inputs/mixed.jsonl.gz" \
+  "$inputs/distinct.jsonl.gz" "$inputs/additional.jsonl.gz"
+diff -r mandarin/evaluation/v1 "$out"
 ```
 
 ## Candidate sources

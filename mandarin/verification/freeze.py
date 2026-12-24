@@ -1,6 +1,7 @@
 """Select a deterministic held-out set from saved, independently verified decisions."""
 
 import argparse
+import gzip
 import hashlib
 import json
 import re
@@ -27,7 +28,12 @@ def candidates(files: list[Path]) -> list[Candidate]:
     seen = set()
     inputs = set()
     for path in files:
-        for line in path.read_text().splitlines():
+        content = (
+            gzip.decompress(path.read_bytes()).decode()
+            if path.suffix == ".gz"
+            else path.read_text()
+        )
+        for line in content.splitlines():
             data = json.loads(line)
             if data.pop("status") != "AI-verified":
                 continue
