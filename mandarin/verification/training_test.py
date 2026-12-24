@@ -1,5 +1,9 @@
 from pathlib import Path
+from unittest.mock import patch
 
+import pytest
+
+from mandarin.verification.generate import main
 from mandarin.verification.training import Row, build, replay
 
 
@@ -95,3 +99,57 @@ def test_overlapping_readings_and_mixed_negatives() -> None:
     known["B"] = {"hang2"}
     _, counts = build(proposals, [forward, forward, reverse, reverse], known, [])
     assert counts["invalid negative"] == 1
+
+
+def test_generate_and_replay(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = Path(__file__).parent.parent
+    saved = root / "training"
+    output = tmp_path / "sample"
+    args = ["generate", str(root), str(output)]
+    monkeypatch.setattr("sys.argv", [*args, "--generate"])
+    sessions = (saved / "sessions.txt").read_text().splitlines()
+    responses = [
+        (session, (saved / f"{role}.txt").read_text())
+        for session, role in zip(
+            sessions, ["source", "f1", "f2", "r1", "r2"], strict=True
+        )
+    ]
+    responses.insert(1, ("incomplete", "?"))
+    with patch(
+        "mandarin.verification.generate.annotate", side_effect=responses
+    ) as codex:
+        main()
+    prompts = [call.args[0] for call in codex.call_args_list]
+    assert prompts[1] == prompts[2] == prompts[3]
+    assert prompts[4] == prompts[5]
+    assert prompts[2].splitlines()[1] == "行人沿河岸散步"
+    assert prompts[4].splitlines()[1] == "xing ren yan he an san bu"
+    for prompt in prompts[1:]:
+        assert "xing2 ren2" not in prompt
+        assert "形人" not in prompt
+    assert "行人" not in prompts[4]
+    assert "xing ren" not in prompts[2]
+    for name in ("train.jsonl", "validation.jsonl", "report.json", "sessions.txt"):
+        assert (output / name).read_bytes() == (saved / name).read_bytes()
+
+    monkeypatch.setattr("sys.argv", args)
+    (output / "sessions.txt").write_text("same\n" * 5)
+    with pytest.raises(ValueError, match="independent sessions"):
+        main()
+
+
+def test_incomplete_batches(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = Path(__file__).parent.parent
+    source = (root / "training/source.txt").read_text()
+    for label, proposal in (("source", "?"), ("verification", source)):
+        monkeypatch.setattr(
+            "sys.argv", ["generate", str(root), str(tmp_path / label), "--generate"]
+        )
+        with (
+            patch(
+                "mandarin.verification.generate.annotate",
+                side_effect=[("generator", proposal), *[("short", "?")] * 3],
+            ),
+            pytest.raises(ValueError, match=f"Incomplete {label}"),
+        ):
+            main()

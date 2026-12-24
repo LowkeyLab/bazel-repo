@@ -62,7 +62,11 @@ py_test(
         "//mandarin:training/train.jsonl",
         "//mandarin:training/validation.jsonl",
     ],  # keep
-    deps = [":training"],
+    deps = [
+        ":generate",
+        ":training",
+        "@pypi//pytest",
+    ],
 )
 
 py_binary(
