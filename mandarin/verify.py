@@ -47,7 +47,7 @@ def syllables(text: str) -> list[tuple[str, str]]:
     return [(m[1], m[2]) for m in NUMBERED.finditer(normalized)]
 
 
-def blind_input(row: list[str], direction: str) -> str:
+def blind_input(row: list[str], direction: str, mixed: bool = False) -> str:
     text = row[3]
     if direction == "forward":
         return text
@@ -64,7 +64,7 @@ def blind_input(row: list[str], direction: str) -> str:
             parts.append(next(words))
             previous = True
         else:
-            if not char.isalnum():
+            if not char.isalnum() or (mixed and char.isascii() and char.isalpha()):
                 parts.append(char)
             previous = False
     return "".join(parts) or "?"
@@ -114,10 +114,24 @@ def required_text(value: object) -> str:
 
 
 def batch(
-    directory: Path, direction: str, replica: int, rows: Rows, offline: bool
+    directory: Path,
+    direction: str,
+    replica: int,
+    rows: Rows,
+    offline: bool,
+    mixed: bool,
 ) -> Responses:
-    lines = [f"{i}:{blind_input(row, direction)}" for i, row in enumerate(rows, 1)]
-    prompt = PROMPTS[direction] + FORMAT + "\n".join(lines)
+    lines = [
+        f"{i}:{blind_input(row, direction, mixed)}" for i, row in enumerate(rows, 1)
+    ]
+    preamble = PROMPTS[direction]
+    if mixed:
+        preamble = preamble.replace(" or mixed-script", "") + (
+            "Ignore literal Latin text when listing syllables. "
+            if direction == "forward"
+            else "Copy literal Latin words unchanged. "
+        )
+    prompt = preamble + FORMAT + "\n".join(lines)
     ids = [row[0] for row in rows]
     digest = hashlib.sha256(json.dumps([replica, ids, prompt]).encode()).hexdigest()
     path = directory / f"{direction}-{replica}-{digest}.json"
@@ -184,7 +198,9 @@ def dictionary(path: Path) -> Known:
     return known
 
 
-def decide(row: list[str], votes: Rows, known: Known) -> dict[str, object]:
+def decide(
+    row: list[str], votes: Rows, known: Known, mixed: bool = False
+) -> dict[str, object]:
     text = row[3]
     sessions = [session for session, _ in votes]
     if len(sessions) != 4 or len(set(sessions)) != 4 or not all(sessions):
@@ -202,7 +218,12 @@ def decide(row: list[str], votes: Rows, known: Known) -> dict[str, object]:
     if (
         not chars
         or len(source) != len(chars)
-        or any(c.isalnum() and not HANZI.fullmatch(c) for c in text)
+        or any(
+            c.isalnum()
+            and not HANZI.fullmatch(c)
+            and not (mixed and c.isascii() and c.isalpha())
+            for c in text
+        )
     ):
         return {"status": "alignment failure"}
     readings = []
@@ -217,8 +238,6 @@ def decide(row: list[str], votes: Rows, known: Known) -> dict[str, object]:
             for c, token in zip(chars, tokens, strict=True)
         ):
             return {"status": "dictionary conflict"}
-        if [t[:-1] for t in tokens] != [w for w, _ in source]:
-            return {"status": "different reverse input"}
         marks = iter(map(marked, tokens))
         readings.append([next(marks) if HANZI.fullmatch(c) else c for c in text])
     for answer in reverse:
@@ -233,13 +252,13 @@ def decide(row: list[str], votes: Rows, known: Known) -> dict[str, object]:
         "hanzi": text,
         "readings": readings,
         "answers": sorted(reverse),
-        "pinyin": blind_input(row, "reverse"),
+        "pinyin": blind_input(row, "reverse", mixed),
         "ambiguous": [i for i, c in enumerate(text) if len(known.get(c, ())) > 1],
     }
 
 
 def report(
-    rows: Rows, streams: Iterable[Responses], output: Path, known: Known
+    rows: Rows, streams: Iterable[Responses], output: Path, known: Known, mixed: bool
 ) -> None:
     summary = Counter()
     results = []
@@ -247,11 +266,13 @@ def report(
         key = row[0]
         votes = [stream[key] for stream in streams if key in stream]
         decision = (
-            decide(row, votes, known) if len(votes) == 4 else {"status": "incomplete"}
+            decide(row, votes, known, mixed)
+            if len(votes) == 4
+            else {"status": "incomplete"}
         )
         summary[str(decision["status"])] += 1
         record = {
-            "source": f"Tatoeba/{key}",
+            "source": f"issue-3705/{key}" if row[1] == "spec" else f"Tatoeba/{key}",
             "owner": row[1],
             "transcriber": row[4],
             **decision,
@@ -268,6 +289,7 @@ def main() -> None:
     parser.add_argument("output", type=Path)
     parser.add_argument("cedict", type=Path)
     parser.add_argument("--offline", action="store_true")
+    parser.add_argument("--mixed", action="store_true")
     parser.add_argument("--jobs", type=int, default=8)
     args = parser.parse_args()
     rows = [line.split("\t") for line in args.queue.read_text().splitlines()]
@@ -279,7 +301,7 @@ def main() -> None:
         direction, replica, start = info
         group = rows[start : start + 96]
         random.Random(f"{direction}{replica}:{start}").shuffle(group)
-        return batch(args.output, direction, replica, group, args.offline)
+        return batch(args.output, direction, replica, group, args.offline, args.mixed)
 
     tasks = [
         (d, r, i) for i in range(0, len(rows), 96) for d in PROMPTS for r in range(2)
@@ -292,7 +314,9 @@ def main() -> None:
             }
             for (direction, replica, _), future in zip(tasks, futures, strict=True):
                 streams[direction, replica].update(future.result())
-            report(rows, streams.values(), args.output, dictionary(args.cedict))
+            report(
+                rows, streams.values(), args.output, dictionary(args.cedict), args.mixed
+            )
         finally:
             for future in futures:
                 future.cancel()

@@ -1,5 +1,59 @@
 # Mandarin benchmark
 
+## Frozen evaluation set
+
+Use [version 1](evaluation/v1/references.jsonl) for both directions.
+Each line has four independent Codex session IDs. The
+[attribution file](evaluation/v1/sources.tsv) follows the same order. Its
+columns contain the source ID, sentence owner, transcription contributor,
+and edge category. A hyphen marks rows outside the edge category.
+The source ID links a sentence to its original record at
+`https://tatoeba.org/en/sentences/show/ID`. The label `automatic` identifies
+an export transcription with no named contributor. The five `issue-3705`
+regressions come from [the project specification](https://github.com/LowkeyLab/bazel-repo/issues/3705#issuecomment-7684404997).
+
+The `Tatoeba` text uses the license and attribution terms in Candidate sources.
+Adaptations include selecting simplified forms, aligning syllables, marking
+tones, and recording alternative answers. The additional candidates come
+from the same December export. They include 4,224 sentences with common
+everyday vocabulary and 258 mixed-language sentences. Each automatic
+transcription serves as a cross-check after blind annotation.
+
+The selector drops duplicate unmarked inputs and Hanzi inputs that differ
+only in punctuation or spaces. It limits each input to 40 letters or digits.
+It reserves the five regressions and orders other candidates by the SHA-256
+digest of the source ID. Edge cases cover Latin text, names, and internal
+punctuation. Names come from a fixed list of people and places.
+
+For contrast pairs, the selector tries longer spans first. Each span occurs
+once per sentence and covers two to five Hanzi or unmarked syllables.
+Every accepted answer for a member must agree on that span. The other
+member must require a different answer. Both inputs include surrounding
+context. The selector uses a local input in at most four pairs. It fills the
+everyday category from the remaining sentences. Characters that occur only
+once in the selected set supply the hidden dictionary positions.
+
+Verify the snapshot and pinned dictionary from the repository root.
+
+```sh
+(cd mandarin/evaluation/v1 && sha256sum -c SHA256SUMS)
+(cd mandarin/data && sha256sum -c SHA256SUMS)
+bazel test //mandarin:frozen_test
+```
+
+To reproduce the selection from the archived decisions, use a new output
+directory. Keep all version 1 rows and their near duplicates out of training
+and validation. The verification records describe model agreement. They
+cannot rule out shared errors.
+
+```sh
+base="$HOME/Downloads/mandarin-3857"
+extra="$base/supplement"
+bazel run //mandarin:freeze -- "$base/replay" \
+  "$extra/regression/decisions.jsonl" "$extra/mixed/decisions.jsonl" \
+  "$base/sessions/distinct.jsonl" "$extra/additional/decisions.jsonl"
+```
+
 ## Candidate sources
 
 Contributors to [`Tatoeba`](https://tatoeba.org/) provide text and
@@ -63,15 +117,17 @@ An incomplete row needs another run. The verifier compares sets of complete
 answers in each direction. Any disagreement or uncertainty excludes the row.
 It checks the original transcription, character alignment, exact punctuation,
 and known dictionary readings. It applies the same checks to conversational
-and regional variants. This pass excludes mixed scripts and readings that
-would require different reverse inputs. Source text and attribution remain
+and regional variants. With `--mixed`, the verifier preserves Latin literals.
+Each forward reading must pass the dictionary checks. The reverse test uses
+the unmarked source reading even when another accepted forward reading has
+different syllables. Source text and attribution remain
 in the queue. Keep the license and attribution with derived data.
 
 Only rows with the `AI-verified` status qualify for selection. Store the two
 forward session IDs followed by the two reverse IDs in `sessions`. Keep
 the attribution and decision status in the audit file. Select distinct
 inputs, assign categories, identify contrast pairs, and mark hidden positions
-before scoring. Source additional candidates for any gaps, including
+before scoring. Keep both directions independent for
 mixed-language examples. Document permissions for all adaptations.
 
 Reserve both members of every pair and exclude all references and near

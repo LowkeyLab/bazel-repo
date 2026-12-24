@@ -25,3 +25,27 @@ def test_independent_agreement_checks_the_source_and_each_answer() -> None:
     assert decide(row, votes, {"行": {"xing2"}})["status"] == "dictionary conflict"
     assert decide([*row[:5], "yin2xing2"], votes, known)["status"] == "source mismatch"
     assert decide(row, [["a", "?"], *votes[1:]], known)["status"] == "uncertain"
+
+
+def test_directional_readings_and_literal_names() -> None:
+    from mandarin.verify import decide
+
+    row = ["1", "owner", "看着", "看着", "spec", "kan4 zhe5"]
+    votes = [
+        ["a", "kan4 zhe5|kan4 zhao2"],
+        ["b", "kan4 zhao2|kan4 zhe5"],
+        ["c", "看着|看这"],
+        ["d", "看着|看这"],
+    ]
+    assert decide(row, votes, {})["answers"] == ["看着", "看这"]
+    mixed = ["2", "owner", "我叫 Jack。", "我叫 Jack。", "automatic", "wo3 jiao4 Jack."]
+    assert blind_input(mixed, "reverse", True) == "wo jiao Jack。"
+    votes = [
+        ["a", "wo3 jiao4"],
+        ["b", "wo3 jiao4"],
+        ["c", "我叫 Jack。"],
+        ["d", "我叫 Jack。"],
+    ]
+    assert decide(mixed, votes, {}, True)["readings"] == [
+        ["wǒ", "jiào", " ", "J", "a", "c", "k", "。"]
+    ]

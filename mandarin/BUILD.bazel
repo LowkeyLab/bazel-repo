@@ -115,3 +115,20 @@ py_test(
         "@pypi//pytest",
     ],
 )
+
+py_binary(
+    name = "freeze",
+    srcs = ["freeze.py"],
+)
+
+py_test(
+    name = "frozen_test",
+    size = "small",
+    srcs = ["frozen_test.py"],
+    data = [
+        "evaluation/v1/SHA256SUMS",
+        "evaluation/v1/references.jsonl",
+        "evaluation/v1/sources.tsv",
+    ],
+    deps = ["@pypi//pytest"],
+)
