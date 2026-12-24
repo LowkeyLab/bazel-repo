@@ -3,14 +3,19 @@ from pathlib import Path
 from mandarin.verification.training import Row, build, replay
 
 
-def test_verified_contrast() -> None:
+def example_pair() -> tuple[list[str], list[str], list[str], dict[str, set[str]]]:
     proposals = ["银行|yin2 hang2|银航", "行走自如|xing2 zou3 zi4 ru2|形走自如"]
     forward = ["yin2 hang2", "xing2 zou3 zi4 ru2"]
     reverse = ["银行", "行走自如"]
+    return proposals, forward, reverse, {"航": {"hang2"}, "形": {"xing2"}}
+
+
+def test_verified_contrast() -> None:
+    proposals, forward, reverse, known = example_pair()
     rows, counts = build(
         proposals,
         [forward, forward, reverse, reverse],
-        {"航": {"hang2"}, "形": {"xing2"}},
+        known,
         [],
     )
     assert not counts
@@ -21,10 +26,7 @@ def test_verified_contrast() -> None:
 
 
 def test_reject_unsafe_pairs() -> None:
-    proposals = ["银行|yin2 hang2|银航", "行走自如|xing2 zou3 zi4 ru2|形走自如"]
-    forward = ["yin2 hang2", "xing2 zou3 zi4 ru2"]
-    reverse = ["银行", "行走自如"]
-    known = {"航": {"hang2"}, "形": {"xing2"}}
+    proposals, forward, reverse, known = example_pair()
 
     def rejects(
         reason: str,
@@ -80,3 +82,16 @@ def test_alternative_positives_and_repeated_pairs() -> None:
     assert counts == {"near duplicate": 2}
     assert len(rows) == 2
     assert set(rows[0]["answers"]) == {"他在银行", "她在银行"}
+
+
+def test_overlapping_readings_and_mixed_negatives() -> None:
+    proposals, forward, reverse, known = example_pair()
+    forward[0] = "yin2 hang2|yin2 xing2"
+    _, counts = build(proposals, [forward, forward, reverse, reverse], known, [])
+    assert counts == {"no contrast": 2}
+
+    proposals[0] = "银行|yin2 hang2|银B"
+    forward[0] = "yin2 hang2"
+    known["B"] = {"hang2"}
+    _, counts = build(proposals, [forward, forward, reverse, reverse], known, [])
+    assert counts["invalid negative"] == 1

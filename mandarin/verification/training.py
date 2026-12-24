@@ -8,12 +8,12 @@ from pathlib import Path
 from typing import Any
 
 from mandarin.verification.verify import (
-    Candidate,
-    dictionary,
-    Vote,
-    decide,
     HANZI,
     NUMBERED,
+    Candidate,
+    Vote,
+    decide,
+    dictionary,
 )
 
 type Row = dict[str, Any]
@@ -29,10 +29,15 @@ def signatures(row: Row) -> set[tuple[str, ...]]:
     }
 
 
+def parse_proposal(line: str) -> tuple[str, str, str]:
+    text, reading, negative = line.split("|")
+    return text, reading, negative
+
+
 def check(
     proposal: str, answers: list[str], known: Known, sessions: Sequence[str]
 ) -> Row:
-    text, reading, negative = proposal.split("|")
+    text, reading, negative = parse_proposal(proposal)
     tokens = reading.split()
     if (
         len(tokens) != len(text)
@@ -49,7 +54,9 @@ def check(
     if len(negative) != len(text) or len(changes) != 1 or negative in result["answers"]:
         return {"status": "invalid negative"}
     i = changes[0]
-    if not any(s[:-1] == tokens[i][:-1] for s in known.get(negative[i], ())):
+    if not HANZI.fullmatch(negative[i]) or not any(
+        s[:-1] == tokens[i][:-1] for s in known.get(negative[i], ())
+    ):
         return {"status": "invalid negative"}
     result["negative"] = negative
     return result
@@ -57,9 +64,10 @@ def check(
 
 def contrast(left: Row, right: Row) -> bool:
     return any(
-        a == b and x != y
-        for a, x in zip(left["hanzi"], left["readings"][0], strict=True)
-        for b, y in zip(right["hanzi"], right["readings"][0], strict=True)
+        a == b
+        and {r[i] for r in left["readings"]}.isdisjoint(r[j] for r in right["readings"])
+        for i, a in enumerate(left["hanzi"])
+        for j, b in enumerate(right["hanzi"])
     )
 
 
@@ -71,8 +79,8 @@ def build(
     sessions: Sequence[str] = ROLES,
 ) -> tuple[list[Row], Counter[str]]:
     examples = [
-        check(p, a, known, sessions)
-        for p, *a in zip(proposals, *transcripts, strict=True)
+        check(proposal, responses, known, sessions)
+        for proposal, *responses in zip(proposals, *transcripts, strict=True)
     ]
     blocked = set()
     for row in held:

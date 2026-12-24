@@ -4,7 +4,7 @@ import argparse
 import re
 from pathlib import Path
 
-from mandarin.verification.training import ROLES, replay
+from mandarin.verification.training import ROLES, parse_proposal, replay
 from mandarin.verification.verify import PROMPTS, annotate
 
 
@@ -27,7 +27,7 @@ def generate(directory: Path) -> None:
         forward = role.startswith("f")
         inputs = []
         for proposal in proposals:
-            text, reading, _ = proposal.split("|")
+            text, reading, _ = parse_proposal(proposal)
             inputs.append(text if forward else re.sub("[1-5]", "", reading))
         prompt = (
             PROMPTS["forward" if forward else "reverse"]
