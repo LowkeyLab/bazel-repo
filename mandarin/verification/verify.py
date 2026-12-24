@@ -11,10 +11,26 @@ from collections import Counter
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import NamedTuple
 
-type Rows = list[list[str]]
+
+class Candidate(NamedTuple):
+    key: str
+    owner: str
+    original: str
+    hanzi: str
+    transcriber: str
+    transcription: str
+
+
+class Vote(NamedTuple):
+    session: str
+    answer: str
+
+
+type Rows = list[Candidate]
 type Known = dict[str, set[str]]
-type Responses = dict[str, list[str]]
+type Responses = dict[str, Vote]
 
 HANZI = re.compile("[〇㐀-䶿一-鿿𠀀-𲎯]")
 NUMBERED = re.compile(r"([a-zü]+)([1-5])")
@@ -47,11 +63,11 @@ def syllables(text: str) -> list[tuple[str, str]]:
     return [(m[1], m[2]) for m in NUMBERED.finditer(normalized)]
 
 
-def blind_input(row: list[str], direction: str, mixed: bool = False) -> str:
-    text = row[3]
+def blind_input(row: Candidate, direction: str, mixed: bool = False) -> str:
+    text = row.hanzi
     if direction == "forward":
         return text
-    sounds = [s for s, _ in syllables(row[5])]
+    sounds = [s for s, _ in syllables(row.transcription)]
     if len(sounds) != len(HANZI.findall(text)):
         return " ".join(sounds) or "?"
     words = iter(sounds)
@@ -132,7 +148,7 @@ def batch(
             else "Copy literal Latin words unchanged. "
         )
     prompt = preamble + FORMAT + "\n".join(lines)
-    ids = [row[0] for row in rows]
+    ids = [row.key for row in rows]
     digest = hashlib.sha256(json.dumps([replica, ids, prompt]).encode()).hexdigest()
     path = directory / f"{direction}-{replica}-{digest}.json"
     if path.exists():
@@ -140,7 +156,7 @@ def batch(
         if set(saved) != set(ids) or len({s for s, _ in saved.values()}) != 1:
             raise ValueError(f"Invalid checkpoint {path}")
         return {
-            key: [required_text(saved[key][0]), required_text(saved[key][1])]
+            key: Vote(required_text(saved[key][0]), required_text(saved[key][1]))
             for key in ids
         }
     if offline:
@@ -158,7 +174,7 @@ def batch(
                 raise ValueError("Incomplete batch")
         except ValueError, subprocess.TimeoutExpired:
             continue
-        result = {key: [session, answers[i]] for i, key in enumerate(ids, 1)}
+        result = {key: Vote(session, answers[i]) for i, key in enumerate(ids, 1)}
         tmp = path.with_suffix(".tmp")
         tmp.write_text(json.dumps(result, ensure_ascii=False))
         tmp.replace(path)
@@ -199,9 +215,9 @@ def dictionary(path: Path) -> Known:
 
 
 def decide(
-    row: list[str], votes: Rows, known: Known, mixed: bool = False
+    row: Candidate, votes: list[Vote], known: Known, mixed: bool = False
 ) -> dict[str, object]:
-    text = row[3]
+    text = row.hanzi
     sessions = [session for session, _ in votes]
     if len(sessions) != 4 or len(set(sessions)) != 4 or not all(sessions):
         return {"status": "reused session"}
@@ -211,7 +227,7 @@ def decide(
     forward, other, reverse, another = alternatives
     if forward != other or reverse != another:
         return {"status": "disagreement"}
-    source = syllables(row[5])
+    source = syllables(row.transcription)
     if text not in reverse or " ".join(w + t for w, t in source) not in forward:
         return {"status": "source mismatch"}
     chars = HANZI.findall(text)
@@ -263,7 +279,7 @@ def report(
     summary = Counter()
     results = []
     for row in rows:
-        key = row[0]
+        key = row.key
         votes = [stream[key] for stream in streams if key in stream]
         decision = (
             decide(row, votes, known, mixed)
@@ -272,9 +288,9 @@ def report(
         )
         summary[str(decision["status"])] += 1
         record = {
-            "source": f"issue-3705/{key}" if row[1] == "spec" else f"Tatoeba/{key}",
-            "owner": row[1],
-            "transcriber": row[4],
+            "source": f"issue-3705/{key}" if row.owner == "spec" else f"Tatoeba/{key}",
+            "owner": row.owner,
+            "transcriber": row.transcriber,
             **decision,
         }
         results.append(json.dumps(record, ensure_ascii=False))
@@ -292,9 +308,12 @@ def main() -> None:
     parser.add_argument("--mixed", action="store_true")
     parser.add_argument("--jobs", type=int, default=8)
     args = parser.parse_args()
-    rows = [line.split("\t") for line in args.queue.read_text().splitlines()]
-    if any(len(row) != 6 for row in rows) or len({r[0] for r in rows}) != len(rows):
+    fields = [line.split("\t") for line in args.queue.read_text().splitlines()]
+    if any(len(row) != 6 for row in fields) or len({r[0] for r in fields}) != len(
+        fields
+    ):
         raise ValueError("Expected six columns and distinct IDs")
+    rows = [Candidate(*items) for items in fields]
     args.output.mkdir(parents=True, exist_ok=True)
 
     def task(info: tuple[str, int, int]) -> Responses:

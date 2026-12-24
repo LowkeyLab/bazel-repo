@@ -153,6 +153,17 @@ struct Prediction {
 }
 
 type Report = std::collections::BTreeMap<String, [usize; 2]>;
+const REGRESSIONS: [(&str, &str, &str); 5] = [
+    ("我想睡觉", "wo xiang shui jiao", "wǒ xiǎng shuì jiào"),
+    ("他睡着了", "ta shui zhao le", "tā shuì zháo le"),
+    (
+        "我今晚睡得着",
+        "wo jin wan shui de zhao",
+        "wǒ jīn wǎn shuì de zháo",
+    ),
+    ("觉得", "jue de", "jué de"),
+    ("看着", "kan zhe", "kàn zhe"),
+];
 
 fn record(report: &mut Report, key: String, correct: bool) {
     let counts = report.entry(key).or_default();
@@ -164,7 +175,7 @@ const fn group(count: usize) -> &'static str {
     if count == 1 { "unique" } else { "multiple" }
 }
 
-fn score(rows: &[Reference], data: &str) -> Result<Report> {
+fn parse_predictions(data: &str) -> Result<HashMap<String, Prediction>> {
     let mut predictions = HashMap::new();
     for line in data.lines() {
         let p: Prediction = serde_json::from_str(line)?;
@@ -173,6 +184,11 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
             "Duplicate prediction"
         );
     }
+    Ok(predictions)
+}
+
+fn score(rows: &[Reference], data: &str) -> Result<Report> {
+    let mut predictions = parse_predictions(data)?;
     let mut report = Report::new();
     let mut pairs = HashMap::new();
     for row in rows {
@@ -196,6 +212,19 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
         let reference = best(&p.reading);
         let top1 = p.ranked.first().is_some_and(|a| row.answers.contains(a));
         let top5 = p.ranked.iter().take(5).any(|a| row.answers.contains(a));
+        if REGRESSIONS.iter().any(|(hanzi, _, _)| *hanzi == row.hanzi) {
+            for (metric, hit) in [
+                ("tones", p.reading == *reference),
+                ("top1", top1),
+                ("top5", top5),
+            ] {
+                record(
+                    &mut report,
+                    format!("regression/{}/{metric}", row.hanzi),
+                    hit,
+                );
+            }
+        }
         for category in [row.category.name(), "all"] {
             for (i, ((actual, expected), c)) in p
                 .reading
@@ -308,17 +337,7 @@ fn check_coverage(rows: &[Reference]) -> Result<()> {
         rows.iter().any(|r| !r.hidden.is_empty()),
         "Missing hidden readings"
     );
-    for (hanzi, pinyin, reading) in [
-        ("我想睡觉", "wo xiang shui jiao", "wǒ xiǎng shuì jiào"),
-        ("他睡着了", "ta shui zhao le", "tā shuì zháo le"),
-        (
-            "我今晚睡得着",
-            "wo jin wan shui de zhao",
-            "wǒ jīn wǎn shuì de zháo",
-        ),
-        ("觉得", "jue de", "jué de"),
-        ("看着", "kan zhe", "kàn zhe"),
-    ] {
+    for (hanzi, pinyin, reading) in REGRESSIONS {
         ensure!(
             rows.iter().any(|r| r.hanzi == hanzi
                 && r.pinyin == pinyin
@@ -330,7 +349,13 @@ fn check_coverage(rows: &[Reference]) -> Result<()> {
 }
 
 fn main() -> Result<()> {
-    let mut args = std::env::args_os().skip(1);
+    run(
+        std::env::args_os().skip(1).map(std::path::PathBuf::from),
+        std::io::stdout(),
+    )
+}
+
+fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Write) -> Result<()> {
     let rows = read(
         &std::fs::read_to_string(args.next().context("Provide the reference file")?)?,
         [6000, 3000, 1000],
@@ -349,11 +374,7 @@ fn main() -> Result<()> {
         std::fs::read_to_string(path)?
     };
     let results = score(&rows, &predictions)?;
-    writeln!(
-        std::io::stdout(),
-        "{}",
-        serde_json::to_string_pretty(&results)?
-    )?;
+    writeln!(output, "{}", serde_json::to_string_pretty(&results)?)?;
     Ok(())
 }
 
@@ -362,6 +383,67 @@ mod tests {
     use googletest::prelude::{assert_that, eq};
 
     use super::read;
+    #[test]
+    fn dictionary_run_scores_every_regression_in_both_directions() -> anyhow::Result<()> {
+        let mut output = Vec::new();
+        super::run(
+            [
+                "mandarin/evaluation/v1/references.jsonl",
+                "mandarin/data/cedict.txt",
+                "mandarin/data/dict.txt",
+            ]
+            .into_iter()
+            .map(std::path::PathBuf::from),
+            &mut output,
+        )?;
+        let scores: super::Report = serde_json::from_slice(&output)?;
+        for sentence in ["我想睡觉", "他睡着了", "我今晚睡得着", "觉得", "看着"] {
+            for metric in ["tones", "top1", "top5"] {
+                assert_that!(scores[&format!("regression/{sentence}/{metric}")][1], eq(1));
+            }
+        }
+        Ok(())
+    }
+    #[test]
+    fn reports_a_missed_regression_even_when_aggregate_accuracy_passes() -> anyhow::Result<()> {
+        let rows = read(
+            &std::fs::read_to_string("mandarin/evaluation/v1/references.jsonl")?,
+            [6000, 3000, 1000],
+        )?;
+        super::check_coverage(&rows)?;
+        let mut predictions = String::new();
+        for row in &rows {
+            let mut reading = row.readings[0].clone();
+            let mut ranked = vec![row.hanzi.clone()];
+            if row.hanzi == "我想睡觉" {
+                reading[3] = "jué".to_owned();
+                ranked.clear();
+            }
+            predictions.push_str(
+                &serde_json::json!({
+                    "source":row.source, "reading":reading,"ranked":ranked,"masked":row.readings[0]
+                })
+                .to_string(),
+            );
+            predictions.push('\n');
+        }
+        let path =
+            std::path::PathBuf::from(std::env::var("TEST_TMPDIR")?).join("predictions.jsonl");
+        std::fs::write(&path, predictions)?;
+        let mut output = Vec::new();
+        super::run(
+            ["mandarin/evaluation/v1/references.jsonl".into(), path].into_iter(),
+            &mut output,
+        )?;
+        let scores: super::Report = serde_json::from_slice(&output)?;
+        let [correct, total] = scores["all/unique/top1"];
+        assert_that!(correct * 100 > total * 99, eq(true));
+        for metric in ["tones", "top1", "top5"] {
+            assert_that!(scores[&format!("regression/我想睡觉/{metric}")], eq([0, 1]));
+            assert_that!(scores[&format!("regression/他睡着了/{metric}")], eq([1, 1]));
+        }
+        Ok(())
+    }
 
     #[test]
     fn requires_independent_sessions_and_full_category_counts() {

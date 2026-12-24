@@ -2,9 +2,6 @@ load("@aspect_rules_ts//ts:defs.bzl", "ts_project")
 load("//tools/coverage:javascript.bzl", "js_test")
 load("//tools/coverage:rust.bzl", "rust_binary", "rust_library", "rust_test")
 
-# gazelle:ignore
-load("//tools/python:defs.bzl", "py_binary", "py_library", "py_test")
-
 rust_library(
     name = "mandarin",
     srcs = ["lib.rs"],
@@ -93,42 +90,16 @@ rust_binary(
 rust_test(
     name = "benchmark_test",
     crate = ":benchmark",
+    data = [
+        "data/cedict.txt",
+        "data/dict.txt",
+        "evaluation/v1/references.jsonl",
+    ],
     deps = ["@crates//:googletest"],
 )
 
-py_library(
-    name = "verification",
-    srcs = ["verify.py"],
-)
-
-py_binary(
-    name = "verify",
-    srcs = ["verify.py"],
-)
-
-py_test(
-    name = "verify_test",
-    size = "small",
-    srcs = ["verify_test.py"],
-    deps = [
-        ":verification",
-        "@pypi//pytest",
-    ],
-)
-
-py_binary(
-    name = "freeze",
-    srcs = ["freeze.py"],
-)
-
-py_test(
-    name = "frozen_test",
-    size = "small",
-    srcs = ["frozen_test.py"],
-    data = [
-        "evaluation/v1/SHA256SUMS",
-        "evaluation/v1/references.jsonl",
-        "evaluation/v1/sources.tsv",
-    ],
-    deps = ["@pypi//pytest"],
+# gazelle:ignore
+exports_files(
+    glob(["evaluation/v1/*"]),
+    visibility = ["//mandarin/verification:__pkg__"],
 )

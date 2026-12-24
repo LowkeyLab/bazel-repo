@@ -38,7 +38,7 @@ Verify the snapshot and pinned dictionary from the repository root.
 ```sh
 (cd mandarin/evaluation/v1 && sha256sum -c SHA256SUMS)
 (cd mandarin/data && sha256sum -c SHA256SUMS)
-bazel test //mandarin:frozen_test
+bazel test //mandarin/verification:frozen_test
 ```
 
 To reproduce the selection from the archived decisions, use a new output
@@ -49,7 +49,7 @@ cannot rule out shared errors.
 ```sh
 base="$HOME/Downloads/mandarin-3857"
 extra="$base/supplement"
-bazel run //mandarin:freeze -- "$base/replay" \
+bazel run //mandarin/verification:freeze -- "$base/replay" \
   "$extra/regression/decisions.jsonl" "$extra/mixed/decisions.jsonl" \
   "$base/sessions/distinct.jsonl" "$extra/additional/decisions.jsonl"
 ```
@@ -95,7 +95,7 @@ Use absolute paths. Each run can start many billed or quota-limited sessions.
 
 ```sh
 dir="$HOME/Downloads/mandarin-3857"
-bazel run //mandarin:verify -- "$dir/candidates.tsv" "$dir/sessions" \
+bazel run //mandarin/verification:verify -- "$dir/candidates.tsv" "$dir/sessions" \
   "$PWD/mandarin/data/cedict.txt" --jobs 8
 ```
 
@@ -175,6 +175,8 @@ from [the evaluation criteria](https://github.com/LowkeyLab/bazel-repo/issues/37
 
 Only Hanzi contribute to tone accuracy. A pair counts in its declared input
 direction. If either member has multiple answers, the pair belongs to that group.
+Check each mandatory example separately in the `regression/<sentence>/` results.
+The scorer reports exact forward readings and reverse matches at ranks 1 and 1–5.
 Each output value contains the correct count followed by the total.
 The scorer separates unique and multiple answers by direction. It uses
 the closest complete reading by character matches, with the last reference
