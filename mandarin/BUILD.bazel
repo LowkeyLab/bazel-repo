@@ -1,4 +1,3 @@
-# gazelle:ignore
 load("@aspect_rules_ts//ts:defs.bzl", "ts_project")
 load("//tools/coverage:javascript.bzl", "js_test")
 load("//tools/coverage:rust.bzl", "rust_binary", "rust_library", "rust_test")
@@ -74,4 +73,36 @@ js_test(
     exec_properties = {
         "container-image": "docker://mcr.microsoft.com/playwright@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579",
     },
+)
+
+rust_binary(
+    name = "benchmark",
+    srcs = ["benchmark.rs"],
+    edition = "2024",
+    deps = [
+        ":mandarin",
+        "@crates//:anyhow",
+        "@crates//:serde",
+        "@crates//:serde_json",
+    ],
+)
+
+rust_test(
+    name = "benchmark_test",
+    crate = ":benchmark",
+    data = [
+        "data/cedict.txt",
+        "data/dict.txt",
+        "evaluation/v1/references.jsonl",
+    ],
+    deps = ["@crates//:googletest"],
+)
+
+# gazelle:ignore
+exports_files(
+    glob([
+        "evaluation/v1/*",
+        "evaluation/inputs/*",
+    ]),
+    visibility = ["//mandarin/verification:__pkg__"],
 )

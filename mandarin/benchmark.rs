@@ -1,0 +1,540 @@
+use std::collections::{HashMap, HashSet};
+use std::io::Write;
+
+use anyhow::{Context, Result, ensure};
+use serde::Deserialize;
+
+#[derive(Clone, Copy, Deserialize, PartialEq)]
+#[serde(rename_all = "lowercase")]
+enum Category {
+    Everyday,
+    Context,
+    Edge,
+}
+
+impl Category {
+    const fn name(self) -> &'static str {
+        match self {
+            Self::Everyday => "everyday",
+            Self::Context => "context",
+            Self::Edge => "edge",
+        }
+    }
+}
+
+#[derive(Clone, Copy, Deserialize, PartialEq, Eq, Hash)]
+#[serde(rename_all = "lowercase")]
+enum Input {
+    Hanzi,
+    Pinyin,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Pair {
+    id: String,
+    input: Input,
+    local: String,
+}
+
+const fn is_hanzi(c: char) -> bool {
+    matches!(c,'㐀'..='䶿'|'一'..='鿿'|'〇'|'𠀀'..='𲎯')
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Reference {
+    source: String,
+    sessions: [String; 4],
+    category: Category,
+    hanzi: String,
+    readings: Vec<Vec<String>>,
+    pinyin: String,
+    answers: Vec<String>,
+    #[serde(default)]
+    ambiguous: Vec<usize>,
+    #[serde(default)]
+    hidden: Vec<usize>,
+    pair: Option<Pair>,
+}
+
+fn read(data: &str, counts: [usize; 3]) -> Result<Vec<Reference>> {
+    let mut rows = Vec::new();
+    let mut totals = [0; 3];
+    let mut pairs = HashMap::new();
+    let mut pair_ids = HashSet::new();
+    let mut sources = HashSet::new();
+    let mut inputs = HashSet::new();
+    let mut reverse = HashSet::new();
+    for (index, line) in data.lines().enumerate() {
+        let n = index + 1;
+        let row: Reference = serde_json::from_str(line).with_context(|| format!("line {n}"))?;
+        ensure!(
+            !row.source.trim().is_empty()
+                && row.sessions.iter().all(|s| !s.trim().is_empty())
+                && row
+                    .sessions
+                    .iter()
+                    .map(|s| s.trim())
+                    .collect::<HashSet<_>>()
+                    .len()
+                    == 4,
+            "Missing provenance or invalid verification sessions on line {n}"
+        );
+        ensure!(
+            sources.insert(row.source.clone())
+                && inputs.insert(row.hanzi.clone())
+                && reverse.insert(row.pinyin.clone()),
+            "Duplicate source or input on line {n}"
+        );
+        totals[row.category as usize] += 1;
+        ensure!(
+            (row.category == Category::Context) == row.pair.is_some(),
+            "Only context rows require pairs on line {n}"
+        );
+        if let Some(pair) = &row.pair {
+            let present = match pair.input {
+                Input::Hanzi => row.hanzi.contains(&pair.local),
+                Input::Pinyin => format!(" {} ", row.pinyin).contains(&format!(" {} ", pair.local)),
+            };
+            ensure!(
+                present && !pair.id.trim().is_empty() && !pair.local.trim().is_empty(),
+                "Invalid contrast on line {n}"
+            );
+            pair_ids.insert(pair.id.clone());
+            *pairs
+                .entry((pair.id.clone(), pair.input, pair.local.clone()))
+                .or_insert(0) += 1;
+        }
+        let size = row.hanzi.chars().count();
+        ensure!(
+            !row.hanzi.trim().is_empty()
+                && !row.pinyin.trim().is_empty()
+                && row.answers.contains(&row.hanzi)
+                && row.answers.iter().all(|a| !a.trim().is_empty())
+                && !row.readings.is_empty()
+                && row
+                    .readings
+                    .iter()
+                    .all(|r| r.len() == size && r.iter().all(|v| !v.is_empty())),
+            "Invalid references on line {n}"
+        );
+        ensure!(
+            row.readings.iter().collect::<HashSet<_>>().len() == row.readings.len()
+                && row.answers.iter().collect::<HashSet<_>>().len() == row.answers.len(),
+            "Duplicate alternative on line {n}"
+        );
+        for positions in [&row.ambiguous, &row.hidden] {
+            ensure!(
+                positions
+                    .iter()
+                    .all(|&i| row.hanzi.chars().nth(i).is_some_and(is_hanzi))
+                    && positions.iter().collect::<HashSet<_>>().len() == positions.len(),
+                "Invalid positions on line {n}"
+            );
+        }
+        rows.push(row);
+    }
+    ensure!(totals == counts, "Expected {counts:?}, found {totals:?}");
+    ensure!(
+        pair_ids.len() == pairs.len() && pairs.values().all(|&count| count == 2),
+        "Each pair requires two members"
+    );
+    Ok(rows)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Prediction {
+    source: String,
+    reading: Vec<String>,
+    ranked: Vec<String>,
+    masked: Option<Vec<String>>,
+}
+
+type Report = std::collections::BTreeMap<String, [usize; 2]>;
+const REGRESSIONS: [(&str, &str, &str); 5] = [
+    ("我想睡觉", "wo xiang shui jiao", "wǒ xiǎng shuì jiào"),
+    ("他睡着了", "ta shui zhao le", "tā shuì zháo le"),
+    (
+        "我今晚睡得着",
+        "wo jin wan shui de zhao",
+        "wǒ jīn wǎn shuì de zháo",
+    ),
+    ("觉得", "jue de", "jué de"),
+    ("看着", "kan zhe", "kàn zhe"),
+];
+
+fn record(report: &mut Report, key: String, correct: bool) {
+    let counts = report.entry(key).or_default();
+    counts[0] += usize::from(correct);
+    counts[1] += 1;
+}
+
+const fn group(count: usize) -> &'static str {
+    if count == 1 { "unique" } else { "multiple" }
+}
+
+fn parse_predictions(data: &str) -> Result<HashMap<String, Prediction>> {
+    let mut predictions = HashMap::new();
+    for line in data.lines() {
+        let p: Prediction = serde_json::from_str(line)?;
+        ensure!(
+            predictions.insert(p.source.clone(), p).is_none(),
+            "Duplicate prediction"
+        );
+    }
+    Ok(predictions)
+}
+
+fn tone_errors(row: &Reference, actual: &[String], expected: &[String]) -> usize {
+    row.hanzi
+        .chars()
+        .zip(actual.iter().zip(expected))
+        .filter(|(c, (a, b))| is_hanzi(*c) && a != b)
+        .count()
+}
+
+fn best_reading<'a>(row: &'a Reference, values: &[String]) -> &'a [String] {
+    row.readings
+        .iter()
+        .rev()
+        .min_by_key(|r| tone_errors(row, values, r))
+        .expect("validated readings")
+}
+
+fn score(rows: &[Reference], data: &str) -> Result<Report> {
+    let mut predictions = parse_predictions(data)?;
+    let mut report = Report::new();
+    let mut pairs = HashMap::new();
+    for row in rows {
+        let p = predictions
+            .remove(&row.source)
+            .with_context(|| format!("Missing prediction for {}", row.source))?;
+        let size = row.hanzi.chars().count();
+        ensure!(
+            p.reading.len() == size,
+            "Misaligned prediction for {}",
+            row.source
+        );
+        let forward = group(row.readings.len());
+        let reverse = group(row.answers.len());
+        let reference = best_reading(row, &p.reading);
+        let tones_correct = tone_errors(row, &p.reading, reference) == 0;
+        let top1 = p.ranked.first().is_some_and(|a| row.answers.contains(a));
+        let top5 = p.ranked.iter().take(5).any(|a| row.answers.contains(a));
+        if REGRESSIONS.iter().any(|(hanzi, _, _)| *hanzi == row.hanzi) {
+            for (metric, hit) in [("tones", tones_correct), ("top1", top1), ("top5", top5)] {
+                record(
+                    &mut report,
+                    format!("regression/{}/{metric}", row.hanzi),
+                    hit,
+                );
+            }
+        }
+        for category in [row.category.name(), "all"] {
+            for (i, ((actual, expected), c)) in p
+                .reading
+                .iter()
+                .zip(reference)
+                .zip(row.hanzi.chars())
+                .enumerate()
+            {
+                if !is_hanzi(c) {
+                    continue;
+                }
+                record(
+                    &mut report,
+                    format!("{category}/{forward}/tones"),
+                    actual == expected,
+                );
+                if row.ambiguous.contains(&i) {
+                    record(
+                        &mut report,
+                        format!("{category}/{forward}/ambiguous"),
+                        actual == expected,
+                    );
+                }
+            }
+            if !row.hidden.is_empty() {
+                let masked = p.masked.as_ref().context("Missing masked prediction")?;
+                ensure!(masked.len() == size, "Misaligned masked prediction");
+                let expected = best_reading(row, masked);
+                for &i in &row.hidden {
+                    record(
+                        &mut report,
+                        format!("{category}/{forward}/hidden"),
+                        masked[i] == expected[i],
+                    );
+                }
+            }
+            record(&mut report, format!("{category}/{reverse}/top1"), top1);
+            record(&mut report, format!("{category}/{reverse}/top5"), top5);
+        }
+        if let Some(pair) = &row.pair {
+            let mut include = |metric, correct: bool, count: usize| {
+                let (both, alternatives) = pairs.entry((&pair.id, metric)).or_insert((true, 1));
+                *both &= correct;
+                *alternatives = (*alternatives).max(count);
+            };
+            match pair.input {
+                Input::Hanzi => include("tones", tones_correct, row.readings.len()),
+                Input::Pinyin => {
+                    include("top1", top1, row.answers.len());
+                    include("top5", top5, row.answers.len());
+                }
+            }
+        }
+    }
+    ensure!(predictions.is_empty(), "Unexpected predictions");
+    for ((_, metric), (both, count)) in pairs {
+        record(
+            &mut report,
+            format!("pairs/{}/{metric}", group(count)),
+            both,
+        );
+    }
+    Ok(report)
+}
+
+fn baseline(rows: &[Reference], cedict: &str, counts: &str) -> Result<String> {
+    let hidden: HashSet<char> = rows
+        .iter()
+        .flat_map(|row| {
+            row.hanzi
+                .chars()
+                .enumerate()
+                .filter_map(|(i, c)| row.hidden.contains(&i).then_some(c))
+        })
+        .collect();
+    let filtered = cedict
+        .lines()
+        .filter(|line| {
+            !line
+                .split_whitespace()
+                .nth(1)
+                .is_some_and(|word| word.chars().any(|c| hidden.contains(&c)))
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    let dictionary = mandarin::Dictionary::new(cedict, counts);
+    let masked = mandarin::Dictionary::new(&filtered, counts);
+    let mut output = Vec::new();
+    for row in rows {
+        serde_json::to_writer(
+            &mut output,
+            &serde_json::json!({
+                "source":row.source,
+                "reading":dictionary.convert(&row.hanzi),
+                "ranked":dictionary.reverse(&row.pinyin),
+                "masked":masked.convert(&row.hanzi),
+            }),
+        )?;
+        output.push(b'\n');
+    }
+    Ok(String::from_utf8(output)?)
+}
+
+fn check_coverage(rows: &[Reference]) -> Result<()> {
+    ensure!(
+        rows.iter().any(|r| !r.ambiguous.is_empty()),
+        "Missing ambiguous readings"
+    );
+    ensure!(
+        rows.iter().any(|r| !r.hidden.is_empty()),
+        "Missing hidden readings"
+    );
+    for (hanzi, pinyin, reading) in REGRESSIONS {
+        ensure!(
+            rows.iter().any(|r| r.hanzi == hanzi
+                && r.pinyin == pinyin
+                && r.readings.iter().any(|a| a.join(" ") == reading)),
+            "Missing regression for {hanzi}"
+        );
+    }
+    Ok(())
+}
+
+fn main() -> Result<()> {
+    run(
+        std::env::args_os().skip(1).map(std::path::PathBuf::from),
+        std::io::stdout(),
+    )
+}
+
+fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Write) -> Result<()> {
+    let rows = read(
+        &std::fs::read_to_string(args.next().context("Provide the reference file")?)?,
+        [6000, 3000, 1000],
+    )?;
+    check_coverage(&rows)?;
+    let path = args
+        .next()
+        .context("Provide predictions or dictionary and counts")?;
+    let predictions = if let Some(counts) = args.next() {
+        baseline(
+            &rows,
+            &std::fs::read_to_string(path)?,
+            &std::fs::read_to_string(counts)?,
+        )?
+    } else {
+        std::fs::read_to_string(path)?
+    };
+    let results = score(&rows, &predictions)?;
+    writeln!(output, "{}", serde_json::to_string_pretty(&results)?)?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use googletest::prelude::{assert_that, eq};
+
+    use super::read;
+    #[test]
+    fn dictionary_run_scores_every_regression_in_both_directions() -> anyhow::Result<()> {
+        let mut output = Vec::new();
+        super::run(
+            [
+                "mandarin/evaluation/v1/references.jsonl",
+                "mandarin/data/cedict.txt",
+                "mandarin/data/dict.txt",
+            ]
+            .into_iter()
+            .map(std::path::PathBuf::from),
+            &mut output,
+        )?;
+        let scores: super::Report = serde_json::from_slice(&output)?;
+        for sentence in ["我想睡觉", "他睡着了", "我今晚睡得着", "觉得", "看着"] {
+            for metric in ["tones", "top1", "top5"] {
+                assert_that!(scores[&format!("regression/{sentence}/{metric}")][1], eq(1));
+            }
+        }
+        Ok(())
+    }
+    #[test]
+    fn reports_a_missed_regression_even_when_aggregate_accuracy_passes() -> anyhow::Result<()> {
+        let rows = read(
+            &std::fs::read_to_string("mandarin/evaluation/v1/references.jsonl")?,
+            [6000, 3000, 1000],
+        )?;
+        super::check_coverage(&rows)?;
+        let mut predictions = String::new();
+        for row in &rows {
+            let mut reading = row.readings[0].clone();
+            let mut ranked = vec![row.hanzi.clone()];
+            if row.hanzi == "我想睡觉" {
+                reading[3] = "jué".to_owned();
+                ranked.clear();
+            }
+            predictions.push_str(
+                &serde_json::json!({
+                    "source":row.source, "reading":reading,"ranked":ranked,"masked":row.readings[0]
+                })
+                .to_string(),
+            );
+            predictions.push('\n');
+        }
+        let path =
+            std::path::PathBuf::from(std::env::var("TEST_TMPDIR")?).join("predictions.jsonl");
+        std::fs::write(&path, predictions)?;
+        let mut output = Vec::new();
+        super::run(
+            ["mandarin/evaluation/v1/references.jsonl".into(), path].into_iter(),
+            &mut output,
+        )?;
+        let scores: super::Report = serde_json::from_slice(&output)?;
+        let [correct, total] = scores["all/unique/top1"];
+        assert_that!(correct * 100 > total * 99, eq(true));
+        for metric in ["tones", "top1", "top5"] {
+            assert_that!(scores[&format!("regression/我想睡觉/{metric}")], eq([0, 1]));
+            assert_that!(scores[&format!("regression/他睡着了/{metric}")], eq([1, 1]));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn requires_independent_sessions_and_full_category_counts() {
+        let row = r#"{"source":"Tatoeba/2","sessions":["f1","f2","r1","r2"],"category":"everyday","hanzi":"我","readings":[["wǒ"]],"pinyin":"wo","answers":["我"]}"#;
+        assert_that!(read(row, [1, 0, 0]).is_ok(), eq(true));
+        assert_that!(read(&row.replace("r2", "r1"), [1, 0, 0]).is_err(), eq(true));
+        assert_that!(read(row, [6000, 3000, 1000]).is_err(), eq(true));
+    }
+
+    #[test]
+    fn last_reading_wins_ties_even_when_punctuation_matches_the_first() -> anyhow::Result<()> {
+        let rows = read(
+            r#"{"source":"1","sessions":["f1","f2","r1","r2"],"category":"edge","hanzi":"你好！","readings":[["nǐ","hǎo","！"],["ní","hào","!"]],"pinyin":"ni hao!","answers":["你好！"],"ambiguous":[0],"hidden":[1]}"#,
+            [0, 0, 1],
+        )?;
+        let results = super::score(
+            &rows,
+            r#"{"source":"1","reading":["ní","hǎo","！"],"ranked":["你好！"],"masked":["ní","hǎo","！"]}"#,
+        )?;
+        assert_that!(results["edge/multiple/ambiguous"], eq([1, 1]));
+        assert_that!(results["edge/multiple/hidden"], eq([0, 1]));
+        Ok(())
+    }
+
+    #[test]
+    fn scores_complete_pairs_and_keeps_rank_and_tone_errors_separate() -> anyhow::Result<()> {
+        let rows = read(
+            r#"{"source":"1","sessions":["f1","f2","r1","r2"],"category":"context","hanzi":"银行。","readings":[["yín","háng","。"]],"pinyin":"yin hang。","answers":["银行。"],"pair":{"id":"1","input":"hanzi","local":"行"},"ambiguous":[1],"hidden":[1]}
+{"source":"2","sessions":["f1","f2","r1","r2"],"category":"context","hanzi":"行走","readings":[["xíng","zǒu"]],"pinyin":"xing zou","answers":["行走"],"pair":{"id":"1","input":"hanzi","local":"行"},"ambiguous":[0]}
+{"source":"3","sessions":["f1","f2","r1","r2"],"category":"edge","hanzi":"他!","readings":[["tā","!"]],"pinyin":"ta!","answers":["他!","她!"]}"#,
+            [0, 2, 1],
+        )?;
+        let data = r#"{"source":"1","reading":["yín","hǎng","!"],"ranked":["a","b","c","d","银行。"],"masked":["yín","行","。"]}
+{"source":"2","reading":["xíng","zǒu"],"ranked":["行走"]}
+{"source":"3","reading":["tá","!"],"ranked":["她!"]}"#;
+        let results = super::score(&rows, data)?;
+        let corrected = super::score(&rows, &data.replace("hǎng", "háng"))?;
+        assert_that!(corrected["pairs/unique/tones"], eq([1, 1]));
+        let get = |metric: &str| results[metric];
+        assert_that!(get("context/unique/tones"), eq([3, 4]));
+        assert_that!(get("context/unique/ambiguous"), eq([1, 2]));
+        assert_that!(get("context/unique/hidden"), eq([0, 1]));
+        assert_that!(get("context/unique/top1"), eq([1, 2]));
+        assert_that!(get("edge/multiple/top1"), eq([1, 1]));
+        assert_that!(get("pairs/unique/tones"), eq([0, 1]));
+        assert_that!(get("edge/unique/tones"), eq([0, 1]));
+        assert_that!(results.contains_key("pairs/unique/top1"), eq(false));
+        assert_that!(get("context/unique/top5"), eq([2, 2]));
+        Ok(())
+    }
+
+    #[test]
+    fn reverse_pair_requires_both_sentences_in_the_first_five() -> anyhow::Result<()> {
+        let rows = read(
+            r#"{"source":"1","sessions":["f1","f2","r1","r2"],"category":"context","hanzi":"是我","readings":[["shì","wǒ"]],"pinyin":"shi wo","answers":["是我"],"pair":{"id":"1","input":"pinyin","local":"shi"}}
+{"source":"2","sessions":["f1","f2","r1","r2"],"category":"context","hanzi":"十个","readings":[["shí","gè"]],"pinyin":"shi ge","answers":["十个"],"pair":{"id":"1","input":"pinyin","local":"shi"}}"#,
+            [0, 2, 0],
+        )?;
+        let data = r#"{"source":"1","reading":["shì","wǒ"],"ranked":["是我"]}
+{"source":"2","reading":["shí","gè"],"ranked":["a","b","c","d","十个"]}"#;
+        let results = super::score(&rows, data)?;
+        assert_that!(results["pairs/unique/top1"], eq([0, 1]));
+        assert_that!(results["pairs/unique/top5"], eq([1, 1]));
+        let sixth = super::score(&rows, &data.replace("\"d\"", "\"d\",\"e\""))?;
+        assert_that!(sixth["pairs/unique/top5"], eq([0, 1]));
+        Ok(())
+    }
+
+    #[test]
+    fn baseline_hides_both_character_and_phrase_entries() -> anyhow::Result<()> {
+        let rows = read(
+            r#"{"source":"1","sessions":["f1","f2","r1","r2"],"category":"everyday","hanzi":"银行","readings":[["yín","háng"]],"pinyin":"yin hang","answers":["银行"],"hidden":[1]}"#,
+            [1, 0, 0],
+        )?;
+        assert_that!(super::check_coverage(&rows).is_err(), eq(true));
+        let predictions = super::baseline(
+            &rows,
+            "銀 银 [yin2]\n行 行 [hang2]\n銀行 银行 [yin2 hang2]",
+            "银行 100",
+        )?;
+        let results = super::score(&rows, &predictions)?;
+        assert_that!(results["all/unique/tones"], eq([2, 2]));
+        assert_that!(results["all/unique/hidden"], eq([0, 1]));
+        assert_that!(results["all/unique/top1"], eq([1, 1]));
+        Ok(())
+    }
+}

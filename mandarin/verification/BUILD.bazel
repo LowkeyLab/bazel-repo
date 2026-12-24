@@ -1,0 +1,40 @@
+load("//tools/python:defs.bzl", "py_binary", "py_test")
+
+# gazelle:python_generation_mode file
+
+py_binary(
+    name = "freeze",
+    srcs = ["freeze.py"],
+    visibility = ["//:__subpackages__"],
+)
+
+py_binary(
+    name = "verify",
+    srcs = ["verify.py"],
+    visibility = ["//:__subpackages__"],
+)
+
+py_test(
+    name = "frozen_test",
+    srcs = ["frozen_test.py"],
+    data = [
+        "//mandarin:evaluation/inputs/SHA256SUMS",
+        "//mandarin:evaluation/inputs/additional.jsonl.gz",
+        "//mandarin:evaluation/inputs/distinct.jsonl.gz",
+        "//mandarin:evaluation/inputs/mixed.jsonl.gz",
+        "//mandarin:evaluation/inputs/regression.jsonl.gz",
+        "//mandarin:evaluation/v1/SHA256SUMS",
+        "//mandarin:evaluation/v1/references.jsonl",
+        "//mandarin:evaluation/v1/sources.tsv",
+    ],  # keep
+    deps = [":freeze"],
+)
+
+py_test(
+    name = "verify_test",
+    srcs = ["verify_test.py"],
+    deps = [
+        ":verify",
+        "@pypi//pytest",
+    ],
+)
