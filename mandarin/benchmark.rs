@@ -360,8 +360,17 @@ fn check_coverage(rows: &[Reference]) -> Result<()> {
     Ok(())
 }
 
-const fn needs_review([correct, total]: [usize; 2]) -> bool {
-    correct * 10 > total * 9
+fn warn_if_unreachable(
+    [correct, total]: [usize; 2],
+    mut diagnostics: impl Write,
+) -> std::io::Result<()> {
+    if correct * 10 > total * 9 {
+        writeln!(
+            diagnostics,
+            "Review the baseline. Unique reverse rank-one accuracy exceeds 90%. A gain of 10 percentage points would exceed 100%."
+        )?;
+    }
+    Ok(())
 }
 
 fn main() -> Result<()> {
@@ -392,15 +401,9 @@ fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Writ
     };
     let results = score(&rows, &predictions)?;
     if counts_path.is_some()
-        && results
-            .get("all/unique/top1")
-            .copied()
-            .is_some_and(needs_review)
+        && let Some(&counts) = results.get("all/unique/top1")
     {
-        writeln!(
-            std::io::stderr(),
-            "Review the baseline. Unique reverse rank-one accuracy exceeds 90%. A gain of 10 percentage points would exceed 100%."
-        )?;
+        warn_if_unreachable(counts, std::io::stderr())?;
     }
     writeln!(output, "{}", serde_json::to_string_pretty(&results)?)?;
     Ok(())
@@ -412,9 +415,17 @@ mod tests {
 
     use super::read;
     #[test]
-    fn only_baselines_above_ninety_percent_need_review() {
-        assert_that!(super::needs_review([9, 10]), eq(false));
-        assert_that!(super::needs_review([901, 1000]), eq(true));
+    fn only_baselines_above_ninety_percent_need_review() -> anyhow::Result<()> {
+        let mut warning = Vec::new();
+        super::warn_if_unreachable([9, 10], &mut warning)?;
+        assert_that!(warning.is_empty(), eq(true));
+        super::warn_if_unreachable([901, 1000], &mut warning)?;
+        assert_that!(
+            String::from_utf8(warning)?
+                .contains("A gain of 10 percentage points would exceed 100%."),
+            eq(true)
+        );
+        Ok(())
     }
     #[test]
     fn dictionary_run_scores_every_regression_in_both_directions() -> anyhow::Result<()> {
