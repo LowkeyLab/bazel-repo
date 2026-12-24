@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/bazelbuild/rules_go/go/tools/bzltestutil"
+	"github.com/stretchr/testify/require"
 )
 
 func TestCollectorChild(t *testing.T) {
@@ -55,17 +56,19 @@ func TestCollectorValidatesRequiredOutput(t *testing.T) {
 			}
 			if tc.name == "measured_lines" {
 				files, err := filepath.Glob(filepath.Join(directory, "go_coverage.*.dat"))
-				if err != nil || len(files) != 1 {
-					t.Fatalf("collector reports = %v: %v", files, err)
-				}
-				report, err := os.ReadFile(files[0])
-				if err != nil {
-					t.Fatal(err)
-				}
-				for _, record := range []string{"SF:fixture.go\n", "DA:3,7\n", "DA:4,7\n", "DA:5,7\n"} {
-					if !strings.Contains(string(report), record) {
-						t.Fatalf("missing %q in %s", record, report)
+				require.NoError(t, err)
+				// An instrumented child also writes its own process coverage.
+				var reports []string
+				for _, file := range files {
+					data, err := os.ReadFile(file)
+					require.NoError(t, err)
+					if strings.Contains(string(data), "SF:fixture.go\n") {
+						reports = append(reports, string(data))
 					}
+				}
+				require.Len(t, reports, 1, "fixture reports in %v", files)
+				for _, record := range []string{"DA:3,7\n", "DA:4,7\n", "DA:5,7\n"} {
+					require.Contains(t, reports[0], record)
 				}
 			}
 		})
