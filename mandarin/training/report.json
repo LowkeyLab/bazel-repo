@@ -1,0 +1,9 @@
+{
+  "accepted": 20,
+  "generator": "/root/generate",
+  "rejected": {
+    "disagreement": 1,
+    "incomplete pair": 1,
+    "no contrast": 2
+  }
+}

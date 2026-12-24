@@ -1,4 +1,4 @@
-load("//tools/python:defs.bzl", "py_binary", "py_test")
+load("//tools/python:defs.bzl", "py_binary", "py_library", "py_test")
 
 # gazelle:python_generation_mode file
 
@@ -36,5 +36,45 @@ py_test(
     deps = [
         ":verify",
         "@pypi//pytest",
+    ],
+)
+
+py_library(
+    name = "training",
+    srcs = ["training.py"],
+    visibility = ["//:__subpackages__"],
+    deps = [":verify"],
+)
+
+py_test(
+    name = "training_test",
+    srcs = ["training_test.py"],
+    data = [
+        "//mandarin:data/cedict.txt",
+        "//mandarin:evaluation/v1/references.jsonl",
+        "//mandarin:training/f1.txt",
+        "//mandarin:training/f2.txt",
+        "//mandarin:training/r1.txt",
+        "//mandarin:training/r2.txt",
+        "//mandarin:training/report.json",
+        "//mandarin:training/sessions.txt",
+        "//mandarin:training/source.txt",
+        "//mandarin:training/train.jsonl",
+        "//mandarin:training/validation.jsonl",
+    ],  # keep
+    deps = [
+        ":generate",
+        ":training",
+        "@pypi//pytest",
+    ],
+)
+
+py_binary(
+    name = "generate",
+    srcs = ["generate.py"],
+    visibility = ["//:__subpackages__"],
+    deps = [
+        ":training",
+        ":verify",
     ],
 )

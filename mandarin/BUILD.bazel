@@ -104,6 +104,8 @@ exports_files(
     glob([
         "evaluation/v1/*",
         "evaluation/inputs/*",
+        "data/cedict.txt",
+        "training/*",
     ]),
     visibility = ["//mandarin/verification:__pkg__"],
 )
