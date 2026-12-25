@@ -795,7 +795,7 @@ dependencies = [
  "log",
  "nonmax",
  "slotmap",
- "smallvec",
+ "smallvec 1.16.4",
  "thiserror 2.0.24",
  "variadics_please",
 ]
@@ -933,7 +933,7 @@ dependencies = [
  "glam",
  "indexmap 2.14.2",
  "serde",
- "smallvec",
+ "smallvec 1.16.4",
  "thiserror 2.0.24",
  "variadics_please",
 ]
@@ -1496,7 +1496,7 @@ version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1a2b34126159980f92da2a08bdec0694fd80fb5eb9e48aff25d20a0d8dfa710d"
 dependencies = [
- "smallvec",
+ "smallvec 1.16.4",
 ]
 
 [[package]]
@@ -2763,7 +2763,7 @@ dependencies = [
  "gix-worktree-stream",
  "gix-zlib",
  "nonempty",
- "smallvec",
+ "smallvec 1.16.4",
  "thiserror 2.0.24",
 ]
 
@@ -2790,7 +2790,7 @@ dependencies = [
  "gix-path",
  "gix-quote",
  "gix-trace",
- "smallvec",
+ "smallvec 1.16.4",
  "thiserror 2.0.24",
  "unicode-bom",
 ]
@@ -2853,7 +2853,7 @@ dependencies = [
  "gix-ref",
  "gix-sec",
  "gix-utils",
- "smallvec",
+ "smallvec 1.16.4",
  "thiserror 2.0.24",
  "unicode-bom",
 ]
@@ -2974,7 +2974,7 @@ dependencies = [
  "gix-quote",
  "gix-trace",
  "gix-utils",
- "smallvec",
+ "smallvec 1.16.4",
  "thiserror 2.0.24",
 ]
 
@@ -3063,7 +3063,7 @@ dependencies = [
  "libc",
  "memmap2",
  "rustix",
- "smallvec",
+ "smallvec 1.16.4",
  "thiserror 2.0.24",
 ]
 
@@ -3132,7 +3132,7 @@ dependencies = [
  "gix-utils",
  "gix-validate",
  "itoa",
- "smallvec",
+ "smallvec 1.16.4",
  "thiserror 2.0.24",
 ]
 
@@ -3177,7 +3177,7 @@ dependencies = [
  "gix-zlib",
  "memmap2",
  "parking_lot",
- "smallvec",
+ "smallvec 1.16.4",
  "thiserror 2.0.24",
  "uluru",
 ]
@@ -3300,7 +3300,7 @@ dependencies = [
  "bstr",
  "gix-hash",
  "gix-validate",
- "smallvec",
+ "smallvec 1.16.4",
  "thiserror 2.0.24",
 ]
 
@@ -3335,7 +3335,7 @@ dependencies = [
  "gix-hash",
  "gix-hashtable",
  "gix-object",
- "smallvec",
+ "smallvec 1.16.4",
  "thiserror 2.0.24",
 ]
 
@@ -3428,7 +3428,7 @@ dependencies = [
  "gix-hashtable",
  "gix-object",
  "gix-revwalk",
- "smallvec",
+ "smallvec 1.16.4",
  "thiserror 2.0.24",
 ]
 
@@ -3843,7 +3843,7 @@ dependencies = [
  "httpdate",
  "itoa",
  "pin-project-lite",
- "smallvec",
+ "smallvec 1.16.4",
  "tokio",
  "want",
 ]
@@ -4033,7 +4033,7 @@ dependencies = [
  "icu_normalizer_data",
  "icu_properties",
  "icu_provider",
- "smallvec",
+ "smallvec 1.16.4",
  "zerovec",
 ]
 
@@ -4092,7 +4092,7 @@ dependencies = [
  "icu_provider",
  "icu_segmenter_data",
  "potential_utf",
- "smallvec",
+ "smallvec 1.16.4",
  "utf8_iter",
  "zerotrie",
  "zerovec",
@@ -4126,7 +4126,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3b0875f23caa03898994f6ddc501886a45c7d3d62d04d2d90788d47be1b1e4de"
 dependencies = [
  "idna_adapter",
- "smallvec",
+ "smallvec 1.16.4",
  "utf8_iter",
 ]
 
@@ -4594,6 +4594,16 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
+name = "libloading"
+version = "0.8.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d7c4b02199fee7c5d21a5ae7d8cfa79a6ef5bb2fc834d6e9058e89c825efdc55"
+dependencies = [
+ "cfg-if",
+ "windows-link 0.2.1",
+]
+
+[[package]]
 name = "libm"
 version = "0.2.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4682,6 +4692,16 @@ name = "matchit"
 version = "0.9.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8863b587001c1b9a8a4e36008cebc6b3612cb1226fe2de94858e06092687b608"
+
+[[package]]
+name = "matrixmultiply"
+version = "0.3.11"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3f607c237553f086e7043417a51df26b2eb899d3caff94e6a67592ff992fedc7"
+dependencies = [
+ "autocfg",
+ "rawpointer",
+]
 
 [[package]]
 name = "maybe-owned"
@@ -4835,6 +4855,21 @@ name = "mutants"
 version = "0.0.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "bc0287524726960e07b119cebd01678f852f147742ae0d925e6a520dca956126"
+
+[[package]]
+name = "ndarray"
+version = "0.16.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "882ed72dce9365842bf196bdeedf5055305f11fc8c03dee7bb0194a6cad34841"
+dependencies = [
+ "matrixmultiply",
+ "num-complex",
+ "num-integer",
+ "num-traits",
+ "portable-atomic",
+ "portable-atomic-util",
+ "rawpointer",
+]
 
 [[package]]
 name = "ndk"
@@ -5148,6 +5183,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "ort"
+version = "2.0.0-rc.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1fa7e49bd669d32d7bc2a15ec540a527e7764aec722a45467814005725bcd721"
+dependencies = [
+ "libloading",
+ "ndarray",
+ "ort-sys",
+ "smallvec 2.0.0-alpha.10",
+ "tracing",
+]
+
+[[package]]
+name = "ort-sys"
+version = "2.0.0-rc.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e2aba9f5c7c479925205799216e7e5d07cc1d4fa76ea8058c60a9a30f6a4e890"
+dependencies = [
+ "pkg-config",
+]
+
+[[package]]
 name = "ouroboros"
 version = "0.18.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5196,7 +5253,7 @@ dependencies = [
  "cfg-if",
  "libc",
  "redox_syscall",
- "smallvec",
+ "smallvec 1.16.4",
  "windows-link 0.2.1",
 ]
 
@@ -5760,6 +5817,12 @@ checksum = "60aa6af80be32871323012e02e6e65f8a7cc7890931ae421d217ad8fe0df2ccf"
 dependencies = [
  "rand_core 0.10.1",
 ]
+
+[[package]]
+name = "rawpointer"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "60a357793950651c4ed0f3f52338f53b2f809f32d83a07f72909fa13e4c6c1e3"
 
 [[package]]
 name = "rayon"
@@ -6862,6 +6925,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "smallvec"
+version = "2.0.0-alpha.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "51d44cfb396c3caf6fbfd0ab422af02631b69ddd96d2eff0b0f0724f9024051b"
+
+[[package]]
 name = "smawk"
 version = "0.3.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6914,7 +6983,7 @@ version = "0.10.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c3e17e880bafaeb362a7b751ec46bdc5b61445a188f80e0606e68167cd540fa3"
 dependencies = [
- "smallvec",
+ "smallvec 1.16.4",
 ]
 
 [[package]]
@@ -6977,7 +7046,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.3",
- "smallvec",
+ "smallvec 1.16.4",
  "thiserror 2.0.24",
  "time",
  "tokio",
@@ -7086,7 +7155,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2 0.11.3",
- "smallvec",
+ "smallvec 1.16.4",
  "sqlx-core",
  "stringprep",
  "thiserror 2.0.24",
@@ -8096,7 +8165,7 @@ dependencies = [
  "memchr",
  "pin-project-lite",
  "siphasher",
- "smallvec",
+ "smallvec 1.16.4",
  "topcoat-core",
 ]
 
@@ -8278,7 +8347,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sharded-slab",
- "smallvec",
+ "smallvec 1.16.4",
  "thread_local",
  "tracing",
  "tracing-core",
@@ -9150,6 +9219,7 @@ dependencies = [
  "opentelemetry-appender-tracing",
  "opentelemetry-proto",
  "opentelemetry_sdk",
+ "ort",
  "percent-encoding",
  "pinyin",
  "pinyinchch",

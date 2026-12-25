@@ -4,6 +4,9 @@ use std::io::Write;
 use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
 
+#[path = "models/inference.rs"]
+mod inference;
+
 #[derive(Clone, Copy, Deserialize, PartialEq)]
 #[serde(rename_all = "lowercase")]
 enum Category {
@@ -342,12 +345,12 @@ fn accuracy(
     ]))
 }
 
-fn predict(
+fn dictionaries(
     rows: &[Reference],
     cedict: &str,
     counts: &str,
     training: Option<&str>,
-) -> Result<String> {
+) -> Result<(mandarin::Dictionary, mandarin::Dictionary)> {
     let hidden: HashSet<char> = rows
         .iter()
         .flat_map(|row| {
@@ -374,8 +377,16 @@ fn predict(
             None => Ok(dictionary),
         }
     };
-    let dictionary = load(cedict)?;
-    let masked = load(&filtered)?;
+    Ok((load(cedict)?, load(&filtered)?))
+}
+
+fn predict(
+    rows: &[Reference],
+    cedict: &str,
+    counts: &str,
+    training: Option<&str>,
+) -> Result<String> {
+    let (dictionary, masked) = dictionaries(rows, cedict, counts, training)?;
     let mut output = Vec::new();
     for row in rows {
         serde_json::to_writer(
@@ -449,7 +460,35 @@ fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Writ
         .next()
         .context("Provide predictions or dictionary and counts")?;
     let counts_path = args.next();
-    let predictions = if let Some(counts) = &counts_path {
+    let warm = path == std::path::Path::new("--warm");
+    let predictions = if warm || path == std::path::Path::new("--onnx") {
+        let root = counts_path.as_ref().context("Provide model directory")?;
+        let params = args
+            .map(|arg| arg.to_string_lossy().into_owned())
+            .collect::<Vec<_>>();
+        let [architecture, layout, precision, cedict, counts] = params.as_slice() else {
+            anyhow::bail!("Expected architecture, layout, precision, dictionary, counts");
+        };
+        let (dictionary, masked) = dictionaries(
+            &rows,
+            &std::fs::read_to_string(cedict)?,
+            &std::fs::read_to_string(counts)?,
+            None,
+        )?;
+        let data = inference::predict(
+            &rows,
+            &dictionary,
+            &masked,
+            root,
+            [architecture, layout, precision],
+            warm,
+        )?;
+        if warm {
+            writeln!(output, "{data}")?;
+            return Ok(());
+        }
+        data
+    } else if let Some(counts) = &counts_path {
         let training = args.next().map(std::fs::read_to_string).transpose()?;
         ensure!(args.next().is_none(), "Unexpected benchmark argument");
         predict(

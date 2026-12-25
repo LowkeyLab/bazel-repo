@@ -161,6 +161,22 @@ impl Dictionary {
     }
 
     #[must_use]
+    pub fn readings(&self) -> std::collections::BTreeMap<char, std::collections::BTreeSet<&str>> {
+        let mut options = std::collections::BTreeMap::new();
+        for (key, entries) in &self.words {
+            for entry in entries {
+                for (character, reading) in key.chars().rev().zip(&entry.units) {
+                    options
+                        .entry(character)
+                        .or_insert_with(std::collections::BTreeSet::new)
+                        .insert(reading.as_str());
+                }
+            }
+        }
+        options
+    }
+
+    #[must_use]
     pub fn reverse(&self, text: &str) -> Vec<String> {
         let tokens = tokenize(text, true);
         self.rank(
@@ -372,6 +388,14 @@ pub struct Unit<'a> {
     pub source: &'a str,
     pub value: &'a str,
     pub gap: &'a str,
+}
+
+#[must_use]
+pub fn syllable_count(text: &str) -> usize {
+    tokenize(text, true)
+        .iter()
+        .filter(|(word, _)| !word.is_empty() && word.chars().all(char::is_lowercase))
+        .count()
 }
 
 fn tokenize(text: &str, reverse: bool) -> Vec<(&str, &str)> {

@@ -256,8 +256,162 @@ The [model plan](https://github.com/LowkeyLab/bazel-repo/issues/3706)
 links to base checkpoints for
 [Chinese BERT](https://huggingface.co/google-bert/bert-base-chinese/tree/8f23c25b06e129b6c986331a13d8d025a92cf0ea)
 and [MacBERT](https://huggingface.co/hfl/chinese-macbert-base/tree/a986e004d2a7f2a1c2f5a3edef4e20604a974ed1).
-Both predict masked tokens. Neither provides the trained conversion models
-for the shared or separate configurations. All eight variants remain
-untested. Each architecture needs a shared model and two separate models
-in both FP32 and dynamic INT8. No Railway latency or cost measurements
-are available.
+Both model cards specify the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+It permits commercial use and server inference. Keep the license, notices,
+and descriptions of changes with any redistributed weights. The reading
+inventory uses the [dictionary attribution and license](README.md#frozen-baseline).
+
+## Train and export the models
+
+Use a local directory outside the repository for the checkpoints and exports.
+The commands below use Linux, Python 3.12, and CPU wheels. Run them from the
+repository root. Review the [dependency versions](models/requirements.txt)
+and verify the checkpoint files before training.
+
+```sh
+d="$HOME/.cache/mandarin-3863"
+mkdir -p "$d/bert" "$d/macbert"
+bert=google-bert/bert-base-chinese/resolve/\
+8f23c25b06e129b6c986331a13d8d025a92cf0ea
+mac=hfl/chinese-macbert-base/resolve/a986e004d2a7f2a1c2f5a3edef4e20604a974ed1
+for f in config.json vocab.txt model.safetensors; do
+  curl -fLsS "https://huggingface.co/$bert/$f" -o "$d/bert/$f"
+done
+for f in config.json vocab.txt pytorch_model.bin; do
+  curl -fLsS "https://huggingface.co/$mac/$f" -o "$d/macbert/$f"
+done
+manifest="$PWD/mandarin/models/checkpoints.sha256"
+(cd "$d" && sha256sum -c "$manifest")
+uv venv --python 3.12 "$d/env"
+uv pip install --python "$d/env/bin/python" \
+  --extra-index-url https://download.pytorch.org/whl/cpu \
+  -r mandarin/models/requirements.txt
+nix develop --command bazel run //mandarin:train -- "$d"
+```
+
+The [trainer](models/fit.py) updates the last encoder layer and task heads.
+It freezes the first 11 layers and embeddings and disables dropout. Each
+run uses seed 3863 and 24 full-batch AdamW updates. The learning rates are
+0.00005 for the last layer and 0.003 for the heads. The 16 verified training
+examples provide 16 pairs of positive and negative sentences. The four validation
+examples and the frozen evaluation set contribute no training labels.
+
+The reading head learns a distribution over 1,547 tone-marked syllables
+at each character. The ranking head scores each complete Hanzi sentence
+from the first token. Its loss favors the verified sentence over its
+negative example. Shared training adds both losses. Separate training
+starts from the same checkpoint twice and updates one head per encoder.
+
+The trainer exports each model to ONNX operator set 17. It checks the FP32 output
+against PyTorch and checks for finite outputs after dynamic INT8 quantization
+of matrix multiplications. The [export checksums](models/SHA256SUMS)
+identify the measured files. Training on another host can change the bytes.
+
+## Run the ONNX benchmark
+
+Use ONNX Runtime 1.22.1 with the CPU provider. Make its shared library
+and the C++ runtime available to the dynamic loader. The following commands
+run one configuration. Repeat with `bert` and `macbert`, `shared` and
+`separate`, and `fp32` and `int8`.
+
+```sh
+m="$PWD/mandarin"
+lib="$d/env/lib/python3.12/site-packages/onnxruntime/capi"
+export ORT_DYLIB_PATH="$lib/libonnxruntime.so.1.22.1"
+arch=bert
+layout=shared
+precision=int8
+nix develop --command bazel run //mandarin:benchmark -- \
+  --qualify "$m/evaluation/baseline-v1.json" \
+  "$m/evaluation/v1/references.jsonl" --onnx "$d" \
+  "$arch" "$layout" "$precision" "$m/data/cedict.txt" "$m/data/dict.txt"
+```
+
+The Rust benchmark loads both separate sessions before inference. It maps
+each Unicode code point to the checkpoint vocabulary and adds the start and
+end tokens. Unknown characters use token 100. For accuracy, it batches up
+to 32 sequences by length. Dynamic quantization can depend on the batch.
+
+For known characters, the scorer restricts the reading head to the readings
+in aligned dictionary entries. For unknown characters, it searches the full
+inventory. The hidden test removes entries containing any hidden character.
+The reverse model ranks the dictionary's five highest-ranked distinct sentences.
+It preserves dictionary order on ties.
+
+### Local timing
+
+Use the following command on a Linux host with a user systemd session
+and logical CPUs 0 and 2. It limits the process to those CPUs and 4 GiB
+of memory. Each session uses two inference threads.
+
+```sh
+limit="systemd-run --user --scope --quiet -p MemoryMax=4G taskset -c 0,2"
+nix develop --command bazel run --run_under="$limit" \
+  //mandarin:benchmark -- "$m/evaluation/v1/references.jsonl" --warm "$d" \
+  "$arch" "$layout" "$precision" "$m/data/cedict.txt" "$m/data/dict.txt"
+```
+
+The local test measures conversion through JSON serialization, including
+queueing for the session. It excludes HTTP transport. Each direction uses
+its own nearest-rank median, p90, and p99 lengths. The test warms each
+length with three requests. It then runs three repetitions of 24 requests
+at each concurrency level. Each repetition reports the time at rank 23
+as p95 and counts all completed requests for throughput. Other work ran
+on the same host during these measurements. Use the results for diagnosis
+only. The Railway latency target requires a separate run on Railway.
+
+## Model selection results
+
+**No configuration qualifies for production.** All eight missed every
+accuracy target on the 10,000 frozen sentences. Keep the server unchanged.
+The [detailed scores](evaluation/onnx-v1/) include category breakdowns,
+contrast pairs, hidden characters, and the five mandatory examples.
+
+Every variant returned a correct answer within five for 4,796 of the
+8,011 unique pinyin inputs (59.87%). The target is 98%. Reranking cannot
+recover the other 3,215 answers. Expand the candidate set before training
+another ranker. The 16 training sentences also cover only a small fraction
+of the reading inventory.
+
+The table gives percentages except for the last column, which shows the
+change in percentage points from the dictionary at rank one. Negative
+error reduction means the model made more errors than the dictionary.
+
+| Encoder      | Layout   | Precision | Tones | Ambiguous | Error reduction | Rank one |   Gain |
+| ------------ | -------- | --------- | ----: | --------: | --------------: | -------: | -----: |
+| Chinese BERT | Shared   | FP32      | 72.63 |     49.72 |         -642.64 |    14.22 | -25.73 |
+| Chinese BERT | Shared   | INT8      | 72.35 |     49.20 |         -650.28 |    10.46 | -29.48 |
+| Chinese BERT | Separate | FP32      | 72.66 |     49.78 |         -641.66 |    13.42 | -26.53 |
+| Chinese BERT | Separate | INT8      | 72.37 |     49.23 |         -649.75 |    10.20 | -29.75 |
+| MacBERT      | Shared   | FP32      | 71.55 |     47.74 |         -671.82 |     8.28 | -31.67 |
+| MacBERT      | Shared   | INT8      | 71.92 |     48.42 |         -661.79 |     9.21 | -30.73 |
+| MacBERT      | Separate | FP32      | 71.46 |     47.58 |         -674.21 |     8.38 | -31.57 |
+| MacBERT      | Separate | INT8      | 71.95 |     48.46 |         -661.14 |     7.39 | -32.56 |
+
+### Local CPU results
+
+The [432 measurements](evaluation/onnx-v1/local.csv) cover both directions
+on an `AMD Ryzen 7 7840U`. The median, p90, and p99 lengths were 9, 13, and
+23 in both directions. Each latency column gives the worst p95 in
+milliseconds across directions, lengths, and repetitions at that
+concurrency. The last column gives the lowest throughput in requests per
+second at concurrency 8.
+
+| Encoder      | Layout   | Precision |     1 |      4 |      8 | Throughput |
+| ------------ | -------- | --------- | ----: | -----: | -----: | ---------: |
+| Chinese BERT | Shared   | FP32      | 722.2 | 1350.1 | 3152.7 |        3.2 |
+| Chinese BERT | Shared   | INT8      | 158.9 |  541.7 | 1221.2 |        9.5 |
+| Chinese BERT | Separate | FP32      | 254.7 |  952.3 | 1820.1 |        4.5 |
+| Chinese BERT | Separate | INT8      | 142.2 |  415.8 |  830.1 |       11.7 |
+| MacBERT      | Shared   | FP32      | 276.2 |  704.3 | 2345.9 |        4.3 |
+| MacBERT      | Shared   | INT8      | 134.6 |  714.9 |  767.0 |       14.3 |
+| MacBERT      | Separate | FP32      | 246.6 |  968.5 | 2026.2 |        4.0 |
+| MacBERT      | Separate | INT8      | 227.0 |  500.8 |  803.9 |       10.2 |
+
+### Hosting decision
+
+No candidate passed accuracy, so none qualified for a larger replica or a
+cost comparison. There is no break-even volume between eligible models.
+The experiment used no Railway resources. The local measurements cannot
+establish Railway latency, idle memory cost, or cost per 1,000 requests.
+Revisit CPU and GPU hosting after a model qualifies on accuracy.

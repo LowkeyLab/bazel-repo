@@ -1,4 +1,5 @@
 load("@aspect_rules_ts//ts:defs.bzl", "ts_project")
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 load("//tools/coverage:javascript.bzl", "js_test")
 load("//tools/coverage:rust.bzl", "rust_binary", "rust_library", "rust_test")
 
@@ -82,11 +83,16 @@ js_test(
 
 rust_binary(
     name = "benchmark",
-    srcs = ["benchmark.rs"],
+    srcs = [
+        "benchmark.rs",
+        "models/inference.rs",
+    ],
+    crate_root = "benchmark.rs",
     edition = "2024",
     deps = [
         ":mandarin",
         "@crates//:anyhow",
+        "@crates//:ort",  # keep
         "@crates//:serde",
         "@crates//:serde_json",
     ],
@@ -136,4 +142,28 @@ rust_test(
     name = "validation_test",
     crate = ":validate",
     deps = ["@crates//:googletest"],
+)
+
+rust_binary(
+    name = "inventory",
+    srcs = ["models/inventory.rs"],
+    compile_data = ["data/cedict.txt"],
+    crate_root = "models/inventory.rs",
+    edition = "2024",
+    deps = [
+        ":mandarin",
+        "@crates//:anyhow",
+        "@crates//:serde_json",
+    ],
+)
+
+# gazelle:exclude models/fit.py
+sh_binary(
+    name = "train",
+    srcs = ["models/train.sh"],
+    data = [
+        "models/fit.py",
+        "training/train.jsonl",
+        ":inventory",
+    ],
 )
