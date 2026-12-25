@@ -26,6 +26,7 @@ fn batches(
     vocab: &HashMap<String, i64>,
     texts: &[&str],
     name: &str,
+    positions: Option<&[usize]>,
     mut consume: impl FnMut(usize, &[f32]) -> Result<()>,
 ) -> Result<()> {
     let mut order: Vec<_> = (0..texts.len()).collect();
@@ -35,7 +36,12 @@ fn batches(
         let mut ids = Vec::new();
         let mut masks = Vec::new();
         for &index in batch {
-            let (tokens, mask) = encode(texts[index], vocab, width);
+            let (mut tokens, mask) = encode(texts[index], vocab, width);
+            if let Some(offsets) = positions {
+                *tokens
+                    .get_mut(offsets[index] + 1)
+                    .context("Misaligned context mask")? = 103;
+            }
             ids.extend(tokens);
             masks.extend(mask);
         }
@@ -105,6 +111,111 @@ fn options(dictionary: &mandarin::Dictionary) -> Choices {
         .collect()
 }
 
+// Start with the dictionary's first hypothesis. Mask each Hanzi
+// separately so its own identity cannot influence its replacement score.
+fn contextual(
+    dictionary: &mandarin::Dictionary,
+    session: &mut Session,
+    vocab: &HashMap<String, i64>,
+    inputs: &[&str],
+) -> Result<Vec<Vec<String>>> {
+    let mut seeds = Vec::new();
+    let mut locations = Vec::new();
+    let mut offsets = Vec::new();
+    let mut evidence = Vec::new();
+    for (row, &text) in inputs.iter().enumerate() {
+        let paths = dictionary.dictionary_only(text, true, &HashMap::new(), 0..0);
+        let units = paths.first().context("No dictionary hypothesis")?;
+        let mut seed = String::new();
+        let mut offset = 0;
+        for (index, unit) in units.iter().enumerate() {
+            if unit.value.starts_with(is_hanzi) {
+                locations.push((row, index, unit.source));
+                offsets.push(offset);
+            }
+            seed.push_str(unit.value);
+            seed.push_str(unit.gap);
+            offset += unit.value.chars().count() + unit.gap.chars().count();
+        }
+        seeds.push(seed);
+        evidence.push(vec![HashMap::new(); units.len()]);
+    }
+    let mut pools: Vec<Vec<String>> = vec![Vec::new(); inputs.len()];
+    // Refresh the context once when the leading candidate changes.
+    for pass in 0..2 {
+        let changed = seeds
+            .iter()
+            .zip(&pools)
+            .map(|(seed, pool)| pool.first() != Some(seed))
+            .collect::<Vec<_>>();
+        if !changed.contains(&true) {
+            break;
+        }
+        if pass == 1 {
+            for (seed, pool) in seeds.iter_mut().zip(&pools) {
+                seed.clone_from(pool.first().context("Empty context search")?);
+            }
+        }
+        let active = locations
+            .iter()
+            .zip(&offsets)
+            .filter(|((row, _, _), _)| changed[*row])
+            .collect::<Vec<_>>();
+        let masks = active
+            .iter()
+            .map(|(_, offset)| **offset)
+            .collect::<Vec<_>>();
+        let texts = active
+            .iter()
+            .map(|((row, _, _), _)| seeds[*row].as_str())
+            .collect::<Vec<_>>();
+        batches(
+            session,
+            vocab,
+            &texts,
+            "context",
+            Some(&masks),
+            |i, logits| {
+                let (row, index, syllable) = *active[i].0;
+                let mut votes = HashMap::new();
+                for word in dictionary.homophones(syllable) {
+                    if let Some(&id) = vocab.get(word) {
+                        let score = logits
+                            .get(usize::try_from(id)?)
+                            .context("Missing context logit")?;
+                        ensure!(score.is_finite(), "Invalid context score");
+                        votes.insert(word.to_owned(), f64::from(*score));
+                    }
+                }
+                // Bound the penalty for rare characters and missing vocabulary.
+                let best = votes.values().copied().fold(f64::NEG_INFINITY, f64::max);
+                for value in votes.values_mut() {
+                    *value = (*value - best + 12.0).max(0.0);
+                }
+                for (word, score) in votes {
+                    *evidence[row][index].entry(word).or_insert(0.0) += score;
+                }
+                Ok(())
+            },
+        )?;
+        for (i, &text) in inputs.iter().enumerate() {
+            if changed[i] {
+                pools[i] = dictionary.context_candidates(text, &evidence[i]);
+            }
+        }
+    }
+    Ok(pools)
+}
+
+// Keep the original search as a fallback when the seed misleads the model.
+fn merge_candidates(pool: &mut Vec<String>, original: &[String]) {
+    for candidate in original {
+        if !pool.contains(candidate) {
+            pool.push(candidate.clone());
+        }
+    }
+}
+
 pub fn predict(
     rows: &[Reference],
     dictionary: &mandarin::Dictionary,
@@ -112,6 +223,7 @@ pub fn predict(
     root: &Path,
     variant: [&str; 3],
     warm: bool,
+    use_context: bool,
 ) -> Result<String> {
     let [architecture, layout, precision] = variant;
     ensure!(
@@ -142,12 +254,22 @@ pub fn predict(
         "separate" => (load("reading")?, Some(load("rank")?)),
         _ => anyhow::bail!("Expected shared or separate"),
     };
+    let mut context = if use_context {
+        ensure!(
+            architecture == "bert" && precision == "fp32",
+            "Context requires FP32 Chinese BERT"
+        );
+        Some(load("context")?)
+    } else {
+        None
+    };
     if warm {
         return Runner {
             vocab,
             labels,
             choices,
             forward: std::sync::Mutex::new(forward),
+            context: context.map(std::sync::Mutex::new),
             reverse: reverse.map(std::sync::Mutex::new),
         }
         .measure(dictionary, rows);
@@ -158,17 +280,61 @@ pub fn predict(
         .collect::<Vec<_>>();
     let mut readings = vec![Vec::new(); rows.len()];
     let mut fallback = vec![Vec::new(); rows.len()];
-    batches(&mut forward, &vocab, &texts, "reading", |i, scores| {
-        readings[i] = decode(texts[i], scores, &labels, &choices)?;
-        if !rows[i].hidden.is_empty() {
-            fallback[i] = decode(texts[i], scores, &labels, &hidden)?;
-        }
-        Ok(())
-    })?;
-    let candidates = rows
+    batches(
+        &mut forward,
+        &vocab,
+        &texts,
+        "reading",
+        None,
+        |i, scores| {
+            readings[i] = decode(texts[i], scores, &labels, &choices)?;
+            if !rows[i].hidden.is_empty() {
+                fallback[i] = decode(texts[i], scores, &labels, &hidden)?;
+            }
+            Ok(())
+        },
+    )?;
+    ranked_outputs(
+        rows,
+        dictionary,
+        &vocab,
+        reverse.as_mut().unwrap_or(&mut forward),
+        context.as_mut(),
+        &readings,
+        &fallback,
+    )
+}
+
+fn ranked_outputs(
+    rows: &[Reference],
+    dictionary: &mandarin::Dictionary,
+    vocab: &HashMap<String, i64>,
+    rank_session: &mut Session,
+    context: Option<&mut Session>,
+    readings: &[Vec<String>],
+    fallback: &[Vec<String>],
+) -> Result<String> {
+    let use_context = context.is_some();
+    let original = rows
         .iter()
         .map(|row| dictionary.reverse_candidates(&row.pinyin))
         .collect::<Vec<_>>();
+    let mut contextual_pool = Vec::new();
+    let candidates = if let Some(session) = context {
+        for chunk in rows.chunks(128) {
+            let inputs = chunk
+                .iter()
+                .map(|row| row.pinyin.as_str())
+                .collect::<Vec<_>>();
+            contextual_pool.extend(contextual(dictionary, session, vocab, &inputs)?);
+        }
+        for (pool, baseline) in contextual_pool.iter_mut().zip(&original) {
+            merge_candidates(pool, baseline);
+        }
+        &contextual_pool
+    } else {
+        &original
+    };
     let sentences = candidates
         .iter()
         .flatten()
@@ -176,10 +342,11 @@ pub fn predict(
         .collect::<Vec<_>>();
     let mut ranks = vec![0.0; sentences.len()];
     batches(
-        reverse.as_mut().unwrap_or(&mut forward),
-        &vocab,
+        rank_session,
+        vocab,
         &sentences,
         "rank",
+        None,
         |i, scores| {
             ranks[i] = sentence_score(scores)?;
             Ok(())
@@ -192,7 +359,8 @@ pub fn predict(
         serde_json::to_writer(
             &mut output,
             &serde_json::json!({
-                "source":row.source,"reading":readings[i],"masked":fallback[i],"ranked":ranked
+                "source":row.source,"reading":readings[i],"masked":fallback[i],"ranked":ranked,
+                "pool":use_context.then(|| &candidates[i]), "original":use_context.then(|| &original[i])
             }),
         )?;
         output.push(b'\n');
@@ -224,6 +392,7 @@ struct Runner {
     choices: Choices,
     forward: std::sync::Mutex<Session>,
     reverse: Option<std::sync::Mutex<Session>>,
+    context: Option<std::sync::Mutex<Session>>,
 }
 
 impl Runner {
@@ -234,7 +403,19 @@ impl Runner {
         reverse: bool,
     ) -> Result<Vec<u8>> {
         if reverse {
-            let candidates = dictionary.reverse_candidates(text);
+            let original = dictionary.reverse_candidates(text);
+            let candidates = if let Some(context) = &self.context {
+                let mut session = context
+                    .lock()
+                    .map_err(|_| anyhow::anyhow!("Context session failed"))?;
+                let pools = contextual(dictionary, &mut session, &self.vocab, &[text]);
+                drop(session);
+                let mut pool = pools?.pop().context("Missing candidates")?;
+                merge_candidates(&mut pool, &original);
+                pool
+            } else {
+                original
+            };
             let texts = candidates.iter().map(String::as_str).collect::<Vec<_>>();
             let mut ranks = vec![0.0; texts.len()];
             let mut session = self
@@ -243,10 +424,17 @@ impl Runner {
                 .unwrap_or(&self.forward)
                 .lock()
                 .map_err(|_| anyhow::anyhow!("Rank session failed"))?;
-            batches(&mut session, &self.vocab, &texts, "rank", |i, scores| {
-                ranks[i] = sentence_score(scores)?;
-                Ok(())
-            })?;
+            batches(
+                &mut session,
+                &self.vocab,
+                &texts,
+                "rank",
+                None,
+                |i, scores| {
+                    ranks[i] = sentence_score(scores)?;
+                    Ok(())
+                },
+            )?;
             let ranked = rerank(&texts, ranks.into_iter());
             let best = ranked.first().context("No reverse candidate")?;
             return Ok(serde_json::to_vec(best)?);
@@ -261,6 +449,7 @@ impl Runner {
             &self.vocab,
             &[text],
             "reading",
+            None,
             |_, scores| {
                 response = serde_json::to_vec(&decode(text, scores, &self.labels, &self.choices)?)?;
                 Ok(())
@@ -360,6 +549,13 @@ impl Runner {
 #[cfg(test)]
 mod tests {
     use googletest::prelude::{assert_that, eq};
+
+    #[test]
+    fn retains_previous_candidates_once_in_context_order() {
+        let mut pool = vec!["买".to_owned(), "卖".to_owned()];
+        super::merge_candidates(&mut pool, &["卖".to_owned(), "麦".to_owned()]);
+        assert_that!(pool.join(""), eq("买卖麦"));
+    }
 
     #[test]
     fn promotes_a_strong_sixth_candidate_before_truncating() {

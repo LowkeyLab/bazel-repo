@@ -9,7 +9,7 @@ import onnxruntime as ort
 import torch
 from onnxruntime.quantization import QuantType, quantize_dynamic
 from torch import nn
-from transformers import BertModel
+from transformers import BertForMaskedLM, BertModel
 
 
 class Conversion(nn.Module):
@@ -143,10 +143,15 @@ def export(model, ids, mask, prefix):
         opset_version=17,
         dynamo=False,
     )
-    quantize_dynamic(
-        fp, quantized, weight_type=QuantType.QInt8, op_types_to_quantize=["MatMul"]
-    )
-    for path in [fp, quantized]:
+    paths = [fp]
+    # The masked language model shares its decoder and input embeddings.
+    # Quantizing the decoder also transposes the embedding lookup table.
+    if "context" not in expected:
+        quantize_dynamic(
+            fp, quantized, weight_type=QuantType.QInt8, op_types_to_quantize=["MatMul"]
+        )
+        paths.append(quantized)
+    for path in paths:
         options = ort.SessionOptions()
         options.intra_op_num_threads = 4
         session = ort.InferenceSession(
@@ -179,5 +184,31 @@ def main(root, training):
             export(*fit(checkpoint, task, batches, labels), checkpoint / task)
 
 
+class Context(nn.Module):
+    """Predict the hidden character at one masked position per sentence."""
+
+    def __init__(self, checkpoint):
+        super().__init__()
+        self.model = BertForMaskedLM.from_pretrained(
+            checkpoint, local_files_only=True, attn_implementation="eager"
+        )
+
+    def forward(self, ids, mask):
+        hidden = self.model.bert(input_ids=ids, attention_mask=mask).last_hidden_state
+        selected = (hidden * ids.eq(103).unsqueeze(-1)).sum(dim=1)
+        return {"context": self.model.cls(selected)}
+
+
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    if sys.argv[2] == "--context":
+        torch.set_num_threads(6)
+        directory = Path(sys.argv[1]) / "bert"
+        sample = torch.tensor([[101, 103, 102], [101, 103, 102]])
+        export(
+            Context(directory).eval(),
+            sample,
+            torch.ones_like(sample),
+            directory / "context",
+        )
+    else:
+        main(Path(sys.argv[1]), Path(sys.argv[2]))

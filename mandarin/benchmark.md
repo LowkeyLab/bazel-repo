@@ -337,7 +337,7 @@ to 32 sequences by length. Dynamic quantization can depend on the batch.
 For known characters, the scorer restricts the reading head to the readings
 in aligned dictionary entries. For unknown characters, it searches the full
 inventory. The hidden test removes entries containing any hidden character.
-The reverse model scores up to 16 distinct dictionary candidates and returns
+By default, the reverse model scores up to 16 dictionary candidates and returns
 the first five after combining the neural score with dictionary rank.
 Both accuracy and latency runs use the [same rule](#reverse-ranking-fix).
 Ties preserve dictionary order. The
@@ -381,6 +381,80 @@ at each concurrency level. Each repetition reports the time at rank 23
 as p95 and counts all completed requests for throughput. Other work ran
 on the same host during these measurements. Use the results for diagnosis
 only. The Railway latency target requires a separate run on Railway.
+
+## Contextual candidate search
+
+The [dictionary diagnostic](evaluation/context/dictionary.json) found that
+all 2,303 missing unique answers had valid paths. To check reachability,
+`--pool` locks the Hanzi of each missed answer to its input syllables and
+compares the complete output with the reference. Only the diagnostic uses
+these locks. Word frequencies alone put these paths below the search limit
+before the neural ranker could score them.
+
+With `--context`, the benchmark starts with the dictionary's leading sentence.
+It masks one Hanzi at a time and asks the original Chinese BERT masked
+language model to predict it. Each homophone in the model vocabulary
+receives a bonus of up to 12 points. Each point below the leading homophone's
+raw score reduces the bonus by one, down to zero. The decoder adds these
+bonuses to dictionary scores before pruning. If the leading sentence changes,
+the decoder repeats the process once with that sentence and adds the new
+bonuses to the first round.
+
+The ranker scores the 16 leading contextual candidates followed by any
+distinct candidates from the original 16. It uses the combined list order
+in the [ranking formula](#reverse-ranking-fix). The interactive server
+still uses the original dictionary and count model.
+
+On 185 unique validation inputs, [one pass](evaluation/context/one-pass.json)
+recovered 27 of 54 misses. [Two passes](evaluation/context/validation.json)
+recovered 30. Both displaced six previous hits within the first 16.
+Including the original candidates restored all six, for 161 hits in the
+merged pool. The report fields `retained` and `recovered` describe the
+first 16. The field `pool32` covers the merged pool.
+
+### Frozen results with contextual search
+
+The [frozen rerun](evaluation/context/bert-separate-fp32.json) used the
+same separate FP32 Chinese BERT reading and ranking heads. The table
+covers the 8,011 inputs with one accepted answer.
+
+| Search                           | First 16 | Full pool | Rank one | Within five |
+| -------------------------------- | -------: | --------: | -------: | ----------: |
+| Dictionary with reranking        |    5,708 |     5,708 |    3,199 |       4,889 |
+| Context with dictionary fallback |    6,935 |     7,175 |    5,778 |       6,574 |
+
+Context recovered 1,467 of the 2,303 missing answers. The fallback kept
+the 240 original hits that context displaced. Of the remaining top-five
+misses, 836 answers fell outside the merged pool and 601 fell below
+fifth place during ranking.
+
+First-choice accuracy rose to 72.13% and top-five accuracy to 82.06%.
+The gain over the dictionary exceeds ten percentage points. The model
+still misses the other five accuracy targets and fails the mandatory
+examples as a group. Forward scores stayed unchanged.
+
+### Reproduce the search
+
+Use the environment and model directory from the ONNX benchmark.
+The extra export uses the pinned Chinese BERT checkpoint and requires
+no training. It uses FP32 because INT8 conversion transposes the
+shared input embeddings. Verify the [checksum](models/SHA256SUMS-context)
+before running the benchmark.
+
+```sh
+nix develop --command bazel run //mandarin:train -- "$d" --context
+manifest="$PWD/mandarin/models/SHA256SUMS-context"
+(cd "$d" && sha256sum -c "$manifest")
+nix develop --command bazel run //mandarin:benchmark -- \
+  --qualify "$m/evaluation/baseline-v1.json" \
+  "$m/evaluation/v1/references.jsonl" --onnx "$d" \
+  bert separate fp32 "$m/data/cedict.txt" "$m/data/dict.txt" --context
+```
+
+Append `--context` to the validation or warm command to run the same
+search with FP32 Chinese BERT. The additional session and masked
+predictions increase memory and computation. The original latency
+measurements exclude this work.
 
 ## Reverse ranking fix
 

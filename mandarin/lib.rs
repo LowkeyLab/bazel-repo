@@ -289,13 +289,59 @@ impl Dictionary {
         selection: std::ops::Range<usize>,
         model: Option<&'a Model>,
     ) -> Vec<Vec<Unit<'a>>> {
-        let dictionary = if reverse { &self.hanzi } else { &self.words };
-
         let (chars, evidence) = match model {
             Some(m) if reverse => (Vec::new(), m.reverse.score(tokens)),
             Some(m) => m.score_tokens(tokens),
             None => Default::default(),
         };
+        self.search::<LIMIT>(
+            tokens,
+            reverse,
+            locks,
+            selection,
+            model,
+            (&chars, &evidence),
+        )
+    }
+
+    pub fn homophones(&self, syllable: &str) -> impl Iterator<Item = &str> {
+        self.hanzi
+            .get(syllable)
+            .into_iter()
+            .flatten()
+            .map(|entry| entry.units[0].as_str())
+    }
+
+    #[must_use]
+    pub fn context_candidates(&self, text: &str, evidence: &[HashMap<String, f64>]) -> Vec<String> {
+        let tokens = tokenize(text, true);
+        self.search::<16>(
+            &tokens,
+            true,
+            &HashMap::new(),
+            0..tokens.len(),
+            None,
+            (&[], evidence),
+        )
+        .into_iter()
+        .map(|row| {
+            row.into_iter()
+                .flat_map(|unit| [unit.value, unit.gap])
+                .collect()
+        })
+        .collect()
+    }
+
+    fn search<'a, const LIMIT: usize>(
+        &'a self,
+        tokens: &[(&'a str, &'a str)],
+        reverse: bool,
+        locks: &HashMap<usize, String>,
+        selection: std::ops::Range<usize>,
+        model: Option<&'a Model>,
+        (chars, evidence): (&[char], &[Votes]),
+    ) -> Vec<Vec<Unit<'a>>> {
+        let dictionary = if reverse { &self.hanzi } else { &self.words };
         let mut paths: Vec<Vec<Sentence>> = (0..=tokens.len()).map(|_| Vec::new()).collect();
         paths[tokens.len()].push(Sentence::default());
         let mut pending = Vec::new();
@@ -331,7 +377,7 @@ impl Dictionary {
                         usize::MAX
                     })
                 {
-                    let bonus = entry.context_score(start, &evidence);
+                    let bonus = entry.context_score(start, evidence);
                     for (slot, ending) in paths[index + 1].iter().enumerate() {
                         pending.push((
                             entry.units.iter(),
@@ -362,7 +408,7 @@ impl Dictionary {
             let mut best = advance::<LIMIT>(&mut pending, selection.contains(&index));
             if best.is_empty() {
                 let reading =
-                    self.unknown_reading(tokens[index].0, model, &chars, index, locks.get(&index));
+                    self.unknown_reading(tokens[index].0, model, chars, index, locks.get(&index));
                 if locks.get(&index).is_some_and(|lock| Some(lock) != reading) {
                     continue;
                 }
@@ -890,6 +936,22 @@ mod tests {
         let entries = "甲 甲 [jia3] /first/\n乙丙 乙丙 [yi3 bing3] /pair/\n甲乙 甲乙 [jia3 yi4] /pair/\n丙 丙 [bing3] /third/";
         let dictionary = Dictionary::new(entries, "甲 1 n\n乙丙 1 n\n甲乙 1 n\n丙 1 n");
         assert_that!(dictionary.convert("甲乙丙"), eq(&vec!["jiǎ", "yì", "bǐng"]));
+    }
+
+    #[test]
+    fn context_can_recover_a_homophone_below_the_search_limit() {
+        let entries = "甲加家假价架佳嘉贾夹嫁驾稼钾颊伽荚"
+            .chars()
+            .map(|c| format!("{c} {c} [jia1]"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let dictionary = Dictionary::new(&entries, "");
+        let original = dictionary.reverse_candidates("jia");
+        let target = "驾".to_owned();
+        assert_that!(original.contains(&target), eq(false));
+        let votes = [super::Votes::from([(target.clone(), 10.0)])];
+        let ranked = dictionary.context_candidates("jia", &votes);
+        assert_that!(ranked.first(), eq(Some(&target)));
     }
 
     #[test]

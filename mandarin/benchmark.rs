@@ -152,6 +152,8 @@ struct Prediction {
     source: String,
     reading: Vec<String>,
     ranked: Vec<String>,
+    pool: Option<Vec<String>>,
+    original: Option<Vec<String>>,
     masked: Option<Vec<String>>,
 }
 
@@ -226,6 +228,18 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
         let tones_correct = tone_errors(row, &p.reading, reference) == 0;
         let top1 = p.ranked.first().is_some_and(|a| row.answers.contains(a));
         let top5 = p.ranked.iter().take(5).any(|a| row.answers.contains(a));
+        if let (Some(pool), Some(original)) = (&p.pool, &p.original) {
+            let hit = pool.iter().any(|answer| row.answers.contains(answer));
+            let before = original.iter().any(|answer| row.answers.contains(answer));
+            let first = pool
+                .iter()
+                .take(16)
+                .any(|answer| row.answers.contains(answer));
+            record(&mut report, format!("all/{reverse}/pool16"), first);
+            record(&mut report, format!("all/{reverse}/pool32"), hit);
+            let metric = if before { "retained" } else { "recovered" };
+            record(&mut report, format!("all/{reverse}/{metric}"), first);
+        }
         if REGRESSIONS.iter().any(|(hanzi, _, _)| *hanzi == row.hanzi) {
             for (metric, hit) in [("tones", tones_correct), ("top1", top1), ("top5", top5)] {
                 record(
@@ -468,6 +482,29 @@ fn pool_coverage(rows: &[Reference], dictionary: &mandarin::Dictionary) -> Repor
     let mut report = Report::new();
     for row in rows {
         let candidates = dictionary.reverse_candidates(&row.pinyin);
+        if row.answers.len() == 1 && !candidates.contains(&row.answers[0]) {
+            let mut chars = row.answers[0].chars().filter(|&c| is_hanzi(c));
+            let seed = dictionary.dictionary_only(&row.pinyin, true, &HashMap::new(), 0..0);
+            let locks = seed
+                .first()
+                .into_iter()
+                .flatten()
+                .enumerate()
+                .filter(|(_, unit)| unit.source.chars().next().is_some_and(char::is_lowercase))
+                .filter_map(|(i, _)| chars.next().map(|c| (i, c.to_string())))
+                .collect();
+            let possible = dictionary
+                .dictionary_only(&row.pinyin, true, &locks, 0..0)
+                .iter()
+                .any(|units| {
+                    units
+                        .iter()
+                        .flat_map(|u| [u.value, u.gap])
+                        .collect::<String>()
+                        == row.answers[0]
+                });
+            record(&mut report, "unique/missing_reachable".into(), possible);
+        }
         for size in [5, 16] {
             let found = candidates
                 .iter()
@@ -487,6 +524,39 @@ fn main() -> Result<()> {
     run(
         std::env::args_os().skip(1).map(std::path::PathBuf::from),
         std::io::stdout(),
+    )
+}
+
+fn onnx(
+    rows: &[Reference],
+    root: &std::path::Path,
+    args: impl Iterator<Item = std::path::PathBuf>,
+    warm: bool,
+) -> Result<String> {
+    let mut params = args
+        .map(|arg| arg.to_string_lossy().into_owned())
+        .collect::<Vec<_>>();
+    let context = params.last().is_some_and(|arg| arg == "--context");
+    if context {
+        params.pop();
+    }
+    let [architecture, layout, precision, cedict, counts] = params.as_slice() else {
+        anyhow::bail!("Expected architecture, layout, precision, dictionary, counts");
+    };
+    let (dictionary, masked) = dictionaries(
+        rows,
+        &std::fs::read_to_string(cedict)?,
+        &std::fs::read_to_string(counts)?,
+        None,
+    )?;
+    inference::predict(
+        rows,
+        &dictionary,
+        &masked,
+        root,
+        [architecture, layout, precision],
+        warm,
+        context,
     )
 }
 
@@ -531,26 +601,7 @@ fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Writ
     let warm = path == std::path::Path::new("--warm");
     let predictions = if warm || path == std::path::Path::new("--onnx") {
         let root = counts_path.as_ref().context("Provide model directory")?;
-        let params = args
-            .map(|arg| arg.to_string_lossy().into_owned())
-            .collect::<Vec<_>>();
-        let [architecture, layout, precision, cedict, counts] = params.as_slice() else {
-            anyhow::bail!("Expected architecture, layout, precision, dictionary, counts");
-        };
-        let (dictionary, masked) = dictionaries(
-            &rows,
-            &std::fs::read_to_string(cedict)?,
-            &std::fs::read_to_string(counts)?,
-            None,
-        )?;
-        let data = inference::predict(
-            &rows,
-            &dictionary,
-            &masked,
-            root,
-            [architecture, layout, precision],
-            warm,
-        )?;
+        let data = onnx(&rows, root, args, warm)?;
         if warm {
             writeln!(output, "{data}")?;
             return Ok(());
@@ -597,6 +648,21 @@ mod tests {
     use googletest::prelude::{assert_that, eq};
 
     use super::read;
+
+    #[test]
+    fn distinguishes_a_pruned_path_from_an_unknown_character() -> anyhow::Result<()> {
+        let dictionary = mandarin::Dictionary::new(
+            "嘛 嘛 [ma5]\n媽 妈 [ma1]\n馬 马 [ma3]\n麻 麻 [ma2]\n罵 骂 [ma4]\n碼 码 [ma3]",
+            "",
+        );
+        let data = r#"{"split":"validation","status":"AI-verified","sessions":["a","b","c","d"],"hanzi":"麻麻","readings":[["má","má"]],"pinyin":"ma ma","answers":["麻麻"]}"#;
+        let report = super::pool_coverage(&super::validation(data)?, &dictionary);
+        assert_that!(report["unique/missing_reachable"], eq([1, 1]));
+        let missing = super::validation(&data.replace("麻麻", "玛玛").replace("má", "mǎ"))?;
+        let report = super::pool_coverage(&missing, &dictionary);
+        assert_that!(report["unique/missing_reachable"], eq([0, 1]));
+        Ok(())
+    }
 
     #[test]
     fn validation_excludes_training_examples_and_unverified_rows() -> anyhow::Result<()> {

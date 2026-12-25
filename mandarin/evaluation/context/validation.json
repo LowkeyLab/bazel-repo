@@ -1,0 +1,17 @@
+{
+  "all/multiple/pool16": [39, 44],
+  "all/multiple/pool32": [41, 44],
+  "all/multiple/recovered": [7, 10],
+  "all/multiple/retained": [32, 34],
+  "all/multiple/top1": [32, 44],
+  "all/multiple/top5": [38, 44],
+  "all/unique/ambiguous": [706, 1138],
+  "all/unique/ambiguous_errors": [432, 1138],
+  "all/unique/pool16": [155, 185],
+  "all/unique/pool32": [161, 185],
+  "all/unique/recovered": [30, 54],
+  "all/unique/retained": [125, 131],
+  "all/unique/tones": [1682, 2114],
+  "all/unique/top1": [135, 185],
+  "all/unique/top5": [144, 185]
+}
