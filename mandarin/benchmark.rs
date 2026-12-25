@@ -302,7 +302,52 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
     Ok(report)
 }
 
-fn baseline(rows: &[Reference], cedict: &str, counts: &str) -> Result<String> {
+fn accuracy(
+    candidate: &Report,
+    baseline: &Report,
+) -> Result<std::collections::BTreeMap<&'static str, bool>> {
+    let counts = |key: &str| -> Result<(usize, usize, usize)> {
+        let &[hits, total] = candidate.get(key).context("Missing candidate metric")?;
+        let &[prior, size] = baseline.get(key).context("Missing baseline metric")?;
+        ensure!(
+            size == total && total > 0 && hits <= total && prior <= total,
+            "Incompatible counts for {key}"
+        );
+        Ok((hits, prior, total))
+    };
+    let forward = |metric: &str| -> Result<_> {
+        let (unique, prior_unique, unique_total) = counts(&format!("all/unique/{metric}"))?;
+        let (multiple, prior_multiple, multiple_total) = counts(&format!("all/multiple/{metric}"))?;
+        Ok((
+            unique + multiple,
+            prior_unique + prior_multiple,
+            unique_total + multiple_total,
+        ))
+    };
+    let (tones, _, characters) = forward("tones")?;
+    let (correct, prior, ambiguous) = forward("ambiguous")?;
+    let (first, previous, unique) = counts("all/unique/top1")?;
+    let (five, _, sentences) = counts("all/unique/top5")?;
+    ensure!(unique == sentences, "Different reverse denominators");
+    Ok(std::collections::BTreeMap::from([
+        ("tones", 200 * tones >= 199 * characters),
+        ("ambiguous", 100 * correct >= 97 * ambiguous),
+        (
+            "error_reduction",
+            10 * (ambiguous - correct) <= 7 * (ambiguous - prior),
+        ),
+        ("top1", 10 * first >= 9 * unique),
+        ("top5", 50 * five >= 49 * unique),
+        ("top1_gain", 10 * first >= 10 * previous + unique),
+    ]))
+}
+
+fn predict(
+    rows: &[Reference],
+    cedict: &str,
+    counts: &str,
+    training: Option<&str>,
+) -> Result<String> {
     let hidden: HashSet<char> = rows
         .iter()
         .flat_map(|row| {
@@ -322,8 +367,15 @@ fn baseline(rows: &[Reference], cedict: &str, counts: &str) -> Result<String> {
         })
         .collect::<Vec<_>>()
         .join("\n");
-    let dictionary = mandarin::Dictionary::new(cedict, counts);
-    let masked = mandarin::Dictionary::new(&filtered, counts);
+    let load = |data: &str| -> Result<_> {
+        let dictionary = mandarin::Dictionary::new(data, counts);
+        match training {
+            Some(samples) => Ok(dictionary.contextual(samples)?),
+            None => Ok(dictionary),
+        }
+    };
+    let dictionary = load(cedict)?;
+    let masked = load(&filtered)?;
     let mut output = Vec::new();
     for row in rows {
         serde_json::to_writer(
@@ -381,25 +433,46 @@ fn main() -> Result<()> {
 }
 
 fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Write) -> Result<()> {
-    let rows = read(
-        &std::fs::read_to_string(args.next().context("Provide the reference file")?)?,
-        [6000, 3000, 1000],
-    )?;
+    let first = args.next().context("Provide the reference file")?;
+    let (reference, frozen) = if first == std::path::Path::new("--qualify") {
+        let file = args.next().context("Provide baseline scores")?;
+        (
+            args.next().context("Provide the reference file")?,
+            Some(serde_json::from_slice::<Report>(&std::fs::read(file)?)?),
+        )
+    } else {
+        (first, None)
+    };
+    let rows = read(&std::fs::read_to_string(reference)?, [6000, 3000, 1000])?;
     check_coverage(&rows)?;
     let path = args
         .next()
         .context("Provide predictions or dictionary and counts")?;
     let counts_path = args.next();
     let predictions = if let Some(counts) = &counts_path {
-        baseline(
+        let training = args.next().map(std::fs::read_to_string).transpose()?;
+        ensure!(args.next().is_none(), "Unexpected benchmark argument");
+        predict(
             &rows,
             &std::fs::read_to_string(path)?,
             &std::fs::read_to_string(counts)?,
+            training.as_deref(),
         )?
     } else {
         std::fs::read_to_string(path)?
     };
     let results = score(&rows, &predictions)?;
+    if let Some(frozen) = frozen {
+        let gates = accuracy(&results, &frozen)?;
+        let regressions = results
+            .iter()
+            .filter(|(key, _)| key.starts_with("regression/"))
+            .all(|(_, counts)| *counts == [1, 1]);
+        let qualified = regressions && gates.values().all(|passed| *passed);
+        let summary = serde_json::json!({"scores":results,"gates":gates,"regressions":regressions,"qualified":qualified});
+        writeln!(output, "{}", serde_json::to_string_pretty(&summary)?)?;
+        return Ok(());
+    }
     if counts_path.is_some()
         && let Some(&counts) = results.get("all/unique/top1")
     {
@@ -414,6 +487,16 @@ mod tests {
     use googletest::prelude::{assert_that, eq};
 
     use super::read;
+    #[test]
+    fn dictionary_misses_all_six_accuracy_targets() -> anyhow::Result<()> {
+        let baseline = serde_json::from_str(&std::fs::read_to_string(
+            "mandarin/evaluation/baseline-v1.json",
+        )?)?;
+        let gates = super::accuracy(&baseline, &baseline)?;
+        assert_that!(gates.len(), eq(6));
+        assert_that!(gates.values().any(|passed| *passed), eq(false));
+        Ok(())
+    }
     #[test]
     fn only_baselines_above_ninety_percent_need_review() -> anyhow::Result<()> {
         let mut warning = Vec::new();
@@ -477,6 +560,20 @@ mod tests {
         let path =
             std::path::PathBuf::from(std::env::var("TEST_TMPDIR")?).join("predictions.jsonl");
         std::fs::write(&path, predictions)?;
+        let mut assessed = Vec::new();
+        super::run(
+            [
+                "--qualify".into(),
+                "mandarin/evaluation/baseline-v1.json".into(),
+                "mandarin/evaluation/v1/references.jsonl".into(),
+                path.clone(),
+            ]
+            .into_iter(),
+            &mut assessed,
+        )?;
+        let summary: serde_json::Value = serde_json::from_slice(&assessed)?;
+        assert_that!(summary["gates"]["tones"].as_bool(), eq(Some(true)));
+        assert_that!(summary["qualified"].as_bool(), eq(Some(false)));
         let mut output = Vec::new();
         super::run(
             ["mandarin/evaluation/v1/references.jsonl".into(), path].into_iter(),
@@ -574,10 +671,11 @@ mod tests {
             [1, 0, 0],
         )?;
         assert_that!(super::check_coverage(&rows).is_err(), eq(true));
-        let predictions = super::baseline(
+        let predictions = super::predict(
             &rows,
             "銀 银 [yin2]\n行 行 [hang2]\n銀行 银行 [yin2 hang2]",
             "银行 100",
+            None,
         )?;
         let results = super::score(&rows, &predictions)?;
         assert_that!(results["all/unique/tones"], eq([2, 2]));

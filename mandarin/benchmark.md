@@ -218,3 +218,46 @@ Compare unique reverse results at ranks 1 and 1–5 with the
 [acceptance targets](https://github.com/LowkeyLab/bazel-repo/issues/3705).
 Flag baseline rank-one accuracy greater than 90% for review because a gain of
 10 percentage points would exceed 100%.
+
+## Production accuracy checks
+
+The [count model](evaluation/count-v1.json) passed all five examples in
+both directions but missed all six targets on the frozen set. It returned
+681 fewer correct first choices than the dictionary for the 8,011 unique
+pinyin inputs. Exclude this model from production.
+
+| Metric                            |             Count model |              Minimum |
+| --------------------------------- | ----------------------: | -------------------: |
+| Characters with correct tones     |                  96.81% |                99.5% |
+| Correct ambiguous readings        |                  94.14% |                  97% |
+| Reduction in ambiguous errors     |                  13.48% |                  30% |
+| Unique inputs correct at rank one |                  31.44% |                  90% |
+| Unique inputs correct within five |                  55.00% |                  98% |
+| Gain at rank one                  | −8.50 percentage points | 10 percentage points |
+
+Run the count model from the repository root.
+
+```sh
+m="$PWD/mandarin"
+nix develop --command bazel run //mandarin:benchmark -- \
+  --qualify "$m/evaluation/baseline-v1.json" \
+  "$m/evaluation/v1/references.jsonl" \
+  "$m/data/cedict.txt" "$m/data/dict.txt" "$m/training/train.jsonl"
+```
+
+To score another model, replace the last three paths with its prediction
+file. Run each variant separately. The scorer pools character counts across
+both answer groups for forward accuracy. It checks the reverse targets only
+on unique inputs. It compares integer counts before rounding. A result of
+`"qualified": true` means the model passed the accuracy checks and all five
+examples in both directions.
+
+The [model plan](https://github.com/LowkeyLab/bazel-repo/issues/3706)
+links to base checkpoints for
+[Chinese BERT](https://huggingface.co/google-bert/bert-base-chinese/tree/8f23c25b06e129b6c986331a13d8d025a92cf0ea)
+and [MacBERT](https://huggingface.co/hfl/chinese-macbert-base/tree/a986e004d2a7f2a1c2f5a3edef4e20604a974ed1).
+Both predict masked tokens. Neither provides the trained conversion models
+for the shared or separate configurations. All eight variants remain
+untested. Each architecture needs a shared model and two separate models
+in both FP32 and dynamic INT8. No Railway latency or cost measurements
+are available.
