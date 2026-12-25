@@ -188,13 +188,7 @@ pub fn predict(
     let mut output = Vec::new();
     let mut scores = ranks.into_iter();
     for (i, row) in rows.iter().enumerate() {
-        let mut ordered = candidates[i].iter().zip(&mut scores).collect::<Vec<_>>();
-        ordered.sort_by(|a, b| b.1.total_cmp(&a.1));
-        let ranked = ordered
-            .into_iter()
-            .take(5)
-            .map(|(text, _)| text)
-            .collect::<Vec<_>>();
+        let ranked = rerank(&candidates[i], &mut scores);
         serde_json::to_writer(
             &mut output,
             &serde_json::json!({
@@ -204,6 +198,19 @@ pub fn predict(
         output.push(b'\n');
     }
     Ok(String::from_utf8(output)?)
+}
+
+fn rerank<T>(candidates: &[T], scores: impl Iterator<Item = f32>) -> Vec<&T> {
+    // A reciprocal-rank prior preserves dictionary frequency evidence.
+    // Validation selected a temperature of eight for the pairwise logits.
+    let mut ordered = candidates
+        .iter()
+        .zip(scores)
+        .zip(1_u32..)
+        .map(|((text, score), rank)| (text, f64::from(score) / 8.0 - f64::from(rank).ln()))
+        .collect::<Vec<_>>();
+    ordered.sort_by(|a, b| b.1.total_cmp(&a.1));
+    ordered.into_iter().take(5).map(|(text, _)| text).collect()
 }
 
 fn percentiles(mut lengths: Vec<usize>) -> [usize; 3] {
@@ -229,7 +236,7 @@ impl Runner {
         if reverse {
             let candidates = dictionary.reverse_candidates(text);
             let texts = candidates.iter().map(String::as_str).collect::<Vec<_>>();
-            let mut best: Option<(f32, usize)> = None;
+            let mut ranks = vec![0.0; texts.len()];
             let mut session = self
                 .reverse
                 .as_ref()
@@ -237,14 +244,12 @@ impl Runner {
                 .lock()
                 .map_err(|_| anyhow::anyhow!("Rank session failed"))?;
             batches(&mut session, &self.vocab, &texts, "rank", |i, scores| {
-                let score = sentence_score(scores)?;
-                if best.is_none_or(|(previous, _)| score > previous) {
-                    best = Some((score, i));
-                }
+                ranks[i] = sentence_score(scores)?;
                 Ok(())
             })?;
-            let (_, i) = best.context("No reverse candidate")?;
-            return Ok(serde_json::to_vec(&texts[i])?);
+            let ranked = rerank(&texts, ranks.into_iter());
+            let best = ranked.first().context("No reverse candidate")?;
+            return Ok(serde_json::to_vec(best)?);
         }
         let mut response = Vec::new();
         let mut session = self
@@ -355,6 +360,35 @@ impl Runner {
 #[cfg(test)]
 mod tests {
     use googletest::prelude::{assert_that, eq};
+
+    #[test]
+    fn promotes_a_strong_sixth_candidate_before_truncating() {
+        let scores = [0., 0., 0., 0., 0., 2.];
+        let candidates = [1, 2, 3, 4, 5, 6];
+        let ranked = super::rerank(&candidates, scores.into_iter());
+        assert_that!(
+            ranked.into_iter().copied().collect::<Vec<_>>(),
+            eq(&vec![1, 2, 3, 4, 6])
+        );
+    }
+
+    #[test]
+    fn retains_a_strong_dictionary_match_despite_noisy_sentence_scores() {
+        // First eight candidates and rounded validation scores for "di tie fang bian shi min chu xing".
+        let candidates = [
+            "地铁方便市民出行",
+            "地铁方便市民雏形",
+            "地铁方便市民出省",
+            "地铁方便市民处刑",
+            "地铁方便市民出性",
+            "地铁方便市民出型",
+            "地铁方便市民雏型",
+            "的铁方便市民出行",
+        ];
+        let scores = [1.81, 5.89, 1.63, 0.50, 3.40, 3.37, 3.08, 3.86];
+        let ranked = super::rerank(&candidates, scores.into_iter());
+        assert_that!(ranked[0], eq(&candidates[0]));
+    }
 
     #[test]
     fn rejects_invalid_sentence_scores() {

@@ -338,7 +338,9 @@ For known characters, the scorer restricts the reading head to the readings
 in aligned dictionary entries. For unknown characters, it searches the full
 inventory. The hidden test removes entries containing any hidden character.
 The reverse model scores up to 16 distinct dictionary candidates and returns
-the first five after ranking. It preserves dictionary order on ties. The
+the first five after combining the neural score with dictionary rank.
+Both accuracy and latency runs use the [same rule](#reverse-ranking-fix).
+Ties preserve dictionary order. The
 dictionary baseline and interactive corrections still return up to five.
 
 ### Check candidate coverage and validation accuracy
@@ -380,7 +382,56 @@ as p95 and counts all completed requests for throughput. Other work ran
 on the same host during these measurements. Use the results for diagnosis
 only. The Railway latency target requires a separate run on Railway.
 
+## Reverse ranking fix
+
+The neural ranker learned to distinguish each training sentence from one
+synthetic homophone substitution. Sorting all 16 candidates by that score
+alone discarded the dictionary's word frequency information. On the 185
+unique validation inputs, that sort displaced 41 of the dictionary's 110
+correct answers from the first five and recovered 11 others.
+
+The validation runs varied the weight of the neural score and kept the
+separate FP32 Chinese BERT weights fixed. The table counts correct
+answers for unique inputs. The combined score is
+`weight × neural score − ln(dictionary rank)`, where ranks start at one.
+
+| Neural weight | Rank one | Within five | Displaced | Recovered |
+| ------------: | -------: | ----------: | --------: | --------: |
+|             0 |       75 |         110 |         0 |         0 |
+|        0.0625 |       75 |         111 |         0 |         1 |
+|         0.125 |       76 |         112 |         0 |         2 |
+|          0.25 |       78 |         111 |         2 |         3 |
+|           0.5 |       73 |         108 |         6 |         4 |
+|             1 |       58 |         108 |        12 |        10 |
+
+A weight of 0.125 recovered the most additional answers without displacing
+any correct dictionary answers from the first five. The
+[validation report](evaluation/rerank/validation.json)
+also covers inputs with multiple accepted answers.
+
+### Frozen results with dictionary rank
+
+The [frozen rerun](evaluation/rerank/bert-separate-fp32.json) used the
+same 10,000 sentences, weights, and candidate pool. For the 8,011 inputs
+with one accepted answer, the combined score improved the first choice
+by 2,376 answers and the first five by 1,576 over neural scoring alone.
+
+| Ranking method | Rank one | Within five |
+| -------------- | -------: | ----------: |
+| Dictionary     |    3,200 |       4,796 |
+| Neural only    |      823 |       3,313 |
+| Combined       |    3,199 |       4,889 |
+
+The combined score placed 93 more answers within five than the dictionary
+but missed one more first choice overall. Of the 3,122 remaining misses
+within five, 2,303 answers never entered the candidate pool and 819 fell
+below fifth place. Forward scores stayed unchanged. The model still
+misses all six accuracy targets.
+
 ## Expanded training and candidate search
+
+To reproduce the original neural ranking in this experiment, use commit
+`6ab720f6`.
 
 The [second training split](README.md#expanded-training-data-for-the-onnx-models)
 increased the number of training examples from 16 to 918. The scorer now
