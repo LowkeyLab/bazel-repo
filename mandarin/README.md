@@ -86,3 +86,15 @@ The command removes all dictionary entries that contain any character from
 the four validation sentences before it trains the model. It retains the
 verified training split. The model predicted 4 of 31 hidden readings correctly
 (12.90%). This small sample provides little evidence about accuracy on new text.
+
+## Ranking Hanzi sentences
+
+At startup, the server counts character choices for adjacent syllables in
+dictionary phrases. For each verified answer and its negative example, the
+server learns which characters to favor or penalize where the answers differ.
+It uses each surrounding syllable and its position to the left or right.
+
+The server adds these scores to the dictionary log probabilities before
+selecting up to five distinct sentences. Only dictionary entries that match
+the input syllables can contribute characters. The model can change the
+order of unfamiliar names, but the spelling alone might be ambiguous.
