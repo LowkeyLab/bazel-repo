@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import { browserCoverage } from "../personal_website/tests/browser/browser-coverage.js";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -83,4 +84,44 @@ test("rerank around a character and retain a separate phrase lock", async (t) =>
   await choose("Unlock");
   await page.getByText("睡觉水饺! 睡觉", { exact: true }).waitFor();
   await page.locator("output .locked").nth(1).waitFor();
+});
+
+test("retry keeps the input and the correction made during fallback", async (t) => {
+  const page = await reader(t);
+  const text = "睡觉𠀀";
+  await page.fill("textarea", text);
+  await page.click("form button");
+  await page.locator("output button").nth(1).click();
+  const lock = page.getByRole("button", { name: "jué", exact: true });
+  await lock.waitFor();
+  const requests = [];
+  await page.route("**/correct", async (route) => {
+    requests.push(route.request().postDataJSON());
+    const fallback = requests.length === 1;
+    await route.fulfill({
+      headers: { "x-conversion-mode": fallback ? "dictionary" : "contextual" },
+      json: [
+        [
+          ["睡", "shuì", ""],
+          ["觉", "jué", ""],
+          ["𠀀", fallback ? "𠀀" : "yī", ""],
+        ],
+        fallback ? [["jué"]] : [[]],
+      ],
+    });
+  });
+  await lock.click();
+  await page.locator("#status", { hasText: "Dictionary" }).waitFor();
+  await page.locator("output .locked", { hasText: "jué" }).waitFor();
+  await page.getByRole("button", { name: "Retry" }).click();
+  await page.locator("output .changed", { hasText: "yī" }).waitFor();
+  assert.equal(await page.inputValue("textarea"), text);
+  assert.deepEqual(requests[1], {
+    text,
+    reverse: false,
+    locks: { 1: "jué" },
+    selection: [0, 0],
+  });
+  assert.equal(await page.locator("output .locked rt").textContent(), "jué");
+  assert.equal(await page.getByRole("button", { name: "Retry" }).count(), 0);
 });

@@ -17,11 +17,13 @@ direction.onchange = () => {
 
 const panel = document.querySelector("section");
 const message = document.querySelector("#status");
+const retry = control("Retry", () => update(locks));
 let rows = [];
 let locks = new Map();
 let request = 0;
 function setBusy(busy) {
   button.disabled = busy;
+  retry.disabled = busy;
   panel.inert = busy;
   output.inert = busy;
 }
@@ -30,6 +32,7 @@ function reset() {
   request++;
   rows = [];
   locks.clear();
+  retry.remove();
   panel.replaceChildren();
   output.replaceChildren();
   message.textContent = "";
@@ -38,7 +41,6 @@ function reset() {
 input.oninput = reset;
 form.onsubmit = (event) => {
   event.preventDefault();
-  reset();
   update(locks);
 };
 
@@ -134,7 +136,8 @@ async function update(next, start = 0, end = 0, focusIndex) {
     if (!response.ok) throw new Error();
     const [result, alternatives] = await response.json();
     if (request !== id) return;
-    if (start === end || next !== locks) {
+    const fallback = response.headers.get("x-conversion-mode") === "dictionary";
+    if (start === end || next !== locks || fallback !== retry.isConnected) {
       changes = new Set();
       result.forEach(([, value], i) => {
         if (rows[i] && value !== rows[i][1]) changes.add(i);
@@ -142,7 +145,10 @@ async function update(next, start = 0, end = 0, focusIndex) {
       rows = result;
       locks = next;
     }
+    if (fallback) message.after(retry);
+    else retry.remove();
     message.textContent =
+      (fallback ? "Dictionary result. Retry to use sentence context. " : "") +
       "Select a result to correct it. Underlines show locks. Yellow highlights show changes.";
     render(changes, start, end);
     choices(start, end, alternatives);
@@ -151,8 +157,11 @@ async function update(next, start = 0, end = 0, focusIndex) {
         ? (panel.querySelector("button") ?? output.querySelector("button"))
         : output.querySelector(`[data-index="${focusIndex}"]`);
   } catch {
-    if (request === id)
-      message.textContent = "Couldn’t convert the text. Try again.";
+    if (request === id) {
+      message.textContent = !retry.isConnected
+        ? "Couldn’t convert the text. Try again."
+        : "Dictionary result. Couldn’t update the conversion. Try again.";
+    }
   } finally {
     if (request === id) {
       setBusy(false);
