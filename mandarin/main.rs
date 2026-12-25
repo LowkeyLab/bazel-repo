@@ -54,10 +54,17 @@ async fn correct(
 }
 
 fn app() -> Router {
-    let dictionary = Dictionary::new(
-        include_str!("data/cedict.txt"),
-        include_str!("data/dict.txt"),
-    );
+    static DICTIONARY: std::sync::OnceLock<Arc<Dictionary>> = std::sync::OnceLock::new();
+    let dictionary = DICTIONARY.get_or_init(|| {
+        Arc::new(
+            Dictionary::new(
+                include_str!("data/cedict.txt"),
+                include_str!("data/dict.txt"),
+            )
+            .contextual(include_str!("training/train.jsonl"))
+            .expect("valid bundled training data"),
+        )
+    });
     Router::new()
         .route(
             "/",
@@ -79,7 +86,7 @@ fn app() -> Router {
         .route("/hanzi", post(hanzi))
         .route("/jieba", get(async || include_str!("data/LICENSE")))
         .layer(DefaultBodyLimit::max(65536))
-        .with_state(Arc::new(dictionary))
+        .with_state(Arc::clone(dictionary))
 }
 
 #[tokio::main]
@@ -177,7 +184,9 @@ mod tests {
 
     #[tokio::test]
     async fn serves_aligned_readings_without_caching() -> anyhow::Result<()> {
-        let request = Request::post("/").body(Body::from("睡觉 觉得"))?;
+        let request = Request::post("/").body(Body::from(
+            "我想睡觉 AI2，觉得\n他睡着了。我今晚睡得着！看着",
+        ))?;
         let response = app().oneshot(request).await?;
         assert_that!(response.status(), eq(StatusCode::OK));
         assert_that!(
@@ -187,7 +196,9 @@ mod tests {
         let body = to_bytes(response.into_body(), 1024).await?;
         assert_that!(
             std::str::from_utf8(&body)?,
-            eq(r#"["shuì","jiào"," ","jué","de"]"#)
+            eq(
+                r#"["wǒ","xiǎng","shuì","jiào"," ","A","I","2","，","jué","de","\n","tā","shuì","zháo","le","。","wǒ","jīn","wǎn","shuì","de","zháo","！","kàn","zhe"]"#
+            )
         );
         Ok(())
     }

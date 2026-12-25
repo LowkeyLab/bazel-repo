@@ -67,3 +67,22 @@ See [rejection counts](training/report.json).
 The sample contains no copied benchmark sentences. CC-CEDICT supplies
 reading checks under the [CC-CEDICT license](#frozen-baseline).
 The [repository license](../LICENSE) covers the original project files.
+
+## Contextual readings
+
+At startup, the server trains a count model from the frozen dictionary
+and the 16 verified training sentences. The model scores each reading
+using its immediate neighbors and characters elsewhere in the input.
+Each verified example counts as eight dictionary observations for adjacent
+characters. The converter adds these scores to the phrase log probabilities
+before it selects a path. The benchmark still uses the frozen dictionary alone.
+
+For an unknown Hanzi character, the model considers the full reading inventory.
+It uses verified readings for that character, neighboring characters, and
+overall reading frequencies. It preserves other text.
+
+Run `nix develop --command bazel run //mandarin:validate` to measure accuracy.
+The command removes all dictionary entries that contain any character from
+the four validation sentences before it trains the model. It retains the
+verified training split. The model predicted 4 of 31 hidden readings correctly
+(12.90%). This small sample provides little evidence about accuracy on new text.

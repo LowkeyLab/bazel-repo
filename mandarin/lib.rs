@@ -1,5 +1,9 @@
 use std::collections::HashMap;
 
+fn is_hanzi(c: char) -> bool {
+    matches!(c,'㐀'..='䶿'|'一'..='鿿'|'〇'|'𠀀'..='𲎯')
+}
+
 fn marked(raw: &str) -> Option<String> {
     if raw == "xx5" {
         return None;
@@ -54,6 +58,7 @@ struct Entry {
 type Index = HashMap<String, Vec<Entry>>;
 
 pub struct Dictionary {
+    model: Option<Model>,
     hanzi: Index,
     words: Index,
     log_unit_probability: f64,
@@ -85,10 +90,7 @@ impl Dictionary {
             let Some((_, word)) = heads.split_once(' ') else {
                 continue;
             };
-            if !word
-                .chars()
-                .all(|c| matches!(c,'㐀'..='䶿'|'一'..='鿿'|'〇'|'𠀀'..='𲎯'))
-            {
+            if !word.chars().all(is_hanzi) {
                 continue;
             }
             let Some((reading, _)) = rest.split_once(']') else {
@@ -131,6 +133,7 @@ impl Dictionary {
             matches.dedup();
         }
         Self {
+            model: None,
             hanzi,
             words,
             log_unit_probability,
@@ -186,6 +189,20 @@ impl Dictionary {
         selection: std::ops::Range<usize>,
     ) -> Vec<Vec<Unit<'a>>> {
         let dictionary = if reverse { &self.hanzi } else { &self.words };
+        let model = self.model.as_ref().filter(|_| !reverse);
+        let chars: Vec<_> = if model.is_some() {
+            tokens
+                .iter()
+                .filter_map(|token| token.0.chars().next())
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let context = chars.iter().copied().collect();
+        let evidence: Vec<_> = model
+            .into_iter()
+            .flat_map(|model| (0..chars.len()).map(|i| model.evidence(&chars, i, &context)))
+            .collect();
         let mut paths: Vec<Vec<Sentence>> = (0..=tokens.len()).map(|_| Vec::new()).collect();
         paths[tokens.len()].push(Sentence::default());
         let mut pending = Vec::new();
@@ -222,8 +239,14 @@ impl Dictionary {
                                     .is_none_or(|lock| lock == value)
                             })
                     })
-                    .take(limit)
+                    .take(if model.is_some() { usize::MAX } else { limit })
                 {
+                    let bonus = entry
+                        .units
+                        .iter()
+                        .enumerate()
+                        .filter_map(|(offset, reading)| evidence.get(start + offset)?.get(reading))
+                        .sum::<f64>();
                     for (slot, ending) in paths[index + 1].iter().enumerate() {
                         pending.push((
                             entry.units.iter(),
@@ -237,7 +260,7 @@ impl Dictionary {
                                 next: (index + 1, slot),
                                 rank: ending.rank,
                                 selection_id: ending.selection_id,
-                                score: entry.score + ending.score,
+                                score: entry.score + bonus + ending.score,
                                 segments: 1 + ending.segments,
                             },
                         ));
@@ -252,6 +275,25 @@ impl Dictionary {
                 RESULT_LIMIT + pending.len() + 1
             };
             let mut best = advance(&mut pending, selection.contains(&index));
+            if best.is_empty()
+                && let Some(model) = model
+                && is_hanzi(chars[index])
+                && !dictionary.contains_key(tokens[index].0)
+                && let Some(reading) = model.predict(&chars, index)
+                && locks.get(&index).is_none_or(|lock| lock == reading)
+            {
+                for (slot, ending) in paths[index + 1].iter().enumerate() {
+                    best.push(Sentence {
+                        units: std::slice::from_ref(reading),
+                        gap,
+                        next: (index + 1, slot),
+                        rank: ending.rank,
+                        selection_id: ending.selection_id,
+                        score: self.log_unit_probability + ending.score,
+                        segments: 1 + ending.segments,
+                    });
+                }
+            }
             if best.is_empty() && !locks.contains_key(&index) {
                 let mut endings: Vec<_> = paths[index + 1].iter().enumerate().collect();
                 endings.sort_by_key(|(_, ending)| ending.rank);
@@ -410,11 +452,164 @@ impl<'a> Sentence<'a> {
     }
 }
 
+#[derive(serde::Deserialize)]
+pub struct Example {
+    pub hanzi: String,
+    pub readings: Vec<Vec<String>>,
+}
+
+type Votes = HashMap<String, f64>;
+
+#[derive(Default)]
+struct Model {
+    // Direction distinguishes the left neighbor from the right one.
+    adjacent: HashMap<(char, bool, char), Votes>,
+    sentence: HashMap<char, HashMap<char, Votes>>,
+    inventory: Votes,
+    prior: Option<String>,
+    learned: HashMap<char, Votes>,
+    neighbors: HashMap<(bool, char), Votes>,
+}
+
+fn vote(votes: &mut Votes, reading: &str, weight: f64) {
+    *votes.entry(reading.to_owned()).or_default() += weight;
+}
+
+fn neighbors(chars: &[char], i: usize) -> impl Iterator<Item = (bool, char)> + '_ {
+    [(false, i.wrapping_sub(1)), (true, i + 1)]
+        .into_iter()
+        .filter_map(|(right, index)| Some((right, *chars.get(index)?)))
+}
+
+impl Model {
+    fn observe(&mut self, chars: &[char], readings: &[String], verified: bool) {
+        for (i, (&target, reading)) in chars.iter().zip(readings).enumerate() {
+            let weight = if verified { 8.0 } else { 1.0 };
+            vote(&mut self.inventory, reading, weight);
+            for (right, other) in neighbors(chars, i) {
+                vote(
+                    self.adjacent.entry((target, right, other)).or_default(),
+                    reading,
+                    weight,
+                );
+                vote(
+                    self.neighbors.entry((right, other)).or_default(),
+                    reading,
+                    weight,
+                );
+            }
+            if verified {
+                vote(self.learned.entry(target).or_default(), reading, 1.0);
+                for &other in chars {
+                    if other != target {
+                        vote(
+                            self.sentence
+                                .entry(target)
+                                .or_default()
+                                .entry(other)
+                                .or_default(),
+                            reading,
+                            1.0,
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    fn predict(&self, chars: &[char], i: usize) -> Option<&String> {
+        // Only readings with positive evidence can beat the most frequent prior.
+        let mut candidates = HashMap::new();
+        if let Some(prior) = &self.prior {
+            candidates.insert(prior, 0.0);
+        }
+        if let Some(votes) = self.learned.get(&chars[i]) {
+            for (reading, count) in votes {
+                candidates.insert(reading, 10.0 * count);
+            }
+        }
+        for (right, other) in neighbors(chars, i) {
+            if let Some(votes) = self.neighbors.get(&(right, other)) {
+                for (reading, count) in votes {
+                    *candidates.entry(reading).or_default() += count.ln_1p();
+                }
+            }
+        }
+        candidates
+            .into_iter()
+            .map(|(reading, score)| (reading, score + 0.1 * self.inventory[reading].ln_1p()))
+            .max_by(|(a, x), (b, y)| x.total_cmp(y).then(b.cmp(a)))
+            .map(|(reading, _)| reading)
+    }
+
+    fn evidence(
+        &self,
+        chars: &[char],
+        i: usize,
+        context: &std::collections::HashSet<char>,
+    ) -> Votes {
+        let mut scores = Votes::new();
+        for (right, other) in neighbors(chars, i) {
+            if let Some(votes) = self.adjacent.get(&(chars[i], right, other)) {
+                for (reading, count) in votes {
+                    vote(&mut scores, reading, count.ln_1p());
+                }
+            }
+        }
+        for (other, votes) in self.sentence.get(&chars[i]).into_iter().flatten() {
+            if context.contains(other) {
+                for (reading, count) in votes {
+                    vote(&mut scores, reading, 0.25 * count.ln_1p());
+                }
+            }
+        }
+        scores
+    }
+}
+
+impl Dictionary {
+    pub fn contextual(mut self, training: &str) -> Result<Self, serde_json::Error> {
+        let mut model = Model::default();
+        for (key, entries) in &self.words {
+            let chars: Vec<_> = key.chars().rev().collect();
+            for entry in entries {
+                model.observe(&chars, &entry.units, false);
+            }
+        }
+        for line in training.lines() {
+            let example: Example = serde_json::from_str(line)?;
+            let chars: Vec<_> = example.hanzi.chars().collect();
+            for readings in example.readings {
+                model.observe(&chars, &readings, true);
+            }
+        }
+        model.prior = model
+            .inventory
+            .iter()
+            .max_by(|(a, x), (b, y)| x.total_cmp(y).then(b.cmp(a)))
+            .map(|(reading, _)| reading.clone());
+        self.model = Some(model);
+        Ok(self)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use googletest::prelude::{assert_that, eq};
 
     use super::Dictionary;
+
+    #[test]
+    fn uses_distant_context_to_rank_known_readings() -> Result<(), serde_json::Error> {
+        let dictionary = Dictionary::new("行 行 [xing2] /walk/\n行 行 [hang2] /bank/", "")
+            .contextual(
+                r#"{"hanzi":"银行","readings":[["yín","háng"]]}
+{"hanzi":"行人","readings":[["xíng","rén"]]}"#,
+            )?;
+        assert_that!(dictionary.convert("银…行")[2], eq("háng"));
+        assert_that!(dictionary.convert("人…行")[2], eq("xíng"));
+        Ok(())
+    }
 
     #[test]
     fn aligns_citation_and_neutral_tones_with_mixed_text() {
