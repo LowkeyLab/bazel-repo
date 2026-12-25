@@ -6,6 +6,10 @@ rust_library(
     name = "mandarin",
     srcs = ["lib.rs"],
     edition = "2024",
+    deps = [
+        "@crates//:serde",  # keep
+        "@crates//:serde_json",  # keep
+    ],
 )
 
 rust_test(
@@ -34,6 +38,7 @@ rust_binary(
     srcs = ["main.rs"],
     compile_data = [
         "data/LICENSE",
+        "training/train.jsonl",  # keep
         "data/cedict.txt",
         "data/dict.txt",
         "index.html",
@@ -108,4 +113,27 @@ exports_files(
         "training/*",
     ]),
     visibility = ["//mandarin/verification:__pkg__"],
+)
+
+rust_binary(
+    name = "validate",
+    srcs = ["validate.rs"],
+    compile_data = [
+        "data/cedict.txt",
+        "data/dict.txt",
+        "training/train.jsonl",
+        "training/validation.jsonl",
+    ],
+    edition = "2024",
+    deps = [
+        ":mandarin",
+        "@crates//:anyhow",
+        "@crates//:serde_json",  # keep
+    ],
+)
+
+rust_test(
+    name = "validation_test",
+    crate = ":validate",
+    deps = ["@crates//:googletest"],
 )

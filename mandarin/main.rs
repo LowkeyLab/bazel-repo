@@ -53,12 +53,21 @@ async fn correct(
     ([(CACHE_CONTROL, "no-store")], Json((result, alternatives))).into_response()
 }
 
-fn app() -> Router {
-    let dictionary = Dictionary::new(
-        include_str!("data/cedict.txt"),
-        include_str!("data/dict.txt"),
-    );
-    Router::new()
+fn app() -> anyhow::Result<Router> {
+    static DICTIONARY: std::sync::OnceLock<anyhow::Result<Arc<Dictionary>>> =
+        std::sync::OnceLock::new();
+    let dictionary = DICTIONARY
+        .get_or_init(|| {
+            let dictionary = Dictionary::new(
+                include_str!("data/cedict.txt"),
+                include_str!("data/dict.txt"),
+            )
+            .contextual(include_str!("training/train.jsonl"))?;
+            Ok(Arc::new(dictionary))
+        })
+        .as_ref()
+        .map_err(|error| anyhow::anyhow!("Invalid bundled training data: {error}"))?;
+    Ok(Router::new()
         .route(
             "/",
             get(async || Html(include_str!("index.html"))).post(convert),
@@ -79,14 +88,14 @@ fn app() -> Router {
         .route("/hanzi", post(hanzi))
         .route("/jieba", get(async || include_str!("data/LICENSE")))
         .layer(DefaultBodyLimit::max(65536))
-        .with_state(Arc::new(dictionary))
+        .with_state(Arc::clone(dictionary)))
 }
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let ephemeral = std::env::args().nth(1).as_deref() == Some("--ephemeral");
     let listener = TcpListener::bind(("127.0.0.1", if ephemeral { 0 } else { 3000 })).await?;
-    let site = app();
+    let site = app()?;
     if ephemeral {
         writeln!(std::io::stdout(), "http://{}", listener.local_addr()?)?;
     }
@@ -105,7 +114,7 @@ mod tests {
 
     #[tokio::test]
     async fn serves_the_reader_and_frequency_license() -> anyhow::Result<()> {
-        let site = app();
+        let site = app()?;
         for (path, expected) in [
             ("/", "Show readings"),
             ("/conversion.js", "/correct"),
@@ -127,7 +136,7 @@ mod tests {
             .body(Body::from(
                 r#"{"text":"睡觉。觉","reverse":false,"locks":{"3":"jué"},"selection":[1,2]}"#,
             ))?;
-        let response = app().oneshot(request).await?;
+        let response = app()?.oneshot(request).await?;
         assert_that!(response.status(), eq(StatusCode::OK));
         assert_that!(
             response.headers()["cache-control"].to_str()?,
@@ -145,7 +154,7 @@ mod tests {
 
     #[tokio::test]
     async fn rejects_invalid_spans_and_incompatible_locks() -> anyhow::Result<()> {
-        let site = app();
+        let site = app()?;
         for payload in [
             r#"{"text":"shui jiao","reverse":true,"locks":{},"selection":[1,0]}"#,
             r#"{"text":"shui jiao","reverse":true,"locks":{},"selection":[0,3]}"#,
@@ -164,7 +173,7 @@ mod tests {
     #[tokio::test]
     async fn serves_only_the_best_sentence_without_caching() -> anyhow::Result<()> {
         let request = Request::post("/hanzi").body(Body::from("AI 2: shui jiao!"))?;
-        let response = app().oneshot(request).await?;
+        let response = app()?.oneshot(request).await?;
         assert_that!(response.status(), eq(StatusCode::OK));
         assert_that!(
             response.headers()["cache-control"].to_str()?,
@@ -177,8 +186,10 @@ mod tests {
 
     #[tokio::test]
     async fn serves_aligned_readings_without_caching() -> anyhow::Result<()> {
-        let request = Request::post("/").body(Body::from("睡觉 觉得"))?;
-        let response = app().oneshot(request).await?;
+        let request = Request::post("/").body(Body::from(
+            "我想睡觉 AI2，觉得\n他睡着了。我今晚睡得着！看着",
+        ))?;
+        let response = app()?.oneshot(request).await?;
         assert_that!(response.status(), eq(StatusCode::OK));
         assert_that!(
             response.headers()["cache-control"].to_str()?,
@@ -187,7 +198,9 @@ mod tests {
         let body = to_bytes(response.into_body(), 1024).await?;
         assert_that!(
             std::str::from_utf8(&body)?,
-            eq(r#"["shuì","jiào"," ","jué","de"]"#)
+            eq(
+                r#"["wǒ","xiǎng","shuì","jiào"," ","A","I","2","，","jué","de","\n","tā","shuì","zháo","le","。","wǒ","jīn","wǎn","shuì","de","zháo","！","kàn","zhe"]"#
+            )
         );
         Ok(())
     }
