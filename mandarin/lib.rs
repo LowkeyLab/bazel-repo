@@ -304,6 +304,52 @@ impl Dictionary {
         )
     }
 
+    /// Replace one contiguous span of an aligned candidate. A copied token
+    /// or punctuation boundary ends the current dictionary lookup.
+    #[must_use]
+    pub fn substitutions(&self, text: &str, seed: &str) -> Vec<String> {
+        let paths = self.dictionary_only(text, true, &HashMap::new(), 0..0);
+        let Some(units) = paths.first() else {
+            return Vec::new();
+        };
+        let offsets = seed
+            .char_indices()
+            .map(|(i, _)| i)
+            .chain([seed.len()])
+            .collect::<Vec<_>>();
+        let mut result = Vec::new();
+        let mut pos = 0;
+        for (i, unit) in units.iter().enumerate() {
+            let start = pos;
+            pos += unit.value.chars().count() + unit.gap.chars().count();
+            let mut key = String::new();
+            for (j, next) in units[i..].iter().take(self.longest).enumerate() {
+                if !next.value.starts_with(is_hanzi) || (j > 0 && !units[i + j - 1].gap.is_empty())
+                {
+                    break;
+                }
+                if j > 0 {
+                    key.insert(0, ' ');
+                }
+                key.insert_str(0, next.source);
+                let Some(entries) = self.hanzi.get(&key) else {
+                    continue;
+                };
+                let Some(&end) = offsets.get(start + j + 1) else {
+                    break;
+                };
+                for entry in entries.iter().take(4) {
+                    let mut candidate = seed.to_owned();
+                    candidate.replace_range(offsets[start]..end, &entry.units.concat());
+                    if candidate != seed && !result.contains(&candidate) {
+                        result.push(candidate);
+                    }
+                }
+            }
+        }
+        result
+    }
+
     pub fn homophones(&self, syllable: &str) -> impl Iterator<Item = &str> {
         self.hanzi
             .get(syllable)
@@ -936,6 +982,20 @@ mod tests {
         let entries = "甲 甲 [jia3] /first/\n乙丙 乙丙 [yi3 bing3] /pair/\n甲乙 甲乙 [jia3 yi4] /pair/\n丙 丙 [bing3] /third/";
         let dictionary = Dictionary::new(entries, "甲 1 n\n乙丙 1 n\n甲乙 1 n\n丙 1 n");
         assert_that!(dictionary.convert("甲乙丙"), eq(&vec!["jiǎ", "yì", "bǐng"]));
+    }
+
+    #[test]
+    fn substitutes_whole_phrases_without_crossing_gaps() {
+        let dictionary = Dictionary::new(
+            "河北 河北 [He2 bei3]\n喝杯 喝杯 [he1 bei1]\n河 河 [he2]\n北 北 [bei3]",
+            "",
+        );
+        let variants = dictionary.substitutions("AI he bei。", "AI 河北。");
+        assert_that!(variants.contains(&"AI 喝杯。".to_owned()), eq(true));
+        assert_that!(
+            dictionary.substitutions("he，bei", "河，北").is_empty(),
+            eq(true)
+        );
     }
 
     #[test]

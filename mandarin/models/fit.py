@@ -41,7 +41,8 @@ class Conversion(nn.Module):
 
 def features(checkpoint, rows, labels):
     """Cache the frozen encoder prefix once for all three training runs."""
-    tokens = checkpoint.joinpath("vocab.txt").read_text().splitlines()
+    # Two tokens contain U+2028. Only LF separates tokens.
+    tokens = checkpoint.joinpath("vocab.txt").read_text().removesuffix("\n").split("\n")
     vocab = {token: i for i, token in enumerate(tokens)}
     encoder = BertModel.from_pretrained(
         checkpoint,
@@ -49,6 +50,9 @@ def features(checkpoint, rows, labels):
         add_pooling_layer=False,
         attn_implementation="eager",
     ).eval()
+    embeddings = encoder.get_input_embeddings().num_embeddings
+    if len(tokens) != embeddings or len(vocab) != embeddings:
+        raise ValueError("Vocabulary does not match the input embeddings")
     inventory = {label: i for i, label in enumerate(labels)}
     batches = []
     for start in range(0, len(rows), 32):
@@ -185,7 +189,7 @@ def main(root, training):
 
 
 class Context(nn.Module):
-    """Predict the hidden character at one masked position per sentence."""
+    """Predict both ends of a masked span of one or two characters."""
 
     def __init__(self, checkpoint):
         super().__init__()
@@ -195,7 +199,11 @@ class Context(nn.Module):
 
     def forward(self, ids, mask):
         hidden = self.model.bert(input_ids=ids, attention_mask=mask).last_hidden_state
-        selected = (hidden * ids.eq(103).unsqueeze(-1)).sum(dim=1)
+        masked = ids.eq(103)
+        edges = torch.stack(
+            (masked & ~masked.roll(1, 1), masked & ~masked.roll(-1, 1)), dim=1
+        )
+        selected = torch.bmm(edges.to(hidden.dtype), hidden)
         return {"context": self.model.cls(selected)}
 
 
@@ -203,12 +211,12 @@ if __name__ == "__main__":
     if sys.argv[2] == "--context":
         torch.set_num_threads(6)
         directory = Path(sys.argv[1]) / "bert"
-        sample = torch.tensor([[101, 103, 102], [101, 103, 102]])
+        sample = torch.tensor([[101, 103, 1024, 102], [101, 103, 103, 102]])
         export(
             Context(directory).eval(),
             sample,
             torch.ones_like(sample),
-            directory / "context",
+            directory / "span",
         )
     else:
         main(Path(sys.argv[1]), Path(sys.argv[2]))

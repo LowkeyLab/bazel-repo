@@ -154,6 +154,7 @@ struct Prediction {
     ranked: Vec<String>,
     pool: Option<Vec<String>>,
     original: Option<Vec<String>>,
+    previous_ranked: Option<Vec<String>>,
     masked: Option<Vec<String>>,
 }
 
@@ -208,6 +209,50 @@ fn best_reading<'a>(row: &'a Reference, values: &[String]) -> &'a [String] {
         .expect("validated readings")
 }
 
+fn record_search(report: &mut Report, row: &Reference, p: &Prediction, top5: bool) {
+    let (Some(pool), Some(original)) = (&p.pool, &p.original) else {
+        return;
+    };
+    let hit = |texts: &[String]| texts.iter().any(|answer| row.answers.contains(answer));
+    let before = hit(original);
+    let prefix = group(row.answers.len());
+    let mut add = |metric: &str, success| record(report, format!("all/{prefix}/{metric}"), success);
+    add("pool32", before);
+    add("expanded_pool", hit(pool));
+    if !before {
+        add("pool_recovered", hit(pool));
+    }
+    let Some(old) = &p.previous_ranked else {
+        return;
+    };
+    let outcome = if !before {
+        "missing"
+    } else if !hit(old) {
+        "below_five"
+    } else {
+        "in_five"
+    };
+    add(&format!("{outcome}/now_top5"), top5);
+    if outcome != "in_five" {
+        add(
+            &format!("{outcome}/previous_first_five"),
+            hit(&original[..original.len().min(5)]),
+        );
+        if let Some(seed) = original.first() {
+            let adjacent = row.answers.iter().all(|answer| {
+                let mut mismatch = false;
+                seed.chars().zip(answer.chars()).any(|(a, b)| {
+                    let different = a != b && is_hanzi(a) && is_hanzi(b);
+                    let consecutive = mismatch && different;
+                    mismatch = different;
+                    consecutive
+                })
+            });
+            add(&format!("{outcome}/adjacent"), adjacent);
+        }
+    }
+}
+
 fn score(rows: &[Reference], data: &str) -> Result<Report> {
     let mut predictions = parse_predictions(data)?;
     let mut report = Report::new();
@@ -228,18 +273,7 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
         let tones_correct = tone_errors(row, &p.reading, reference) == 0;
         let top1 = p.ranked.first().is_some_and(|a| row.answers.contains(a));
         let top5 = p.ranked.iter().take(5).any(|a| row.answers.contains(a));
-        if let (Some(pool), Some(original)) = (&p.pool, &p.original) {
-            let hit = pool.iter().any(|answer| row.answers.contains(answer));
-            let before = original.iter().any(|answer| row.answers.contains(answer));
-            let first = pool
-                .iter()
-                .take(16)
-                .any(|answer| row.answers.contains(answer));
-            record(&mut report, format!("all/{reverse}/pool16"), first);
-            record(&mut report, format!("all/{reverse}/pool32"), hit);
-            let metric = if before { "retained" } else { "recovered" };
-            record(&mut report, format!("all/{reverse}/{metric}"), first);
-        }
+        record_search(&mut report, row, &p, top5);
         if REGRESSIONS.iter().any(|(hanzi, _, _)| *hanzi == row.hanzi) {
             for (metric, hit) in [("tones", tones_correct), ("top1", top1), ("top5", top5)] {
                 record(
@@ -536,7 +570,18 @@ fn onnx(
     let mut params = args
         .map(|arg| arg.to_string_lossy().into_owned())
         .collect::<Vec<_>>();
+    let previous = if params.len() == 8 && params[6] == "--compare-ranker" {
+        let file = params.pop();
+        params.pop();
+        file
+    } else {
+        None
+    };
     let context = params.last().is_some_and(|arg| arg == "--context");
+    ensure!(
+        previous.is_none() || (context && !warm),
+        "Rank comparison requires contextual accuracy mode"
+    );
     if context {
         params.pop();
     }
@@ -556,7 +601,7 @@ fn onnx(
         root,
         [architecture, layout, precision],
         warm,
-        context,
+        (context, previous.as_deref().map(std::path::Path::new)),
     )
 }
 
@@ -648,6 +693,26 @@ mod tests {
     use googletest::prelude::{assert_that, eq};
 
     use super::read;
+
+    #[test]
+    fn compares_old_and_new_results_for_the_same_inputs() -> anyhow::Result<()> {
+        let data = r#"{"split":"validation","status":"AI-verified","sessions":["a","b","c","d"],"hanzi":"喝杯","readings":[["hē","bēi"]],"pinyin":"he bei","answers":["喝杯"]}"#;
+        let rows = super::validation(data)?;
+        let mut report = super::Report::new();
+        let mut prediction: super::Prediction = serde_json::from_str(
+            r#"{"source":"sample/0","reading":[],"ranked":["喝杯"],"original":["河北"],"pool":["河北","喝杯"],"previous_ranked":["河北"]}"#,
+        )?;
+        super::record_search(&mut report, &rows[0], &prediction, true);
+        prediction.original.clone_from(&prediction.pool);
+        super::record_search(&mut report, &rows[0], &prediction, true);
+        prediction.previous_ranked = Some(vec!["喝杯".to_owned()]);
+        super::record_search(&mut report, &rows[0], &prediction, false);
+        assert_that!(report["all/unique/pool_recovered"], eq([1, 1]));
+        assert_that!(report["all/unique/missing/adjacent"], eq([1, 1]));
+        assert_that!(report["all/unique/below_five/now_top5"], eq([1, 1]));
+        assert_that!(report["all/unique/in_five/now_top5"], eq([0, 1]));
+        Ok(())
+    }
 
     #[test]
     fn distinguishes_a_pruned_path_from_an_unknown_character() -> anyhow::Result<()> {

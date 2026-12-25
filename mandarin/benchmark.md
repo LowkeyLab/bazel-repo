@@ -269,7 +269,7 @@ repository root. Review the [dependency versions](models/requirements.txt)
 and verify the checkpoint files before training.
 
 ```sh
-d="$HOME/.cache/mandarin-v2"
+d="$HOME/.cache/mandarin-v3"
 mkdir -p "$d/bert" "$d/macbert"
 bert=google-bert/bert-base-chinese/resolve/\
 8f23c25b06e129b6c986331a13d8d025a92cf0ea
@@ -306,7 +306,7 @@ starts from the same checkpoint twice and updates one head per encoder.
 
 The trainer exports each model to ONNX operator set 17. It checks the FP32 output
 against PyTorch and checks for finite outputs after dynamic INT8 quantization
-of matrix multiplications. The [export checksums](models/SHA256SUMS-v2)
+of matrix multiplications. The [export checksums](models/SHA256SUMS-v3)
 identify the measured files. Training on another host can change the bytes.
 
 ## Run the ONNX benchmark
@@ -382,7 +382,102 @@ as p95 and counts all completed requests for throughput. Other work ran
 on the same host during these measurements. Use the results for diagnosis
 only. The Railway latency target requires a separate run on Railway.
 
+## Paired masks and corrected token IDs
+
+The vocabulary contains the Unicode line separator `U+2028` in two tokens.
+Python's `splitlines()` split those tokens. Rust split the vocabulary on
+line feeds. For the 918 positive and negative training pairs, 17,131 of
+17,148 common Hanzi positions used an ID one higher in training than in
+inference. The trainer now splits only on line feeds and checks the token
+count against the encoder's embedding table. Both architectures use the
+same vocabulary. All shared and separate models have new weights.
+
+### How the search works
+
+One wrong character can reinforce the wrong reading of its neighbor.
+For example, masking only one character in 河北 can favor the place name
+even when the sentence calls for 喝杯. The search keeps all candidates
+from the [previous search](#contextual-candidate-search). It also masks
+two adjacent Hanzi together in the leading sentence, then adds a round of
+single-character predictions if the result changes. Masks stop at sentence
+boundaries, punctuation, and copied text.
+
+The ranker adds up to 16 distinct candidates from this search. It scores
+each sentence using the corrected model and subtracts
+`ln(previous rank) + 0.5 × ln(paired rank)`. Ranks start at one. An absent
+sentence gets rank 33 in the previous pool or 17 in the paired list.
+
+When every raw neural score is below 4, the search tries replacing one
+span of the leading sentence at a time. It considers up to four dictionary
+entries per span, keeps distinct sentences, and scores only new candidates.
+It repeats once if all scores stay below 4. This threshold comes from
+validation with separate FP32 Chinese BERT. The new search increases the
+amount of CPU work. The interactive server still uses the count model.
+
+### Validation
+
+On the 185 unique inputs, the previous search found 161 accepted answers.
+Paired masks raised coverage to 167. The corrected ranker placed 166 of
+these answers within five. All 18 missing answers were among the 93 of
+229 validation rows where every raw score fell below 4.
+[Local substitutions](evaluation/spans/validation.json) raised coverage
+to 171 and placed 161 answers first and 168 within five.
+
+### Frozen results with paired masks
+
+The [frozen comparison](evaluation/spans/bert-separate-fp32.json) replayed
+the old ranker on the previous pool for each of the same 10,000 inputs.
+The table covers 8,011 inputs with one accepted answer.
+
+| Metric             |       Previous |      Corrected |
+| ------------------ | -------------: | -------------: |
+| Candidate coverage | 7,175 (89.56%) | 7,658 (95.59%) |
+| First choice       | 5,778 (72.13%) | 7,155 (89.31%) |
+| Within five        | 6,574 (82.06%) | 7,596 (94.82%) |
+
+The leading candidate had adjacent incorrect Hanzi in 770 of 836 pool
+misses and 526 of 601 ranking misses. Only 20 of the 601 started in the
+first five before the old neural sort. The other 581 started lower and
+the old ranker failed to promote them.
+
+The expanded pool recovered 483 missing answers, of which 469 reached
+the first five. The new ranker promoted 583 previous ranking misses and
+displaced 30 previous hits. That leaves 353 answers outside the pool and
+62 below fifth place. The comparison measures the combined effect of
+training, search, and ranking changes.
+
+The model passed the targets for first-choice improvement and ambiguous
+error reduction. It missed the four absolute accuracy targets. It also
+missed the required pronunciations for 他睡着了 and 我今晚睡得着 and
+the first reverse choice for 我今晚睡得着.
+
+### Run the comparison
+
+Use the model directory and runtime from the training and benchmark
+commands. Export the span model from the pinned Chinese BERT
+checkpoint. The optional `--compare-ranker` flag replays the previous
+ranker on the original candidates for diagnostics. It doesn't affect
+candidate selection or ranking. Omit the flag and its argument if the
+[previous weights](models/SHA256SUMS-v2) are unavailable.
+
+```sh
+nix develop --command bazel run //mandarin:train -- "$d" --context
+manifest="$PWD/mandarin/models/SHA256SUMS-v3"
+(cd "$d" && sha256sum -c "$manifest")
+nix develop --command bazel run //mandarin:benchmark -- \
+  --qualify "$m/evaluation/baseline-v1.json" \
+  "$m/evaluation/v1/references.jsonl" --onnx "$d" \
+  bert separate fp32 "$m/data/cedict.txt" "$m/data/dict.txt" --context \
+  --compare-ranker "$HOME/.cache/mandarin-v2/bert/rank-fp32.onnx"
+```
+
+Use `--context` without the comparison flag for warm measurements.
+The old latency results exclude the paired masks and local substitutions.
+
 ## Contextual candidate search
+
+This section describes the previous implementation at commit `400db258`.
+Use that revision and a separate `mandarin-v2` directory to reproduce it.
 
 The [dictionary diagnostic](evaluation/context/dictionary.json) found that
 all 2,303 missing unique answers had valid paths. To check reachability,
