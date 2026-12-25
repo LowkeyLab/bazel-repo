@@ -28,6 +28,9 @@ class Conversion(nn.Module):
 
     def forward(self, ids, mask):
         hidden = self.encoder(input_ids=ids, attention_mask=mask).last_hidden_state
+        return self.heads(hidden)
+
+    def heads(self, hidden):
         outputs = {}
         if self.reading is not None:
             outputs["reading"] = self.reading(hidden)
@@ -36,20 +39,44 @@ class Conversion(nn.Module):
         return outputs
 
 
-def fit(checkpoint, task, rows, labels):
-    torch.manual_seed(3863)
+def features(checkpoint, rows, labels):
+    """Cache the frozen encoder prefix once for all three training runs."""
     tokens = checkpoint.joinpath("vocab.txt").read_text().splitlines()
     vocab = {token: i for i, token in enumerate(tokens)}
-    texts = [r["hanzi"] for r in rows] + [r["negative"] for r in rows]
-    ids = nn.utils.rnn.pad_sequence(
-        [torch.tensor([101, *(vocab.get(c, 100) for c in t), 102]) for t in texts],
-        batch_first=True,
-    )
-    mask = ids.ne(0).long()
-    targets = torch.full_like(ids[: len(rows)], -100)
-    for i, row in enumerate(rows):
-        for j, reading in enumerate(row["readings"][0], 1):
-            targets[i, j] = labels.index(reading)
+    encoder = BertModel.from_pretrained(
+        checkpoint,
+        local_files_only=True,
+        add_pooling_layer=False,
+        attn_implementation="eager",
+    ).eval()
+    inventory = {label: i for i, label in enumerate(labels)}
+    batches = []
+    for start in range(0, len(rows), 32):
+        group = rows[start : start + 32]
+        texts = [r["hanzi"] for r in group] + [r["negative"] for r in group]
+        ids = nn.utils.rnn.pad_sequence(
+            [torch.tensor([101, *(vocab.get(c, 100) for c in t), 102]) for t in texts],
+            batch_first=True,
+        )
+        mask = ids.ne(0).long()
+        targets = torch.full_like(ids[: len(group)], -100)
+        for i, row in enumerate(group):
+            for j, (char, reading) in enumerate(
+                zip(row["hanzi"], row["readings"][0], strict=True), 1
+            ):
+                if char != reading:
+                    targets[i, j] = inventory[reading]
+        with torch.no_grad():
+            prefix = encoder(
+                ids, attention_mask=mask, output_hidden_states=True
+            ).hidden_states[-2]
+            attention = encoder.get_extended_attention_mask(mask, ids.shape)
+        batches.append((ids, mask, prefix, attention, targets))
+    return batches
+
+
+def fit(checkpoint, task, batches, labels):
+    torch.manual_seed(3863)
     model = Conversion(checkpoint, task, len(labels))
     optimizer = torch.optim.AdamW(
         [
@@ -65,26 +92,35 @@ def fit(checkpoint, task, rows, labels):
         ]
     )
     model.eval()
-    for step in range(24):
-        optimizer.zero_grad()
-        outputs = model(ids, mask)
-        losses = []
-        if "reading" in outputs:
-            losses.append(
-                nn.functional.cross_entropy(
-                    outputs["reading"][: len(rows)].transpose(1, 2), targets
+    for epoch in range(6):
+        total = 0.0
+        for index in torch.randperm(len(batches)).tolist():
+            ids, mask, prefix, attention, targets = batches[index]
+            optimizer.zero_grad()
+            count = len(targets)
+            size = count if task == "reading" else len(ids)
+            hidden = model.encoder.encoder.layer[-1](
+                prefix[:size], attention_mask=attention[:size]
+            )[0]
+            outputs = model.heads(hidden)
+            losses = []
+            if "reading" in outputs:
+                losses.append(
+                    nn.functional.cross_entropy(
+                        outputs["reading"][:count].transpose(1, 2), targets
+                    )
                 )
-            )
-        if "rank" in outputs:
-            positive, negative = outputs["rank"].chunk(2)
-            losses.append(nn.functional.softplus(negative - positive).mean())
-        loss = torch.stack(losses).sum()
-        if not torch.isfinite(loss):
-            raise ValueError("Nonfinite training loss")
-        loss.backward()
-        optimizer.step()
-        if step in (0, 23):
-            print(checkpoint.name, task, step, [x.item() for x in losses])
+            if "rank" in outputs:
+                positive, negative = outputs["rank"].chunk(2)
+                losses.append(nn.functional.softplus(negative - positive).mean())
+            loss = torch.stack(losses).sum()
+            if not torch.isfinite(loss):
+                raise ValueError("Nonfinite training loss")
+            loss.backward()
+            optimizer.step()
+            total += loss.item()
+        print(checkpoint.name, task, epoch + 1, total / len(batches))
+    ids, mask, *_ = batches[0]
     return model, ids, mask
 
 
@@ -136,8 +172,11 @@ def main(root, training):
     labels = json.loads((root / "inventory.json").read_text())
     for architecture in ("bert", "macbert"):
         checkpoint = root / architecture
+        batches = features(
+            checkpoint, sorted(rows, key=lambda r: len(r["hanzi"])), labels
+        )
         for task in ("shared", "reading", "rank"):
-            export(*fit(checkpoint, task, rows, labels), checkpoint / task)
+            export(*fit(checkpoint, task, batches, labels), checkpoint / task)
 
 
 if __name__ == "__main__":

@@ -115,6 +115,7 @@ exports_files(
     glob([
         "evaluation/v1/*",
         "evaluation/inputs/*",
+        "data/dict.txt",
         "data/cedict.txt",
         "training/*",
     ]),
@@ -163,7 +164,7 @@ sh_binary(
     srcs = ["models/train.sh"],
     data = [
         "models/fit.py",
-        "training/train.jsonl",
+        "training/train-v2.jsonl",
         ":inventory",
     ],
 )

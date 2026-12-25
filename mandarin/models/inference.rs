@@ -167,7 +167,7 @@ pub fn predict(
     })?;
     let candidates = rows
         .iter()
-        .map(|row| dictionary.reverse(&row.pinyin))
+        .map(|row| dictionary.reverse_candidates(&row.pinyin))
         .collect::<Vec<_>>();
     let sentences = candidates
         .iter()
@@ -192,6 +192,7 @@ pub fn predict(
         ordered.sort_by(|a, b| b.1.total_cmp(&a.1));
         let ranked = ordered
             .into_iter()
+            .take(5)
             .map(|(text, _)| text)
             .collect::<Vec<_>>();
         serde_json::to_writer(
@@ -226,7 +227,7 @@ impl Runner {
         reverse: bool,
     ) -> Result<Vec<u8>> {
         if reverse {
-            let candidates = dictionary.reverse(text);
+            let candidates = dictionary.reverse_candidates(text);
             let texts = candidates.iter().map(String::as_str).collect::<Vec<_>>();
             let mut best: Option<(f32, usize)> = None;
             let mut session = self

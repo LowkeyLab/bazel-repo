@@ -436,6 +436,53 @@ fn warn_if_unreachable(
     Ok(())
 }
 
+fn validation(data: &str) -> Result<Vec<Reference>> {
+    let mut refs = String::new();
+    let mut count = 0;
+    for (index, line) in data.lines().enumerate() {
+        let mut row: serde_json::Value = serde_json::from_str(line)?;
+        ensure!(
+            row["split"] == "validation" && row["status"] == "AI-verified",
+            "Expected verified validation row"
+        );
+        let fields = row.as_object_mut().context("Expected validation object")?;
+        fields.retain(|name, _| {
+            matches!(
+                name.as_str(),
+                "source" | "hanzi" | "pinyin" | "readings" | "answers" | "ambiguous" | "sessions"
+            )
+        });
+        fields
+            .entry("source")
+            .or_insert_with(|| serde_json::json!(format!("sample/{index}")));
+        fields.insert("category".into(), serde_json::json!("everyday"));
+        refs.push_str(&row.to_string());
+        refs.push('\n');
+        count += 1;
+    }
+    ensure!(count > 0, "Empty validation set");
+    read(&refs, [count, 0, 0])
+}
+
+fn pool_coverage(rows: &[Reference], dictionary: &mandarin::Dictionary) -> Report {
+    let mut report = Report::new();
+    for row in rows {
+        let candidates = dictionary.reverse_candidates(&row.pinyin);
+        for size in [5, 16] {
+            let found = candidates
+                .iter()
+                .take(size)
+                .any(|answer| row.answers.contains(answer));
+            record(
+                &mut report,
+                format!("{}/pool{size}", group(row.answers.len())),
+                found,
+            );
+        }
+    }
+    report
+}
+
 fn main() -> Result<()> {
     run(
         std::env::args_os().skip(1).map(std::path::PathBuf::from),
@@ -445,7 +492,10 @@ fn main() -> Result<()> {
 
 fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Write) -> Result<()> {
     let first = args.next().context("Provide the reference file")?;
-    let (reference, frozen) = if first == std::path::Path::new("--qualify") {
+    let sample = first == std::path::Path::new("--validation");
+    let (reference, frozen) = if sample {
+        (args.next().context("Provide the validation file")?, None)
+    } else if first == std::path::Path::new("--qualify") {
         let file = args.next().context("Provide baseline scores")?;
         (
             args.next().context("Provide the reference file")?,
@@ -454,12 +504,30 @@ fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Writ
     } else {
         (first, None)
     };
-    let rows = read(&std::fs::read_to_string(reference)?, [6000, 3000, 1000])?;
-    check_coverage(&rows)?;
+    let data = std::fs::read_to_string(reference)?;
+    let rows = if sample {
+        validation(&data)?
+    } else {
+        let rows = read(&data, [6000, 3000, 1000])?;
+        check_coverage(&rows)?;
+        rows
+    };
     let path = args
         .next()
         .context("Provide predictions or dictionary and counts")?;
     let counts_path = args.next();
+    if path == std::path::Path::new("--pool") {
+        let dict = mandarin::Dictionary::new(
+            &std::fs::read_to_string(counts_path.context("Provide dictionary")?)?,
+            &std::fs::read_to_string(args.next().context("Provide counts")?)?,
+        );
+        writeln!(
+            output,
+            "{}",
+            serde_json::to_string_pretty(&pool_coverage(&rows, &dict))?
+        )?;
+        return Ok(());
+    }
     let warm = path == std::path::Path::new("--warm");
     let predictions = if warm || path == std::path::Path::new("--onnx") {
         let root = counts_path.as_ref().context("Provide model directory")?;
@@ -500,7 +568,10 @@ fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Writ
     } else {
         std::fs::read_to_string(path)?
     };
-    let results = score(&rows, &predictions)?;
+    let mut results = score(&rows, &predictions)?;
+    if sample {
+        results.retain(|key, _| key.starts_with("all/"));
+    }
     if let Some(frozen) = frozen {
         let gates = accuracy(&results, &frozen)?;
         let regressions = results
@@ -526,6 +597,23 @@ mod tests {
     use googletest::prelude::{assert_that, eq};
 
     use super::read;
+
+    #[test]
+    fn validation_excludes_training_examples_and_unverified_rows() -> anyhow::Result<()> {
+        let data = r#"{"split":"validation","status":"AI-verified","sessions":["a","b","c","d"],"hanzi":"马","readings":[["mǎ"]],"pinyin":"ma","answers":["马"]}"#;
+        let rows = super::validation(data)?;
+        assert_that!(rows.len(), eq(1));
+        assert_that!(
+            super::validation(&data.replace("validation", "train")).is_err(),
+            eq(true)
+        );
+        assert_that!(
+            super::validation(&data.replace("AI-verified", "unverified")).is_err(),
+            eq(true)
+        );
+        Ok(())
+    }
+
     #[test]
     fn dictionary_misses_all_six_accuracy_targets() -> anyhow::Result<()> {
         let baseline = serde_json::from_str(&std::fs::read_to_string(

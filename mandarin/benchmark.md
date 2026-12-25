@@ -269,7 +269,7 @@ repository root. Review the [dependency versions](models/requirements.txt)
 and verify the checkpoint files before training.
 
 ```sh
-d="$HOME/.cache/mandarin-3863"
+d="$HOME/.cache/mandarin-v2"
 mkdir -p "$d/bert" "$d/macbert"
 bert=google-bert/bert-base-chinese/resolve/\
 8f23c25b06e129b6c986331a13d8d025a92cf0ea
@@ -291,10 +291,12 @@ nix develop --command bazel run //mandarin:train -- "$d"
 
 The [trainer](models/fit.py) updates the last encoder layer and task heads.
 It freezes the first 11 layers and embeddings and disables dropout. Each
-run uses seed 3863 and 24 full-batch AdamW updates. The learning rates are
-0.00005 for the last layer and 0.003 for the heads. The 16 verified training
-examples provide 16 pairs of positive and negative sentences. The four validation
-examples and the frozen evaluation set contribute no training labels.
+run uses seed 3863 and six epochs of AdamW. The learning rates are
+0.00005 for the last layer and 0.003 for the heads. The trainer caches the
+frozen layers once per architecture. It groups the 918 sentence pairs by
+length and shuffles batches of up to 32 pairs each epoch. The loss ignores
+punctuation and copied text. The 229 validation examples and 10,000 frozen
+sentences contribute no training labels.
 
 The reading head learns a distribution over 1,547 tone-marked syllables
 at each character. The ranking head scores each complete Hanzi sentence
@@ -304,7 +306,7 @@ starts from the same checkpoint twice and updates one head per encoder.
 
 The trainer exports each model to ONNX operator set 17. It checks the FP32 output
 against PyTorch and checks for finite outputs after dynamic INT8 quantization
-of matrix multiplications. The [export checksums](models/SHA256SUMS)
+of matrix multiplications. The [export checksums](models/SHA256SUMS-v2)
 identify the measured files. Training on another host can change the bytes.
 
 ## Run the ONNX benchmark
@@ -335,8 +337,26 @@ to 32 sequences by length. Dynamic quantization can depend on the batch.
 For known characters, the scorer restricts the reading head to the readings
 in aligned dictionary entries. For unknown characters, it searches the full
 inventory. The hidden test removes entries containing any hidden character.
-The reverse model ranks the dictionary's five highest-ranked distinct sentences.
-It preserves dictionary order on ties.
+The reverse model scores up to 16 distinct dictionary candidates and returns
+the first five after ranking. It preserves dictionary order on ties. The
+dictionary baseline and interactive corrections still return up to five.
+
+### Check candidate coverage and validation accuracy
+
+The first command counts inputs with an accepted answer anywhere in
+the first five and first 16 candidates, before neural ranking. The second
+scores a model against the validation split. It uses the same scoring code
+as the frozen benchmark. Use the `all` totals for validation. The validation
+examples have no category or contrast labels.
+
+```sh
+nix develop --command bazel run //mandarin:benchmark -- \
+  "$m/evaluation/v1/references.jsonl" --pool \
+  "$m/data/cedict.txt" "$m/data/dict.txt"
+nix develop --command bazel run //mandarin:benchmark -- \
+  --validation "$m/training/validation-v2.jsonl" --onnx "$d" \
+  "$arch" "$layout" "$precision" "$m/data/cedict.txt" "$m/data/dict.txt"
+```
 
 ### Local timing
 
@@ -360,7 +380,74 @@ as p95 and counts all completed requests for throughput. Other work ran
 on the same host during these measurements. Use the results for diagnosis
 only. The Railway latency target requires a separate run on Railway.
 
-## Model selection results
+## Expanded training and candidate search
+
+The [second training split](README.md#expanded-training-data-for-the-onnx-models)
+increased the number of training examples from 16 to 918. The scorer now
+considers 16 reverse candidates before selecting five.
+
+On the frozen benchmark, the correct sentence appeared among the 16 for
+5,708 of 8,011 unique inputs (71.25%). The original five included 4,796
+(59.87%). This recovers 912 possible answers. The ranker still has to
+place them in the first five. Even perfect ranking would fall short of
+the 98% target. See [candidate coverage](evaluation/onnx-v2/coverage.json).
+
+### Validation results
+
+The [validation scores](evaluation/onnx-v2/validation.json) cover 229
+sentences. The table reports percentages for 2,114 characters, 1,138
+ambiguous positions, and 185 unique reverse inputs. The file reports
+the other 44 reverse inputs separately. All neural models use the same
+16 candidates. The original model row uses the first experiment's
+separate FP32 Chinese BERT weights. The dictionary row uses the frozen
+baseline.
+
+| Configuration                 | Tones | Ambiguous | Rank one | Within five |
+| ----------------------------- | ----: | --------: | -------: | ----------: |
+| `dictionary`                  | 96.26 |     93.06 |    40.54 |       59.46 |
+| `original-bert-separate-fp32` | 73.27 |     50.35 |     7.03 |       32.97 |
+| `bert-shared-fp32`            | 80.37 |     63.53 |     7.03 |       34.59 |
+| `bert-shared-int8`            | 82.17 |     66.87 |     8.11 |       35.14 |
+| `bert-separate-fp32`          | 79.56 |     62.04 |     8.65 |       43.24 |
+| `bert-separate-int8`          | 82.12 |     66.78 |     7.03 |       37.30 |
+| `macbert-shared-fp32`         | 78.29 |     59.67 |     7.03 |       32.43 |
+| `macbert-shared-int8`         | 80.79 |     64.32 |     5.41 |       32.97 |
+| `macbert-separate-fp32`       | 79.52 |     61.95 |     3.78 |       32.43 |
+| `macbert-separate-int8`       | 82.17 |     66.87 |     4.32 |       26.49 |
+
+Separate FP32 Chinese BERT led the retrained models on unique reverse
+inputs. With the same 16 candidates, retraining raised correct first
+choices from 13 to 16 and matches within five from 61 to 80. The dictionary
+returned 75 correct first choices and 110 matches within five. These
+results guided model selection, so use the frozen set to assess the
+selected configuration.
+
+### Frozen results for separate FP32 Chinese BERT
+
+The [retrained configuration](evaluation/onnx-v2/bert-separate-fp32.json)
+missed all six accuracy targets on the 10,000 frozen sentences. Keep the
+production server unchanged. Only the leading reverse configuration from
+validation ran on this set in the second experiment.
+
+| Configuration                     |  Tones | Ambiguous | Rank one | Within five |
+| --------------------------------- | -----: | --------: | -------: | ----------: |
+| Frozen dictionary                 | 96.31% |    93.23% |   39.95% |      59.87% |
+| Original weights, five candidates | 72.66% |    49.78% |   13.42% |      59.87% |
+| Retrained weights, 16 candidates  | 78.64% |    60.77% |   10.27% |      41.36% |
+
+The retrained model pronounced 5,499 more characters correctly. It ranked
+823 unique inputs correctly at rank one and 3,313 within five. Of the
+5,708 unique inputs with an accepted candidate, 2,395 lost that answer
+during ranking. In the first experiment, every candidate reached the
+first five by construction. The frozen comparison changes both the
+weights and the candidate count. The validation comparison keeps the
+candidate count fixed.
+
+## First experiment
+
+The following tables describe the original 16 training sentences, five
+reverse candidates, and 24 full-batch updates. To reproduce that experiment,
+use commit `af4e7cb5` and the [original checksums](models/SHA256SUMS).
 
 **No configuration qualifies for production.** All eight missed every
 accuracy target on the 10,000 frozen sentences. Keep the server unchanged.

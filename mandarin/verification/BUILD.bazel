@@ -51,6 +51,10 @@ py_test(
     srcs = ["training_test.py"],
     data = [
         "//mandarin:data/cedict.txt",
+        "//mandarin:data/dict.txt",
+        "//mandarin:evaluation/inputs/additional.jsonl.gz",
+        "//mandarin:evaluation/inputs/distinct.jsonl.gz",
+        "//mandarin:evaluation/inputs/mixed.jsonl.gz",
         "//mandarin:evaluation/v1/references.jsonl",
         "//mandarin:training/f1.txt",
         "//mandarin:training/f2.txt",
@@ -60,7 +64,9 @@ py_test(
         "//mandarin:training/sessions.txt",
         "//mandarin:training/source.txt",
         "//mandarin:training/train.jsonl",
+        "//mandarin:training/train-v2.jsonl",
         "//mandarin:training/validation.jsonl",
+        "//mandarin:training/validation-v2.jsonl",
     ],  # keep
     deps = [
         ":generate",

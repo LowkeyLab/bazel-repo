@@ -1,0 +1,14 @@
+{
+  "frozen": {
+    "multiple/pool16": [1466, 1989],
+    "multiple/pool5": [1217, 1989],
+    "unique/pool16": [5708, 8011],
+    "unique/pool5": [4796, 8011]
+  },
+  "validation": {
+    "multiple/pool16": [34, 44],
+    "multiple/pool5": [28, 44],
+    "unique/pool16": [131, 185],
+    "unique/pool5": [110, 185]
+  }
+}

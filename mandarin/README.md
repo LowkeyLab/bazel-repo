@@ -68,6 +68,38 @@ The sample contains no copied benchmark sentences. CC-CEDICT supplies
 reading checks under the [CC-CEDICT license](#frozen-baseline).
 The [repository license](../LICENSE) covers the original project files.
 
+## Expanded training data for the ONNX models
+
+Run the following commands from the repository root to rebuild the
+[training split](training/train-v2.jsonl) and
+[validation split](training/validation-v2.jsonl).
+
+```sh
+nix develop --command bazel run //mandarin/verification:generate -- \
+  "$PWD/mandarin" "$PWD/mandarin/training" --expand
+nix develop --command aspect test //mandarin/verification:training_test
+```
+
+The second experiment retains the original 16 training and four validation
+examples. It adds 902 training and 225 validation pairs from the archived
+[blind reviews](evaluation/inputs/) that the frozen benchmark didn't use.
+Each accepted sentence has four distinct verification sessions and one
+agreed reading. These reviews can share model biases.
+
+The generator checks the source ID and screens the Hanzi, pinyin,
+alternative answers, and proposed negatives against the frozen references
+and both existing splits. It skips near matches after deleting at most one
+unit from each input. For each new sentence, it rotates the substitution position and
+uses a frequent character with the same unmarked syllable. It excludes
+all verified alternatives. The negative is synthetic and could still be
+plausible. Every fifth accepted example goes to validation.
+
+The new records retain the sentence ID, owner, and transcription credit.
+Use the numeric part of `source` in `https://tatoeba.org/en/sentences/show/ID`.
+The [source license and attribution](benchmark.md#candidate-sources)
+apply to the original sentences. Adaptations include aligning tone marks,
+selecting verified alternatives, and generating homophone substitutions.
+
 ## Contextual readings
 
 At startup, the server trains a count model from the frozen dictionary

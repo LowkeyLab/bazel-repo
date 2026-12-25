@@ -178,8 +178,17 @@ impl Dictionary {
 
     #[must_use]
     pub fn reverse(&self, text: &str) -> Vec<String> {
+        self.reverse_with_limit::<RESULT_LIMIT>(text)
+    }
+
+    #[must_use]
+    pub fn reverse_candidates(&self, text: &str) -> Vec<String> {
+        self.reverse_with_limit::<16>(text)
+    }
+
+    fn reverse_with_limit<const LIMIT: usize>(&self, text: &str) -> Vec<String> {
         let tokens = tokenize(text, true);
-        self.rank(
+        self.rank::<LIMIT>(
             &tokens,
             true,
             &HashMap::new(),
@@ -197,7 +206,7 @@ impl Dictionary {
 
     #[must_use]
     pub fn convert<'a>(&'a self, text: &'a str) -> Vec<&'a str> {
-        self.rank(
+        self.rank::<RESULT_LIMIT>(
             &tokenize(text, false),
             false,
             &HashMap::new(),
@@ -247,7 +256,7 @@ impl Dictionary {
         {
             return Vec::new();
         }
-        self.rank(&tokens, reverse, locks, selection, model)
+        self.rank::<RESULT_LIMIT>(&tokens, reverse, locks, selection, model)
     }
 
     fn unknown_reading<'a>(
@@ -272,7 +281,7 @@ impl Dictionary {
             .map(|(reading, _)| reading)
     }
 
-    fn rank<'a>(
+    fn rank<'a, const LIMIT: usize>(
         &'a self,
         tokens: &[(&'a str, &'a str)],
         reverse: bool,
@@ -309,7 +318,7 @@ impl Dictionary {
                     if start >= selection.end || index < selection.start || selection.is_empty() {
                         1
                     } else if selection.start <= start && index < selection.end {
-                        RESULT_LIMIT
+                        LIMIT
                     } else {
                         matches.len()
                     };
@@ -348,9 +357,9 @@ impl Dictionary {
             let copy_rank = if reverse {
                 0
             } else {
-                RESULT_LIMIT + pending.len() + 1
+                LIMIT + pending.len() + 1
             };
-            let mut best = advance(&mut pending, selection.contains(&index));
+            let mut best = advance::<LIMIT>(&mut pending, selection.contains(&index));
             if best.is_empty() {
                 let reading =
                     self.unknown_reading(tokens[index].0, model, &chars, index, locks.get(&index));
@@ -375,7 +384,7 @@ impl Dictionary {
                     });
                 }
             }
-            paths[index] = Sentence::top_results(best);
+            paths[index] = Sentence::top_results::<LIMIT>(best);
         }
         paths[0]
             .iter()
@@ -442,14 +451,14 @@ struct Sentence<'a> {
     segments: usize,
 }
 
-fn advance<'a>(
+fn advance<'a, const LIMIT: usize>(
     pending: &mut Vec<(std::slice::Iter<'a, String>, Sentence<'a>)>,
     selected: bool,
 ) -> Vec<Sentence<'a>> {
     // Rank full outputs for Unicode ties, and selected outputs separately
     // so an unrelated ambiguity cannot crowd out a correction.
     pending.sort_unstable_by_key(|(units, path)| (units.clone().next_back(), path.rank));
-    let mut rank = RESULT_LIMIT;
+    let mut rank = LIMIT;
     let mut previous = None;
     let mut projections = HashMap::new();
     let mut best = Vec::new();
@@ -462,7 +471,7 @@ fn advance<'a>(
         }
         path.rank = OutputRank(rank);
         if selected {
-            let id = SelectionId(projections.len() + RESULT_LIMIT);
+            let id = SelectionId(projections.len() + LIMIT);
             path.selection_id = *projections.entry((unit, path.selection_id)).or_insert(id);
         }
         if units.len() == 0 {
@@ -495,7 +504,7 @@ impl<'a> Sentence<'a> {
         row
     }
 
-    fn top_results(mut candidates: Vec<Self>) -> Vec<Self> {
+    fn top_results<const LIMIT: usize>(mut candidates: Vec<Self>) -> Vec<Self> {
         // Anchor rounding at the best remaining score. Pairwise tolerances
         // would make the sort order nontransitive.
         candidates.sort_by(|a, b| b.score.total_cmp(&a.score));
@@ -513,7 +522,7 @@ impl<'a> Sentence<'a> {
                     continue;
                 }
                 results.push(candidate);
-                if results.len() == RESULT_LIMIT {
+                if results.len() == LIMIT {
                     return results;
                 }
             }
@@ -881,6 +890,17 @@ mod tests {
         let entries = "甲 甲 [jia3] /first/\n乙丙 乙丙 [yi3 bing3] /pair/\n甲乙 甲乙 [jia3 yi4] /pair/\n丙 丙 [bing3] /third/";
         let dictionary = Dictionary::new(entries, "甲 1 n\n乙丙 1 n\n甲乙 1 n\n丙 1 n");
         assert_that!(dictionary.convert("甲乙丙"), eq(&vec!["jiǎ", "yì", "bǐng"]));
+    }
+
+    #[test]
+    fn wider_search_keeps_the_five_result_interface() {
+        let dictionary = Dictionary::new(
+            "嘛 嘛 [ma5]\n媽 妈 [ma1]\n馬 马 [ma3]\n麻 麻 [ma2]\n罵 骂 [ma4]\n碼 码 [ma3]",
+            "",
+        );
+        let wide = dictionary.reverse_candidates("ma ma");
+        assert_that!(wide.len(), eq(16));
+        assert_that!(dictionary.reverse("ma ma"), eq(&wide[..5].to_vec()));
     }
 
     #[test]
