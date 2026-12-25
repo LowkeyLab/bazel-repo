@@ -200,7 +200,11 @@ impl Dictionary {
     ) -> Vec<Vec<Unit<'a>>> {
         let dictionary = if reverse { &self.hanzi } else { &self.words };
         let model = self.model.as_ref().filter(|_| !reverse);
-        let (chars, evidence) = model.map_or_else(Default::default, |m| m.score_tokens(tokens));
+        let (chars, evidence) = match &self.model {
+            Some(m) if reverse => (Vec::new(), m.reverse.score(tokens)),
+            Some(m) => m.score_tokens(tokens),
+            None => Default::default(),
+        };
         let mut paths: Vec<Vec<Sentence>> = (0..=tokens.len()).map(|_| Vec::new()).collect();
         paths[tokens.len()].push(Sentence::default());
         let mut pending = Vec::new();
@@ -237,7 +241,11 @@ impl Dictionary {
                                     .is_none_or(|lock| lock == value)
                             })
                     })
-                    .take(if model.is_some() { usize::MAX } else { limit })
+                    .take(if evidence.is_empty() {
+                        limit
+                    } else {
+                        usize::MAX
+                    })
                 {
                     let bonus = entry.context_score(start, &evidence);
                     for (slot, ending) in paths[index + 1].iter().enumerate() {
@@ -435,6 +443,12 @@ impl<'a> Sentence<'a> {
 #[derive(serde::Deserialize)]
 pub struct Example {
     pub hanzi: String,
+    #[serde(default)]
+    pinyin: String,
+    #[serde(default)]
+    answers: Vec<String>,
+    #[serde(default)]
+    negative: String,
     pub readings: Vec<Vec<String>>,
 }
 
@@ -447,7 +461,87 @@ enum Side {
 }
 
 #[derive(Default)]
+struct Ranker {
+    adjacent: HashMap<String, HashMap<String, [Votes; 2]>>,
+    context: HashMap<String, HashMap<(Side, String), Votes>>,
+}
+
+impl Ranker {
+    fn observe(&mut self, example: &Example) {
+        let input: Vec<_> = example.pinyin.split_whitespace().collect();
+        for answer in &example.answers {
+            for (i, (good, bad)) in answer.chars().zip(example.negative.chars()).enumerate() {
+                if good == bad {
+                    continue;
+                }
+                let Some(target) = input.get(i) else { continue };
+                let features = self.context.entry((*target).to_owned()).or_default();
+                for (j, other) in input.iter().enumerate() {
+                    if i == j {
+                        continue;
+                    }
+                    let side = if j < i { Side::Left } else { Side::Right };
+                    let weights = features.entry((side, (*other).to_owned())).or_default();
+                    vote(weights, &good.to_string(), 1.0);
+                    vote(weights, &bad.to_string(), -1.0);
+                }
+            }
+        }
+    }
+
+    fn score(&self, tokens: &[(&str, &str)]) -> Vec<Votes> {
+        let mut scores = vec![Votes::new(); tokens.len()];
+        for (i, pair) in tokens.windows(2).enumerate() {
+            if !separator(pair[0].1) {
+                continue;
+            }
+            if let Some(counts) = self
+                .adjacent
+                .get(pair[0].0)
+                .and_then(|next| next.get(pair[1].0))
+            {
+                for (output, votes) in scores[i..].iter_mut().zip(counts) {
+                    for (unit, count) in votes {
+                        vote(output, unit, count.ln_1p());
+                    }
+                }
+            }
+        }
+
+        // Two passes keep the cost linear in the input length, even for repeated syllables.
+        for side in [Side::Left, Side::Right] {
+            let mut seen = std::collections::HashSet::new();
+            for pos in 0..tokens.len() {
+                let i = match side {
+                    Side::Left => pos,
+                    Side::Right => tokens.len() - 1 - pos,
+                };
+                let (word, gap) = tokens[i];
+                if side == Side::Right && !separator(gap) {
+                    seen.clear();
+                }
+                if let Some(features) = self.context.get(word) {
+                    for ((direction, other), weights) in features {
+                        if *direction == side && seen.contains(other.as_str()) {
+                            for (unit, weight) in weights {
+                                vote(&mut scores[i], unit, 2.0 * weight);
+                            }
+                        }
+                    }
+                }
+                seen.insert(word);
+                if side == Side::Left && !separator(gap) {
+                    seen.clear();
+                }
+            }
+        }
+        scores
+    }
+}
+
+#[derive(Default)]
 struct Model {
+    reverse: Ranker,
     // Direction distinguishes the left neighbor from the right one.
     adjacent: HashMap<(char, Side, char), Votes>,
     sentence: HashMap<char, HashMap<char, Votes>>,
@@ -576,7 +670,7 @@ impl Model {
 }
 
 impl Dictionary {
-    /// Trains the forward reading model from dictionary phrases and aligned examples.
+    /// Trains both conversion models from dictionary phrases and aligned examples.
     ///
     /// # Errors
     ///
@@ -589,8 +683,26 @@ impl Dictionary {
                 model.observe(&chars, &entry.units, false);
             }
         }
+        for (key, entries) in &self.hanzi {
+            let syllables: Vec<_> = key.split_whitespace().rev().collect();
+            for (i, pair) in syllables.windows(2).enumerate() {
+                let counts = model
+                    .reverse
+                    .adjacent
+                    .entry(pair[0].to_owned())
+                    .or_default()
+                    .entry(pair[1].to_owned())
+                    .or_default();
+                for entry in entries {
+                    for (votes, unit) in counts.iter_mut().zip(&entry.units[i..]) {
+                        vote(votes, unit, 1.0);
+                    }
+                }
+            }
+        }
         for line in training.lines() {
             let example: Example = serde_json::from_str(line)?;
+            model.reverse.observe(&example);
             let chars: Vec<_> = example.hanzi.chars().collect();
             for readings in example.readings {
                 model.observe(&chars, &readings, true);
@@ -768,5 +880,23 @@ mod tests {
     fn equal_probabilities_favor_fewer_segments_then_unicode_order() {
         let dictionary = Dictionary::new(WORDS, "甲 4 n\n乙 4 n\n丙 8 n");
         assert_that!(dictionary.convert("甲乙"), eq(&vec!["jià", "yì"]));
+    }
+
+    #[test]
+    fn ranks_compatible_names_using_distant_context() -> Result<(), serde_json::Error> {
+        let dictionary = Dictionary::new(
+            "林 林 [lin2] /forest/\n安 安 [an1] /safe/\n岸 岸 [an4] /bank/\n来 来 [lai2] /come/\n河 河 [he2] /river/",
+            "岸 100 n\n安 10 n",
+        ).contextual(r#"{"hanzi":"林安来","pinyin":"lin an lai","answers":["林安来"],"negative":"林岸来","readings":[]}"#)?;
+        assert_that!(dictionary.reverse("an! lai"), eq(vec!["岸! 来", "安! 来"]));
+        assert_that!(
+            dictionary.reverse("an lin lai"),
+            eq(vec!["安林来", "岸林来"])
+        );
+        assert_that!(
+            dictionary.reverse("an lin he"),
+            eq(vec!["岸林河", "安林河"])
+        );
+        Ok(())
     }
 }

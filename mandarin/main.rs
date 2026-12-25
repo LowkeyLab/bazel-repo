@@ -53,7 +53,7 @@ async fn correct(
     ([(CACHE_CONTROL, "no-store")], Json((result, alternatives))).into_response()
 }
 
-fn app() -> anyhow::Result<Router> {
+fn dictionary() -> anyhow::Result<Arc<Dictionary>> {
     static DICTIONARY: std::sync::OnceLock<anyhow::Result<Arc<Dictionary>>> =
         std::sync::OnceLock::new();
     let dictionary = DICTIONARY
@@ -67,6 +67,11 @@ fn app() -> anyhow::Result<Router> {
         })
         .as_ref()
         .map_err(|error| anyhow::anyhow!("Invalid bundled training data: {error}"))?;
+    Ok(Arc::clone(dictionary))
+}
+
+fn app() -> anyhow::Result<Router> {
+    let dictionary = dictionary()?;
     Ok(Router::new()
         .route(
             "/",
@@ -88,7 +93,7 @@ fn app() -> anyhow::Result<Router> {
         .route("/hanzi", post(hanzi))
         .route("/jieba", get(async || include_str!("data/LICENSE")))
         .layer(DefaultBodyLimit::max(65536))
-        .with_state(Arc::clone(dictionary)))
+        .with_state(dictionary))
 }
 
 #[tokio::main]
@@ -201,6 +206,33 @@ mod tests {
             eq(
                 r#"["wǒ","xiǎng","shuì","jiào"," ","A","I","2","，","jué","de","\n","tā","shuì","zháo","le","。","wǒ","jīn","wǎn","shuì","de","zháo","！","kàn","zhe"]"#
             )
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn ranks_unmarked_sentences() -> anyhow::Result<()> {
+        let request = Request::post("/hanzi").body(Body::from(
+            "wo xiang shui jiao AI2，jue de\nta shui zhao le。wo jin wan shui de zhao！kan zhe",
+        ))?;
+        let response = app()?.oneshot(request).await?;
+        let body = to_bytes(response.into_body(), 1024).await?;
+        assert_that!(
+            std::str::from_utf8(&body)?,
+            eq(r#""我想睡觉 AI2，觉得\n他睡着了。我今晚睡得着！看着""#)
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn offers_distinct_spellings_for_an_unfamiliar_name() -> anyhow::Result<()> {
+        let ranked = super::dictionary()?.reverse("luo xin yu");
+        let unique: std::collections::HashSet<_> = ranked.iter().collect();
+        assert_that!(ranked.len(), eq(5));
+        assert_that!(unique.len(), eq(5));
+        assert_that!(
+            ranked.iter().all(|name| name.chars().count() == 3),
+            eq(true)
         );
         Ok(())
     }
