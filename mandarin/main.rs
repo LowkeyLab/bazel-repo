@@ -33,12 +33,32 @@ struct Correction {
     selection: [usize; 2],
 }
 
-async fn correct(
+async fn correct(state: State<Arc<Dictionary>>, request: Json<Correction>) -> impl IntoResponse {
+    correct_with(state, request, |dictionary, request| {
+        let [start, end] = request.selection;
+        std::panic::catch_unwind(|| {
+            dictionary.correct(&request.text, request.reverse, &request.locks, start..end)
+        })
+        .map_err(|_| ())
+    })
+}
+
+fn correct_with(
     State(dictionary): State<Arc<Dictionary>>,
     Json(request): Json<Correction>,
+    infer: impl for<'a> FnOnce(
+        &'a Dictionary,
+        &'a Correction,
+    ) -> Result<Vec<Vec<mandarin::Unit<'a>>>, ()>,
 ) -> impl IntoResponse {
     let [start, end] = request.selection;
-    let rows = dictionary.correct(&request.text, request.reverse, &request.locks, start..end);
+    let (mode, rows) = match infer(&dictionary, &request) {
+        Ok(rows) => ("contextual", rows),
+        Err(()) => (
+            "dictionary",
+            dictionary.dictionary_only(&request.text, request.reverse, &request.locks, start..end),
+        ),
+    };
     let Some(best) = rows.first() else {
         return axum::http::StatusCode::UNPROCESSABLE_ENTITY.into_response();
     };
@@ -50,7 +70,11 @@ async fn correct(
         .iter()
         .map(|row| row[start..end].iter().map(|unit| unit.value).collect())
         .collect();
-    ([(CACHE_CONTROL, "no-store")], Json((result, alternatives))).into_response()
+    (
+        [("cache-control", "no-store"), ("x-conversion-mode", mode)],
+        Json((result, alternatives)),
+    )
+        .into_response()
 }
 
 fn dictionary() -> anyhow::Result<Arc<Dictionary>> {
@@ -154,6 +178,41 @@ mod tests {
                 r#"[[["睡","shuì",""],["觉","jiào",""],["。","。",""],["觉","jué",""]],[["jiào"],["jué"]]]"#
             )
         );
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn failed_inference_preserves_corrections_and_unmatched_input() -> anyhow::Result<()> {
+        let site = axum::Router::new()
+            .route(
+                "/correct",
+                axum::routing::post(|state, request| async move {
+                    super::correct_with(state, request, |_, _| Err(()))
+                }),
+            )
+            .with_state(super::dictionary()?);
+        for (body, expected) in [
+            (
+                r#"{"text":"睡觉𠀀","reverse":false,"locks":{"1":"jué"},"selection":[1,2]}"#,
+                r#"[[["睡","shuì",""],["觉","jué",""],["𠀀","𠀀",""]],[["jué"]]]"#,
+            ),
+            (
+                r#"{"text":"shui jiao xyz!","reverse":true,"locks":{"0":"水"},"selection":[0,1]}"#,
+                r#"[[["shui","水",""],["jiao","饺"," "],["xyz","xyz","!"]],[["水"]]]"#,
+            ),
+        ] {
+            let request = Request::post("/correct")
+                .header("content-type", "application/json")
+                .body(Body::from(body))?;
+            let response = site.clone().oneshot(request).await?;
+            assert_that!(response.status(), eq(StatusCode::OK));
+            assert_that!(
+                response.headers()["x-conversion-mode"].to_str()?,
+                eq("dictionary")
+            );
+            let bytes = to_bytes(response.into_body(), 1024).await?;
+            assert_that!(std::str::from_utf8(&bytes)?, eq(expected));
+        }
         Ok(())
     }
 

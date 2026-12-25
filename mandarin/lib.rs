@@ -56,6 +56,15 @@ struct Entry {
 }
 
 impl Entry {
+    fn respects_locks(&self, start: usize, locks: &HashMap<usize, String>) -> bool {
+        locks.is_empty()
+            || self.units.iter().enumerate().all(|(offset, value)| {
+                locks
+                    .get(&(start + offset))
+                    .is_none_or(|lock| lock == value)
+            })
+    }
+
     fn context_score(&self, start: usize, evidence: &[Votes]) -> f64 {
         self.units
             .iter()
@@ -154,23 +163,35 @@ impl Dictionary {
     #[must_use]
     pub fn reverse(&self, text: &str) -> Vec<String> {
         let tokens = tokenize(text, true);
-        self.rank(&tokens, true, &HashMap::new(), 0..tokens.len())
-            .into_iter()
-            .map(|row| {
-                row.into_iter()
-                    .flat_map(|unit| [unit.value, unit.gap])
-                    .collect()
-            })
-            .collect()
+        self.rank(
+            &tokens,
+            true,
+            &HashMap::new(),
+            0..tokens.len(),
+            self.model.as_ref(),
+        )
+        .into_iter()
+        .map(|row| {
+            row.into_iter()
+                .flat_map(|unit| [unit.value, unit.gap])
+                .collect()
+        })
+        .collect()
     }
 
     #[must_use]
     pub fn convert<'a>(&'a self, text: &'a str) -> Vec<&'a str> {
-        self.rank(&tokenize(text, false), false, &HashMap::new(), 0..0)
-            .remove(0)
-            .into_iter()
-            .map(|unit| unit.value)
-            .collect()
+        self.rank(
+            &tokenize(text, false),
+            false,
+            &HashMap::new(),
+            0..0,
+            self.model.as_ref(),
+        )
+        .remove(0)
+        .into_iter()
+        .map(|unit| unit.value)
+        .collect()
     }
 
     #[must_use]
@@ -181,6 +202,28 @@ impl Dictionary {
         locks: &HashMap<usize, String>,
         selection: std::ops::Range<usize>,
     ) -> Vec<Vec<Unit<'a>>> {
+        self.correct_using(text, reverse, locks, selection, self.model.as_ref())
+    }
+
+    #[must_use]
+    pub fn dictionary_only<'a>(
+        &'a self,
+        text: &'a str,
+        reverse: bool,
+        locks: &HashMap<usize, String>,
+        selection: std::ops::Range<usize>,
+    ) -> Vec<Vec<Unit<'a>>> {
+        self.correct_using(text, reverse, locks, selection, None)
+    }
+
+    fn correct_using<'a>(
+        &'a self,
+        text: &'a str,
+        reverse: bool,
+        locks: &HashMap<usize, String>,
+        selection: std::ops::Range<usize>,
+        model: Option<&'a Model>,
+    ) -> Vec<Vec<Unit<'a>>> {
         let tokens = tokenize(text, reverse);
         if selection.start > selection.end
             || selection.end > tokens.len()
@@ -188,7 +231,29 @@ impl Dictionary {
         {
             return Vec::new();
         }
-        self.rank(&tokens, reverse, locks, selection)
+        self.rank(&tokens, reverse, locks, selection, model)
+    }
+
+    fn unknown_reading<'a>(
+        &'a self,
+        source: &str,
+        model: Option<&'a Model>,
+        chars: &[char],
+        index: usize,
+        lock: Option<&String>,
+    ) -> Option<&'a String> {
+        if !source.starts_with(is_hanzi) || self.words.contains_key(source) {
+            return None;
+        }
+        if let Some(model) = model {
+            return model.predict(chars, index);
+        }
+        // Keep a locked prediction even when the dictionary lacks this character.
+        self.model
+            .as_ref()?
+            .inventory
+            .get_key_value(lock?)
+            .map(|(reading, _)| reading)
     }
 
     fn rank<'a>(
@@ -197,10 +262,11 @@ impl Dictionary {
         reverse: bool,
         locks: &HashMap<usize, String>,
         selection: std::ops::Range<usize>,
+        model: Option<&'a Model>,
     ) -> Vec<Vec<Unit<'a>>> {
         let dictionary = if reverse { &self.hanzi } else { &self.words };
-        let model = self.model.as_ref().filter(|_| !reverse);
-        let (chars, evidence) = match &self.model {
+
+        let (chars, evidence) = match model {
             Some(m) if reverse => (Vec::new(), m.reverse.score(tokens)),
             Some(m) => m.score_tokens(tokens),
             None => Default::default(),
@@ -233,14 +299,7 @@ impl Dictionary {
                     };
                 for entry in matches
                     .iter()
-                    .filter(|entry| {
-                        locks.is_empty()
-                            || entry.units.iter().enumerate().all(|(offset, value)| {
-                                locks
-                                    .get(&(start + offset))
-                                    .is_none_or(|lock| lock == value)
-                            })
-                    })
+                    .filter(|entry| entry.respects_locks(start, locks))
                     .take(if evidence.is_empty() {
                         limit
                     } else {
@@ -277,9 +336,8 @@ impl Dictionary {
             };
             let mut best = advance(&mut pending, selection.contains(&index));
             if best.is_empty() {
-                let reading = model
-                    .filter(|_| is_hanzi(chars[index]) && !dictionary.contains_key(tokens[index].0))
-                    .and_then(|model| model.predict(&chars, index));
+                let reading =
+                    self.unknown_reading(tokens[index].0, model, &chars, index, locks.get(&index));
                 if locks.get(&index).is_some_and(|lock| Some(lock) != reading) {
                     continue;
                 }

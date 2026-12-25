@@ -17,11 +17,14 @@ direction.onchange = () => {
 
 const panel = document.querySelector("section");
 const message = document.querySelector("#status");
+const retry = control("Retry", () => update(locks));
+let showingDictionary = false;
 let rows = [];
 let locks = new Map();
 let request = 0;
 function setBusy(busy) {
   button.disabled = busy;
+  retry.disabled = busy;
   panel.inert = busy;
   output.inert = busy;
 }
@@ -30,6 +33,8 @@ function reset() {
   request++;
   rows = [];
   locks.clear();
+  showingDictionary = false;
+  retry.remove();
   panel.replaceChildren();
   output.replaceChildren();
   message.textContent = "";
@@ -38,7 +43,6 @@ function reset() {
 input.oninput = reset;
 form.onsubmit = (event) => {
   event.preventDefault();
-  reset();
   update(locks);
 };
 
@@ -53,7 +57,14 @@ function render(changed, start, end) {
   output.replaceChildren();
   rows.forEach(([source, value, gap], index) => {
     if (source === value) {
-      output.append(source, gap);
+      if (changed.has(index)) {
+        const copy = document.createElement("span");
+        copy.textContent = source;
+        copy.className = "changed";
+        output.append(copy, gap);
+      } else {
+        output.append(source, gap);
+      }
       return;
     }
     const item = control(value, () => {
@@ -88,6 +99,8 @@ function choices(start, end, alternatives) {
     panel.append(control("Unlock", () => update(next, 0, 0, start)));
     return;
   }
+  if (rows.slice(start, end).some(([source, value]) => source === value))
+    return;
   const joiner = direction.value === "/" ? " " : "";
   for (const values of alternatives) {
     panel.append(
@@ -134,7 +147,8 @@ async function update(next, start = 0, end = 0, focusIndex) {
     if (!response.ok) throw new Error();
     const [result, alternatives] = await response.json();
     if (request !== id) return;
-    if (start === end || next !== locks) {
+    const fallback = response.headers.get("x-conversion-mode") === "dictionary";
+    if (start === end || next !== locks || fallback !== showingDictionary) {
       changes = new Set();
       result.forEach(([, value], i) => {
         if (rows[i] && value !== rows[i][1]) changes.add(i);
@@ -142,7 +156,11 @@ async function update(next, start = 0, end = 0, focusIndex) {
       rows = result;
       locks = next;
     }
+    showingDictionary = fallback;
+    if (fallback) message.after(retry);
+    else retry.remove();
     message.textContent =
+      (fallback ? "Dictionary result. Retry to use sentence context. " : "") +
       "Select a result to correct it. Underlines show locks. Yellow highlights show changes.";
     render(changes, start, end);
     choices(start, end, alternatives);
@@ -151,8 +169,11 @@ async function update(next, start = 0, end = 0, focusIndex) {
         ? (panel.querySelector("button") ?? output.querySelector("button"))
         : output.querySelector(`[data-index="${focusIndex}"]`);
   } catch {
-    if (request === id)
-      message.textContent = "Couldn’t convert the text. Try again.";
+    if (request === id) {
+      message.textContent = !showingDictionary
+        ? "Couldn’t convert the text. Try again."
+        : "Dictionary result. Couldn’t update the conversion. Try again.";
+    }
   } finally {
     if (request === id) {
       setBusy(false);
