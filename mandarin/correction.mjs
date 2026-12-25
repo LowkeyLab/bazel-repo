@@ -125,3 +125,21 @@ test("retry keeps the input and the correction made during fallback", async (t) 
   assert.equal(await page.locator("output .locked rt").textContent(), "jué");
   assert.equal(await page.getByRole("button", { name: "Retry" }).count(), 0);
 });
+
+test("fallback highlights a copied prediction without offering it as a reading", async (t) => {
+  const page = await reader(t);
+  await page.fill("textarea", "𠀀");
+  await page.click("form button");
+  const prediction = page.locator("output button");
+  await prediction.waitFor();
+  await page.route("**/correct", (route) =>
+    route.fulfill({
+      headers: { "x-conversion-mode": "dictionary" },
+      json: [[["𠀀", "𠀀", ""]], [["𠀀"]]],
+    }),
+  );
+  await prediction.click();
+  await page.locator("#status", { hasText: "Dictionary" }).waitFor();
+  assert.equal(await page.locator("section button").count(), 0);
+  assert.equal(await page.locator("output span.changed").textContent(), "𠀀");
+});
