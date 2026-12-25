@@ -467,6 +467,23 @@ struct Ranker {
 }
 
 impl Ranker {
+    fn observe_phrase(&mut self, key: &str, entries: &[Entry]) {
+        let syllables: Vec<_> = key.split_whitespace().rev().collect();
+        for (i, pair) in syllables.windows(2).enumerate() {
+            let counts = self
+                .adjacent
+                .entry(pair[0].to_owned())
+                .or_default()
+                .entry(pair[1].to_owned())
+                .or_default();
+            for entry in entries {
+                for (votes, unit) in counts.iter_mut().zip(&entry.units[i..]) {
+                    vote(votes, unit, 1.0);
+                }
+            }
+        }
+    }
+
     fn observe(&mut self, example: &Example) {
         let input: Vec<_> = example.pinyin.split_whitespace().collect();
         for answer in &example.answers {
@@ -684,21 +701,7 @@ impl Dictionary {
             }
         }
         for (key, entries) in &self.hanzi {
-            let syllables: Vec<_> = key.split_whitespace().rev().collect();
-            for (i, pair) in syllables.windows(2).enumerate() {
-                let counts = model
-                    .reverse
-                    .adjacent
-                    .entry(pair[0].to_owned())
-                    .or_default()
-                    .entry(pair[1].to_owned())
-                    .or_default();
-                for entry in entries {
-                    for (votes, unit) in counts.iter_mut().zip(&entry.units[i..]) {
-                        vote(votes, unit, 1.0);
-                    }
-                }
-            }
+            model.reverse.observe_phrase(key, entries);
         }
         for line in training.lines() {
             let example: Example = serde_json::from_str(line)?;
