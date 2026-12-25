@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-fn is_hanzi(c: char) -> bool {
+const fn is_hanzi(c: char) -> bool {
     matches!(c,'㐀'..='䶿'|'一'..='鿿'|'〇'|'𠀀'..='𲎯')
 }
 
@@ -53,6 +53,16 @@ const RESULT_LIMIT: usize = 5;
 struct Entry {
     units: Vec<String>,
     score: f64,
+}
+
+impl Entry {
+    fn context_score(&self, start: usize, evidence: &[Votes]) -> f64 {
+        self.units
+            .iter()
+            .enumerate()
+            .filter_map(|(offset, reading)| evidence.get(start + offset)?.get(reading))
+            .sum()
+    }
 }
 
 type Index = HashMap<String, Vec<Entry>>;
@@ -190,19 +200,7 @@ impl Dictionary {
     ) -> Vec<Vec<Unit<'a>>> {
         let dictionary = if reverse { &self.hanzi } else { &self.words };
         let model = self.model.as_ref().filter(|_| !reverse);
-        let chars: Vec<_> = if model.is_some() {
-            tokens
-                .iter()
-                .filter_map(|token| token.0.chars().next())
-                .collect()
-        } else {
-            Vec::new()
-        };
-        let context = chars.iter().copied().collect();
-        let evidence: Vec<_> = model
-            .into_iter()
-            .flat_map(|model| (0..chars.len()).map(|i| model.evidence(&chars, i, &context)))
-            .collect();
+        let (chars, evidence) = model.map_or_else(Default::default, |m| m.score_tokens(tokens));
         let mut paths: Vec<Vec<Sentence>> = (0..=tokens.len()).map(|_| Vec::new()).collect();
         paths[tokens.len()].push(Sentence::default());
         let mut pending = Vec::new();
@@ -241,12 +239,7 @@ impl Dictionary {
                     })
                     .take(if model.is_some() { usize::MAX } else { limit })
                 {
-                    let bonus = entry
-                        .units
-                        .iter()
-                        .enumerate()
-                        .filter_map(|(offset, reading)| evidence.get(start + offset)?.get(reading))
-                        .sum::<f64>();
+                    let bonus = entry.context_score(start, &evidence);
                     for (slot, ending) in paths[index + 1].iter().enumerate() {
                         pending.push((
                             entry.units.iter(),
@@ -275,31 +268,18 @@ impl Dictionary {
                 RESULT_LIMIT + pending.len() + 1
             };
             let mut best = advance(&mut pending, selection.contains(&index));
-            if best.is_empty()
-                && let Some(model) = model
-                && is_hanzi(chars[index])
-                && !dictionary.contains_key(tokens[index].0)
-                && let Some(reading) = model.predict(&chars, index)
-                && locks.get(&index).is_none_or(|lock| lock == reading)
-            {
-                for (slot, ending) in paths[index + 1].iter().enumerate() {
-                    best.push(Sentence {
-                        units: std::slice::from_ref(reading),
-                        gap,
-                        next: (index + 1, slot),
-                        rank: ending.rank,
-                        selection_id: ending.selection_id,
-                        score: self.log_unit_probability + ending.score,
-                        segments: 1 + ending.segments,
-                    });
+            if best.is_empty() {
+                let reading = model
+                    .filter(|_| is_hanzi(chars[index]) && !dictionary.contains_key(tokens[index].0))
+                    .and_then(|model| model.predict(&chars, index));
+                if locks.get(&index).is_some_and(|lock| Some(lock) != reading) {
+                    continue;
                 }
-            }
-            if best.is_empty() && !locks.contains_key(&index) {
                 let mut endings: Vec<_> = paths[index + 1].iter().enumerate().collect();
                 endings.sort_by_key(|(_, ending)| ending.rank);
                 for (rank, (slot, ending)) in endings.into_iter().enumerate() {
                     best.push(Sentence {
-                        units: &[],
+                        units: reading.map_or(&[], std::slice::from_ref),
                         gap,
                         next: (index + 1, slot),
                         rank: OutputRank(copy_rank + rank),
@@ -460,40 +440,67 @@ pub struct Example {
 
 type Votes = HashMap<String, f64>;
 
+#[derive(Clone, Copy, Eq, Hash, PartialEq)]
+enum Side {
+    Left,
+    Right,
+}
+
 #[derive(Default)]
 struct Model {
     // Direction distinguishes the left neighbor from the right one.
-    adjacent: HashMap<(char, bool, char), Votes>,
+    adjacent: HashMap<(char, Side, char), Votes>,
     sentence: HashMap<char, HashMap<char, Votes>>,
     inventory: Votes,
     prior: Option<String>,
     learned: HashMap<char, Votes>,
-    neighbors: HashMap<(bool, char), Votes>,
+    neighbors: HashMap<(Side, char), Votes>,
 }
 
 fn vote(votes: &mut Votes, reading: &str, weight: f64) {
     *votes.entry(reading.to_owned()).or_default() += weight;
 }
 
-fn neighbors(chars: &[char], i: usize) -> impl Iterator<Item = (bool, char)> + '_ {
-    [(false, i.wrapping_sub(1)), (true, i + 1)]
+fn neighbors(chars: &[char], i: usize) -> impl Iterator<Item = (Side, char)> + '_ {
+    [(Side::Left, i.wrapping_sub(1)), (Side::Right, i + 1)]
         .into_iter()
-        .filter_map(|(right, index)| Some((right, *chars.get(index)?)))
+        .filter_map(|(side, index)| Some((side, *chars.get(index)?)))
+}
+
+fn highest_score<'a>(scores: impl Iterator<Item = (&'a String, f64)>) -> Option<&'a String> {
+    scores
+        .max_by(|(a, x), (b, y)| x.total_cmp(y).then(b.cmp(a)))
+        .map(|(reading, _)| reading)
 }
 
 impl Model {
+    fn score_tokens(&self, tokens: &[(&str, &str)]) -> (Vec<char>, Vec<Votes>) {
+        let chars: Vec<_> = tokens
+            .iter()
+            .filter_map(|token| token.0.chars().next())
+            .collect();
+        let mut evidence = Vec::with_capacity(chars.len());
+        for sentence in chars
+            .split_inclusive(|c| matches!(c, '。' | '！' | '？' | '.' | '!' | '?' | '\n' | '\r'))
+        {
+            let context = sentence.iter().copied().collect();
+            evidence.extend((0..sentence.len()).map(|i| self.evidence(sentence, i, &context)));
+        }
+        (chars, evidence)
+    }
+
     fn observe(&mut self, chars: &[char], readings: &[String], verified: bool) {
         for (i, (&target, reading)) in chars.iter().zip(readings).enumerate() {
             let weight = if verified { 8.0 } else { 1.0 };
             vote(&mut self.inventory, reading, weight);
-            for (right, other) in neighbors(chars, i) {
+            for (side, other) in neighbors(chars, i) {
                 vote(
-                    self.adjacent.entry((target, right, other)).or_default(),
+                    self.adjacent.entry((target, side, other)).or_default(),
                     reading,
                     weight,
                 );
                 vote(
-                    self.neighbors.entry((right, other)).or_default(),
+                    self.neighbors.entry((side, other)).or_default(),
                     reading,
                     weight,
                 );
@@ -528,18 +535,19 @@ impl Model {
                 candidates.insert(reading, 10.0 * count);
             }
         }
-        for (right, other) in neighbors(chars, i) {
-            if let Some(votes) = self.neighbors.get(&(right, other)) {
+        for (side, other) in neighbors(chars, i) {
+            if let Some(votes) = self.neighbors.get(&(side, other)) {
                 for (reading, count) in votes {
                     *candidates.entry(reading).or_default() += count.ln_1p();
                 }
             }
         }
-        candidates
-            .into_iter()
-            .map(|(reading, score)| (reading, score + 0.1 * self.inventory[reading].ln_1p()))
-            .max_by(|(a, x), (b, y)| x.total_cmp(y).then(b.cmp(a)))
-            .map(|(reading, _)| reading)
+        highest_score(candidates.into_iter().map(|(reading, score)| {
+            (
+                reading,
+                0.1_f64.mul_add(self.inventory[reading].ln_1p(), score),
+            )
+        }))
     }
 
     fn evidence(
@@ -549,8 +557,8 @@ impl Model {
         context: &std::collections::HashSet<char>,
     ) -> Votes {
         let mut scores = Votes::new();
-        for (right, other) in neighbors(chars, i) {
-            if let Some(votes) = self.adjacent.get(&(chars[i], right, other)) {
+        for (side, other) in neighbors(chars, i) {
+            if let Some(votes) = self.adjacent.get(&(chars[i], side, other)) {
                 for (reading, count) in votes {
                     vote(&mut scores, reading, count.ln_1p());
                 }
@@ -568,6 +576,11 @@ impl Model {
 }
 
 impl Dictionary {
+    /// Trains the forward reading model from dictionary phrases and aligned examples.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if a training line cannot be decoded as an example.
     pub fn contextual(mut self, training: &str) -> Result<Self, serde_json::Error> {
         let mut model = Model::default();
         for (key, entries) in &self.words {
@@ -583,11 +596,13 @@ impl Dictionary {
                 model.observe(&chars, &readings, true);
             }
         }
-        model.prior = model
-            .inventory
-            .iter()
-            .max_by(|(a, x), (b, y)| x.total_cmp(y).then(b.cmp(a)))
-            .map(|(reading, _)| reading.clone());
+        model.prior = highest_score(
+            model
+                .inventory
+                .iter()
+                .map(|(reading, count)| (reading, *count)),
+        )
+        .cloned();
         self.model = Some(model);
         Ok(self)
     }
@@ -608,6 +623,8 @@ mod tests {
             )?;
         assert_that!(dictionary.convert("银…行")[2], eq("háng"));
         assert_that!(dictionary.convert("人…行")[2], eq("xíng"));
+        let both = dictionary.convert("银…行。人…行");
+        assert_that!((both[2], both[6]), eq(("háng", "xíng")));
         Ok(())
     }
 

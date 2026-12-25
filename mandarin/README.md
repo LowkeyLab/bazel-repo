@@ -72,7 +72,7 @@ The [repository license](../LICENSE) covers the original project files.
 
 At startup, the server trains a count model from the frozen dictionary
 and the 16 verified training sentences. The model scores each reading
-using its immediate neighbors and characters elsewhere in the input.
+using its immediate neighbors and characters elsewhere in the sentence.
 Each verified example counts as eight dictionary observations for adjacent
 characters. The converter adds these scores to the phrase log probabilities
 before it selects a path. The benchmark still uses the frozen dictionary alone.

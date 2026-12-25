@@ -135,4 +135,5 @@ rust_binary(
 rust_test(
     name = "validation_test",
     crate = ":validate",
+    deps = ["@crates//:googletest"],
 )
