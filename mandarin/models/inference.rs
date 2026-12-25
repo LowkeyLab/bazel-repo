@@ -1,5 +1,4 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
-use std::io::Write;
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
@@ -31,7 +30,7 @@ fn batches(
 ) -> Result<()> {
     let mut order: Vec<_> = (0..texts.len()).collect();
     order.sort_by_cached_key(|&i| texts[i].chars().count());
-    for (step, batch) in order.chunks(32).enumerate() {
+    for batch in order.chunks(32) {
         let width = texts[batch[batch.len() - 1]].chars().count() + 2;
         let mut ids = Vec::new();
         let mut masks = Vec::new();
@@ -59,11 +58,15 @@ fn batches(
         {
             consume(index, values)?;
         }
-        if texts.len() > 32 && step % 100 == 0 {
-            writeln!(std::io::stderr(), "{name} {}/{}", step * 32, texts.len())?;
-        }
     }
     Ok(())
+}
+
+fn sentence_score(scores: &[f32]) -> Result<f32> {
+    match scores {
+        [score] if score.is_finite() => Ok(*score),
+        _ => anyhow::bail!("Invalid sentence score"),
+    }
 }
 
 fn decode(text: &str, values: &[f32], labels: &[String], choices: &Choices) -> Result<Vec<String>> {
@@ -178,11 +181,7 @@ pub fn predict(
         &sentences,
         "rank",
         |i, scores| {
-            ensure!(
-                scores.len() == 1 && scores[0].is_finite(),
-                "Invalid sentence score"
-            );
-            ranks[i] = scores[0];
+            ranks[i] = sentence_score(scores)?;
             Ok(())
         },
     )?;
@@ -237,8 +236,9 @@ impl Runner {
                 .lock()
                 .map_err(|_| anyhow::anyhow!("Rank session failed"))?;
             batches(&mut session, &self.vocab, &texts, "rank", |i, scores| {
-                if best.is_none_or(|(score, _)| scores[0] > score) {
-                    best = Some((scores[0], i));
+                let score = sentence_score(scores)?;
+                if best.is_none_or(|(previous, _)| score > previous) {
+                    best = Some((score, i));
                 }
                 Ok(())
             })?;
@@ -345,10 +345,6 @@ impl Runner {
                         }));
                     }
                 }
-                writeln!(
-                    std::io::stderr(),
-                    "Completed length {length}, p{percentile}"
-                )?;
             }
         }
         Ok(serde_json::to_string(&report)?)
@@ -358,6 +354,13 @@ impl Runner {
 #[cfg(test)]
 mod tests {
     use googletest::prelude::{assert_that, eq};
+
+    #[test]
+    fn rejects_invalid_sentence_scores() {
+        for scores in [&[][..], &[1.0, 2.0], &[f32::NAN], &[f32::INFINITY]] {
+            assert_that!(super::sentence_score(scores).is_err(), eq(true));
+        }
+    }
 
     #[test]
     fn keeps_alignment_and_restricts_known_readings() -> anyhow::Result<()> {
