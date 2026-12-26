@@ -4605,8 +4605,8 @@
         },
         {
           "importpath": "github.com/gin-gonic/gin",
-          "sha256": "9b7bd3c7674e6154d5d5fe93dc51c79e4b225302473e64fb94b421555ae69665",
-          "version": "v1.12.0"
+          "sha256": "e8963927e933990a5b366bf80fc62f7b10494b6e719fe0bf25d577c8215aa39d",
+          "version": "v1.13.0"
         },
         {
           "importpath": "github.com/golang-jwt/jwt/v5",
