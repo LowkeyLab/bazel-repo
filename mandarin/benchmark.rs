@@ -157,6 +157,10 @@ struct Prediction {
     previous_ranked: Option<Vec<String>>,
     span_ranked: Option<Vec<String>>,
     span_size: Option<usize>,
+    beam_size: Option<usize>,
+    wide_size: Option<usize>,
+    wide_ranked: Option<Vec<String>>,
+    beam_ranked: Option<Vec<String>>,
     masked: Option<Vec<String>>,
 }
 
@@ -221,6 +225,39 @@ fn record_search(report: &mut Report, row: &Reference, p: &Prediction, top5: boo
     let Some((ranked, size)) = p.span_ranked.as_ref().zip(p.span_size) else {
         return;
     };
+    if let Some((beam, n)) = p.beam_ranked.as_ref().zip(p.beam_size) {
+        let present = hit(&pool[..n.min(pool.len())]);
+        let retained = hit(beam);
+        if let Some((prior, count)) = p.wide_ranked.as_ref().zip(p.wide_size) {
+            let found = hit(&pool[..count.min(pool.len())]);
+            add("wide_pool", found);
+            add("wide_top5", hit(prior));
+            if !found {
+                add("mix_recovered", hit(pool));
+                add("mix_missing/top5", top5);
+            } else if !hit(prior) {
+                add("mix_low/top5", top5);
+                if retained {
+                    add("mix_regressed/top5", top5);
+                }
+            } else {
+                add("mix_retained/top5", top5);
+            }
+        }
+        add("beam_pool", present);
+        add("beam_top5", retained);
+        if !present {
+            add("wide_recovered", hit(pool));
+            add("wide_missing/top5", top5);
+        } else if !retained {
+            add("wide_low/top5", top5);
+            if hit(ranked) {
+                add("wide_regressed/top5", top5);
+            }
+        } else {
+            add("wide_retained/top5", top5);
+        }
+    }
     let before = hit(&pool[..size.min(pool.len())]);
     add("span_pool", before);
     add("expanded_pool", hit(pool));
@@ -579,12 +616,12 @@ fn onnx(
     let [architecture, layout, precision, cedict, counts] = params.as_slice() else {
         anyhow::bail!("Expected architecture, layout, precision, dictionary, counts");
     };
-    let (dictionary, masked) = dictionaries(
-        rows,
-        &std::fs::read_to_string(cedict)?,
-        &std::fs::read_to_string(counts)?,
-        None,
-    )?;
+    let counts = std::fs::read_to_string(counts)?;
+    let (mut dictionary, masked) =
+        dictionaries(rows, &std::fs::read_to_string(cedict)?, &counts, None)?;
+    if context {
+        dictionary.index_pairs(&counts);
+    }
     inference::predict(
         rows,
         &dictionary,

@@ -14,6 +14,7 @@ struct Position {
 }
 
 struct State {
+    width: usize,
     positions: Vec<Position>,
     paths: Vec<(String, f64)>,
 }
@@ -53,6 +54,7 @@ fn extend(
     path: &(String, f64),
     position: &Position,
     logits: &[f32],
+    width: usize,
 ) -> Result<()> {
     let max = f64::from(logits.iter().copied().fold(f32::NEG_INFINITY, f32::max));
     let normalizer = max
@@ -71,11 +73,11 @@ fn extend(
     for &(c, id) in &position.choices {
         let score = path.1 + (f64::from(logits[id]) - normalizer);
         let slot = next.partition_point(|(_, value)| *value > score);
-        if slot < WIDTH {
+        if slot < width {
             let mut text = path.0.clone();
             text.replace_range(start..start + old.len_utf8(), c.encode_utf8(&mut [0; 4]));
             next.insert(slot, (text, score));
-            next.truncate(WIDTH);
+            next.truncate(width);
         }
     }
     Ok(())
@@ -139,6 +141,7 @@ fn sweep(
                     path,
                     position,
                     &logits[start..start + vocab.len()],
+                    states[row].width,
                 )
             },
         )?;
@@ -171,6 +174,7 @@ pub(super) fn expand(
                 positions(dictionary, vocab, text)?
             };
             states.push(State {
+                width: WIDTH,
                 positions,
                 paths: Vec::new(),
             });
@@ -217,9 +221,112 @@ pub(super) fn expand(
     Ok(())
 }
 
+// Form new paths from adjacent characters that occurred together at
+// the same offsets. A shared character lets two paths exchange suffixes.
+fn recombine(pool: &mut Pool, dictionary: &mandarin::Dictionary) {
+    let limit = if pool.scores.iter().all(|&v| v < -5.0) {
+        256
+    } else {
+        64
+    };
+    let mut edges = Vec::new();
+    for text in &pool.candidates {
+        let mut last = None;
+        for (i, c) in text.chars().enumerate() {
+            if i == edges.len() {
+                edges.push(std::collections::BTreeMap::new());
+            }
+            *edges[i].entry((last, c)).or_insert(0_u32) += 1;
+            last = Some(c);
+        }
+    }
+    let mut paths = vec![(String::new(), None, 0.0)];
+    for step in edges {
+        let mut next = Vec::new();
+        for ((prev, c), count) in step {
+            let bonus = prev.map_or(0.0, |a| dictionary.pair_support(a, c));
+            let weight = 0.5_f64.mul_add(f64::from(count).ln_1p(), bonus);
+            for (prefix, last, value) in &paths {
+                if *last == prev {
+                    next.push((format!("{prefix}{c}"), Some(c), value + weight));
+                }
+            }
+        }
+        next.sort_by(|a, b| b.2.total_cmp(&a.2));
+        next.truncate(limit);
+        paths = next;
+    }
+    for (text, _, _) in paths {
+        if !pool.candidates.contains(&text) {
+            pool.candidates.push(text);
+        }
+    }
+}
+
+pub(super) fn revisit(
+    pools: &mut [Pool],
+    inputs: &[&str],
+    dictionary: &mandarin::Dictionary,
+    session: &mut Session,
+    ranker: &mut Session,
+    vocab: &HashMap<String, i64>,
+) -> Result<()> {
+    for (index, (group, chunk)) in pools.chunks_mut(256).zip(inputs.chunks(256)).enumerate() {
+        let mut states = Vec::new();
+        for (pool, &text) in group.iter_mut().zip(chunk) {
+            pool.beam_size = pool.candidates.len();
+            pool.beam_ranked = pool.rank().into_iter().cloned().collect();
+            let uncertain = pool.scores.iter().all(|&v| v < 0.0);
+            let seed = pool.beam_ranked.first().context("Missing seed")?.clone();
+            states.push(State {
+                positions: positions(dictionary, vocab, text)?,
+                paths: vec![(seed, 0.0)],
+                width: if uncertain { 12 } else { WIDTH },
+            });
+        }
+        sweep(&mut states, session, vocab, true, false)?;
+        for (pool, state) in group.iter_mut().zip(states) {
+            let list = state
+                .paths
+                .into_iter()
+                .map(|(text, _)| text)
+                .collect::<Vec<_>>();
+            merge_candidates(&mut pool.candidates, &list);
+            pool.beams.push(list);
+            if state.width > WIDTH {
+                recombine(pool, dictionary);
+            }
+        }
+        let texts = group
+            .iter()
+            .flat_map(|p| &p.candidates[p.beam_size..])
+            .map(String::as_str)
+            .collect::<Vec<_>>();
+        let mut scores = sentence_scores(ranker, vocab, &texts)?.into_iter();
+        for pool in group {
+            pool.scores
+                .extend(scores.by_ref().take(pool.candidates.len() - pool.beam_size));
+        }
+        if inputs.len() > 256 {
+            use std::io::Write;
+            writeln!(
+                std::io::stderr(),
+                "Revisited {} of {} reverse inputs",
+                ((index + 1) * 256).min(inputs.len()),
+                inputs.len()
+            )?;
+        }
+    }
+    Ok(())
+}
+
 // Retain the strongest agreements even when the sentence classifier
 // assigns a low score to an uncommon phrase.
-pub(super) fn select<'a>(pool: &Pool, mut order: Vec<(&'a String, f64)>) -> Vec<&'a String> {
+pub(super) fn select<'a>(
+    pool: &'a Pool,
+    dictionary: Option<&mandarin::Dictionary>,
+    mut order: Vec<(&'a String, f64)>,
+) -> Vec<&'a String> {
     let mut counts = HashMap::<(usize, char), u32>::new();
     for text in pool.beams.iter().flatten().chain(&pool.span_ranked) {
         for key in text.chars().enumerate() {
@@ -241,6 +348,11 @@ pub(super) fn select<'a>(pool: &Pool, mut order: Vec<(&'a String, f64)>) -> Vec<
         *value += 2.0_f64.mul_add(support, -0.5 * cost);
     }
     order.sort_by(|a, b| b.1.total_cmp(&a.1));
+    if pool.wide_size > 0
+        && let Some(dictionary) = dictionary
+    {
+        return super::mix::reconcile(pool, &order, dictionary);
+    }
     // Reserve at most four slots so the highest-scoring item always fits.
     // First take cross-search consensus, then agreement between the
     // single-mask pool and the preceding span ranker.
@@ -269,8 +381,9 @@ pub(super) fn select<'a>(pool: &Pool, mut order: Vec<(&'a String, f64)>) -> Vec<
         }
     }
     let mut remaining = WIDTH - agreed.len();
-    order
-        .into_iter()
+    let mut selected = order
+        .iter()
+        .copied()
         .filter_map(|(text, _)| {
             if agreed.contains(&text) {
                 return Some(text);
@@ -278,13 +391,110 @@ pub(super) fn select<'a>(pool: &Pool, mut order: Vec<(&'a String, f64)>) -> Vec<
             remaining = remaining.checked_sub(1)?;
             Some(text)
         })
-        .collect()
+        .collect::<Vec<_>>();
+    if let Some(dictionary) = dictionary {
+        protect(pool, &order, &mut selected, &agreed, dictionary);
+    }
+    selected
 }
 
+fn votes(pool: &Pool, text: &str) -> usize {
+    pool.beams
+        .iter()
+        .filter(|list| list.iter().take(WIDTH).any(|s| s == text))
+        .count()
+}
+
+fn protect<'a>(
+    pool: &Pool,
+    order: &[(&'a String, f64)],
+    selected: &mut [&'a String],
+    agreed: &[&String],
+    dictionary: &mandarin::Dictionary,
+) {
+    // Keep the winner and the reserved consensus slots. Only reconsider
+    // the weakest remaining slot among near misses.
+    let Some(slot) = selected
+        .iter()
+        .rposition(|s| *s != order[0].0 && !agreed.contains(s))
+    else {
+        return;
+    };
+    let displaced = selected[slot];
+    let scores = &pool.scores[..pool.span_size];
+    let mut near = order
+        .iter()
+        .take(10)
+        .map(|(s, _)| *s)
+        .filter(|s| !selected.contains(s));
+    let mut raw = (0..scores.len()).collect::<Vec<_>>();
+    raw.sort_by(|&a, &b| scores[b].total_cmp(&scores[a]));
+    let rescued = near.clone().find(|x| {
+        scores.iter().all(|&v| v < 0.0)
+            && pool.span_ranked.contains(x)
+            && raw
+                .iter()
+                .take(WIDTH)
+                .enumerate()
+                .any(|(i, &j)| pool.candidates[j] == **x && (i == 0 || votes(pool, x) >= 2))
+    });
+    let phrase = |text: &str| {
+        text.chars()
+            .zip(text.chars().skip(1))
+            .map(|(a, b)| dictionary.pair_support(a, b))
+            .sum::<f64>()
+    };
+    let candidate = rescued.or_else(|| {
+        near.find(|x| {
+            votes(pool, x) >= votes(pool, displaced).max(2) && phrase(x) > phrase(displaced)
+        })
+    });
+    if let Some(text) = candidate {
+        selected[slot] = text;
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::{HashMap, Position, Result, extend, positions};
     use googletest::prelude::{assert_that, eq};
+
+    #[test]
+    fn recombines_only_at_shared_characters() {
+        let mut pool = super::super::Search {
+            single: ["甲乙丙", "丁乙戊", "己庚辛"].map(str::to_owned).to_vec(),
+            pair: Vec::new(),
+        }
+        .finish(&[]);
+        super::recombine(&mut pool, &mandarin::Dictionary::new("", ""));
+        assert_that!(pool.candidates.contains(&"甲乙戊".to_owned()), eq(true));
+        assert_that!(pool.candidates.contains(&"甲庚辛".to_owned()), eq(false));
+    }
+
+    #[test]
+    fn restores_a_low_confidence_leader_without_displacing_consensus() {
+        let texts = ["甲", "乙", "丙", "丁", "戊", "己"].map(str::to_owned);
+        let mut pool = super::super::Search {
+            single: texts.to_vec(),
+            pair: Vec::new(),
+        }
+        .finish(&[]);
+        pool.span_size = texts.len();
+        pool.span_ranked = vec![texts[5].clone()];
+        pool.scores = vec![-2.0, -3.0, -4.0, -5.0, -6.0, -1.0];
+        let order = texts.iter().map(|text| (text, 0.0)).collect::<Vec<_>>();
+        let mut five = texts[..5].iter().collect::<Vec<_>>();
+        super::protect(
+            &pool,
+            &order,
+            &mut five,
+            &[&texts[4]],
+            &mandarin::Dictionary::new("", ""),
+        );
+        assert_that!(
+            five,
+            eq(vec![&texts[0], &texts[1], &texts[2], &texts[5], &texts[4]])
+        );
+    }
 
     #[test]
     fn explores_two_edits_before_choosing_a_sentence() -> Result<()> {
@@ -294,14 +504,14 @@ mod tests {
             offset: 0,
             choices: vec![('河', 0), ('喝', 1)],
         };
-        extend(&mut first, &initial, &position, &[1.0, 0.8])?;
+        extend(&mut first, &initial, &position, &[1.0, 0.8], 5)?;
         let mut second = Vec::new();
         let position = Position {
             offset: 1,
             choices: vec![('北', 0), ('杯', 1)],
         };
-        extend(&mut second, &first[0], &position, &[10.0, 10.0])?;
-        extend(&mut second, &first[1], &position, &[0.0, 4.0])?;
+        extend(&mut second, &first[0], &position, &[10.0, 10.0], 5)?;
+        extend(&mut second, &first[1], &position, &[0.0, 4.0], 5)?;
         assert_that!(second[0].0.as_str(), eq("喝杯"));
         Ok(())
     }

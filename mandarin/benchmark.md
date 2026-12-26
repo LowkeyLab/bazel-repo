@@ -382,7 +382,149 @@ as p95 and counts all completed requests for throughput. Other work ran
 on the same host during these measurements. Use the results for diagnosis
 only. The Railway latency target requires a separate run on Railway.
 
+## Combining evidence across reverse candidates
+
+### Where answers were lost
+
+A replay of the [wider search](evaluation/wide/bert-separate-fp32.json)
+reproduced its coverage and top-five totals. The 70 missing answers
+fell into three groups.
+
+| What the previous pool contained at the required positions   | Missing | Recovered |
+| ------------------------------------------------------------ | ------: | --------: |
+| At least one required character was absent                   |      27 |         1 |
+| All characters were present, but an adjacent pair was absent |      25 |         5 |
+| All pairs were present, but the complete sentence was absent |      18 |         5 |
+
+The previous search could only join paths at a shared character.
+Even when every pair existed, the search could skip recombination
+or prune the complete path.
+
+The classifier alone ranked 37 of the 61 remaining answers below fifth.
+The other 24 fell below fifth after the ranker combined search evidence
+and reserved or replaced alternatives. The 61 included 12 regressions.
+Of those 12, the final replacement rule displaced 7. Nine of the 12
+had been in the first five by combined score before reservations and
+replacements. These counts overlap.
+
+### Changes to search and ranking
+
+The [comparison command](#run-the-comparison) now sums evidence for
+each character at each position across the scored sentences. A second
+dictionary search uses those weights to propose additional words.
+The search can join characters that never appeared together. It uses
+pair frequencies to score combinations and keeps 64 partial paths
+when all existing scores are negative, or 12 otherwise.
+
+The ranker keeps the highest combined score and fills the remaining
+slots from the previous top five. It then checks alternatives supported
+by the earlier beam search or classifier. These swaps preserve the
+winner and candidates from the earlier beam top five. A challenger
+can replace a weakly supported alternative. To displace one supported
+by two or more beams, it needs at least as much beam and pair evidence
+or a positive classifier score more than two points ahead of the runner-up.
+
+On [validation](evaluation/mix/validation.json), coverage stayed at
+185 of 185 and first-place matches stayed at 172. Top-five matches
+rose from 183 to 184 with all previous hits retained. A clean run
+reproduced the validation replay byte for byte.
+
+### Frozen results after combining evidence
+
+The [frozen report](evaluation/mix/bert-separate-fp32.json) uses separate
+FP32 Chinese BERT models. The run scored 81,162 additional candidates
+across 10,000 inputs. A comparison confirmed that every previous
+candidate and score remained unchanged. The table covers the 8,011
+inputs with one reference.
+
+| Metric            | Wider search | Combined evidence | Accuracy |
+| ----------------- | -----------: | ----------------: | -------: |
+| Reference in pool |        7,941 |             7,952 |   99.26% |
+| First place       |        7,555 |             7,556 |   94.32% |
+| First five        |        7,880 |             7,887 |   98.45% |
+
+Two of the 11 recovered candidates reached the first five. Seven of
+the 61 low-ranked answers reached the first five, all from the 12
+previous regressions. The ranker retained 7,878 of 7,880 previous
+hits. That leaves 59 missing answers and 65 below fifth, including
+9 recovered candidates, 54 previous misses, and 2 new regressions.
+
+Both reverse targets passed. Forward tone and ambiguous reading checks
+still block qualification. Earlier latency measurements exclude this
+additional search. Repeated evaluation on the same frozen inputs limits
+what these gains predict about performance on new sentences.
+
+## Wider reverse search and ranking safeguards
+
+### Why the previous beam search missed answers
+
+A replay of the [beam report](evaluation/beam/bert-separate-fp32.json)
+at `220337fe` reproduced the 110 missing answers and 42 ranking misses
+among 8,011 inputs with one reference.
+
+- The confidence cutoff skipped beam search for 16 of the 110 inputs.
+  For 73, candidates contained every required character at the correct
+  position, but no path combined them all. For 37, at least one required
+  character was absent at its position. These groups overlap with the
+  skipped inputs.
+- The sentence classifier alone placed 29 of the 42 below fifth.
+  The remaining 13 lost places after the ranker applied search evidence
+  and reserved slots. Four of the 42 would have made the first five
+  before the ranker reserved slots.
+- All three regressions fell within those 13. Two ranked first and one
+  ranked fifth by classifier score. The combined scores placed them
+  fourth, seventh, and eighth. Reserved slots displaced the fourth.
+
+### Search and ranking changes
+
+The [comparison command](#run-the-comparison) now also runs a single-mask
+search from right to left on every input. It keeps five paths, or 12
+if every previous sentence score is negative. In that case, the search
+also combines paths at shared characters. Every adjacent pair must occur
+at the same position in a candidate. The search weighs pair counts from
+the frequency dictionary and the candidate pool. It keeps up to 64 paths
+at each step, or 256 if all previous scores are below −5.
+
+The ranker can replace the weakest unreserved alternative with a candidate
+from the first ten. It preserves the winner and consensus slots. When
+all original span scores are negative, it considers the classifier's
+first choice if the span ranker also placed it in the first five. Other
+classifier top-five choices also need support from two beams. Otherwise,
+a challenger needs stronger dictionary pair evidence and at least as
+many supporting beams as the displaced result, with a minimum of two.
+
+On the [validation set](evaluation/wide/validation.json), coverage rose
+from 183 to 185 of 185. First-place matches rose from 169 to 172.
+Top-five matches rose from 182 to 183, retaining every previous hit.
+Both recovered candidates still ranked below fifth.
+
+### Frozen results with wider search
+
+The [frozen report](evaluation/wide/bert-separate-fp32.json) uses separate
+FP32 Chinese BERT models. The run reused the previous candidates and
+scores for all 10,000 inputs and scored 296,353 new candidates. A check
+confirmed that every previous candidate and score remained unchanged.
+A clean validation run reproduced the replay report byte for byte.
+
+| Metric            | Previous beam search | Wider search | Accuracy |
+| ----------------- | -------------------: | -----------: | -------: |
+| Reference in pool |                7,901 |        7,941 |   99.13% |
+| First place       |                7,511 |        7,555 |   94.31% |
+| First five        |                7,859 |        7,880 |   98.36% |
+
+The search recovered 40 of 110 missing candidates and placed 27 in the
+first five. It promoted 6 of the 42 low-ranked answers, including all
+3 previous regressions. It retained 7,847 of 7,859 previous hits.
+That leaves 70 missing answers and 61 below fifth, including 13 newly
+recovered candidates, 36 previous misses, and 12 new regressions.
+
+Both reverse targets passed. The forward tone and ambiguous reading
+checks still block production qualification. The earlier latency
+measurements exclude the wider search.
+
 ## Reverse beam search
+
+This section describes the search at `220337fe`.
 
 ### Why answers disappeared
 

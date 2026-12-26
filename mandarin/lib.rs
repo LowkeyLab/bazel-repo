@@ -78,6 +78,7 @@ type Index = HashMap<String, Vec<Entry>>;
 
 pub struct Dictionary {
     model: Option<Model>,
+    pair_counts: HashMap<(char, char), f64>,
     hanzi: Index,
     words: Index,
     log_unit_probability: f64,
@@ -88,6 +89,7 @@ impl Dictionary {
     pub fn new(cedict: &str, counts: &str) -> Self {
         let mut total = 0.0_f64;
         let mut frequencies = HashMap::new();
+
         for line in counts.lines() {
             let mut fields = line.split_whitespace();
             if let (Some(word), Some(count)) = (
@@ -95,6 +97,7 @@ impl Dictionary {
                 fields.next().and_then(|v| v.parse::<f64>().ok()),
             ) {
                 total += count;
+
                 frequencies.insert(word, count);
             }
         }
@@ -153,6 +156,7 @@ impl Dictionary {
         }
         Self {
             model: None,
+            pair_counts: HashMap::new(),
             hanzi,
             words,
             log_unit_probability,
@@ -348,6 +352,30 @@ impl Dictionary {
             }
         }
         result
+    }
+
+    pub fn index_pairs(&mut self, counts: &str) {
+        self.pair_counts.clear();
+        for line in counts.lines() {
+            let mut fields = line.split_whitespace();
+            if let (Some(word), Some(count)) = (
+                fields.next(),
+                fields.next().and_then(|s| s.parse::<f64>().ok()),
+            ) {
+                for pair in word.chars().zip(word.chars().skip(1)) {
+                    *self.pair_counts.entry(pair).or_default() += count;
+                }
+            }
+        }
+    }
+
+    #[must_use]
+    pub fn pair_support(&self, left: char, right: char) -> f64 {
+        self.pair_counts
+            .get(&(left, right))
+            .copied()
+            .unwrap_or_default()
+            .ln_1p()
     }
 
     pub fn homophones(&self, syllable: &str) -> impl Iterator<Item = &str> {

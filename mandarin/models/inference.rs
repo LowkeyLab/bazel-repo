@@ -1,5 +1,7 @@
 #[path = "beam.rs"]
 mod beam;
+#[path = "mix.rs"]
+mod mix;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
@@ -355,7 +357,9 @@ pub fn predict(
         context.as_mut(),
         reverse.as_mut().unwrap_or(&mut forward),
     )?;
-    ranked_outputs(rows, &vocab, &pools, previous, &readings, &fallback)
+    ranked_outputs(
+        dictionary, rows, &vocab, &pools, previous, &readings, &fallback,
+    )
 }
 
 impl Search {
@@ -364,6 +368,10 @@ impl Search {
         let previous = self.single.len();
         merge_candidates(&mut self.single, &self.pair);
         Pool {
+            wide_size: 0,
+            wide_ranked: Vec::new(),
+            beam_size: 0,
+            beam_ranked: Vec::new(),
             span_size: 0,
             span_ranked: Vec::new(),
             beams: Vec::new(),
@@ -376,6 +384,10 @@ impl Search {
 }
 
 struct Pool {
+    wide_size: usize,
+    wide_ranked: Vec<String>,
+    beam_size: usize,
+    beam_ranked: Vec<String>,
     span_size: usize,
     span_ranked: Vec<String>,
     beams: Vec<Vec<String>>,
@@ -391,6 +403,9 @@ impl Pool {
     }
 
     fn rank(&self) -> Vec<&String> {
+        self.rank_with(None)
+    }
+    fn rank_with(&self, dictionary: Option<&mandarin::Dictionary>) -> Vec<&String> {
         let scores = self.scores.iter().copied();
         if self.pair.is_empty() {
             return rerank(&self.candidates, scores);
@@ -413,7 +428,7 @@ impl Pool {
             })
             .collect::<Vec<_>>();
         if !self.beams.is_empty() {
-            return beam::select(self, order);
+            return beam::select(self, dictionary, order);
         }
         order.sort_by(|a, b| b.1.total_cmp(&a.1));
         order.into_iter().take(5).map(|(text, _)| text).collect()
@@ -445,6 +460,8 @@ fn candidate_pools(
     refine(&mut pools, inputs, dictionary, ranker, vocab)?;
     if let Some(session) = context {
         beam::expand(&mut pools, inputs, dictionary, session, ranker, vocab)?;
+        beam::revisit(&mut pools, inputs, dictionary, session, ranker, vocab)?;
+        mix::expand(&mut pools, inputs, dictionary, ranker, vocab)?;
     }
     Ok(pools)
 }
@@ -501,6 +518,7 @@ fn refine(
 }
 
 fn ranked_outputs(
+    dictionary: &mandarin::Dictionary,
     rows: &[Reference],
     vocab: &HashMap<String, i64>,
     pools: &[Pool],
@@ -523,7 +541,7 @@ fn ranked_outputs(
     };
     let mut output = Vec::new();
     for (i, (row, pool)) in rows.iter().zip(pools).enumerate() {
-        let ranked = pool.rank();
+        let ranked = pool.rank_with(Some(dictionary));
         let old = old_scores
             .as_mut()
             .map(|values| rerank(pool.previous(), values));
@@ -531,12 +549,13 @@ fn ranked_outputs(
         serde_json::to_writer(
             &mut output,
             &serde_json::json!({
-                "source":row.source,"reading":readings[i],"masked":fallback[i],"ranked":ranked,
-                "pool":contextual.then_some(&pool.candidates), "original":contextual.then_some(pool.previous()),
-                "previous_ranked":old,
-                "span_size":contextual.then_some(pool.span_size),
-                "span_ranked":contextual.then_some(&pool.span_ranked)
-            }),
+                           "source":row.source,"reading":readings[i],"masked":fallback[i],"ranked":ranked,
+                           "pool":contextual.then_some(&pool.candidates), "original":contextual.then_some(pool.previous()),
+                           "previous_ranked":old,
+                           "wide_size":contextual.then_some(pool.wide_size),"wide_ranked":contextual.then_some(&pool.wide_ranked),
+            "beam_size":contextual.then_some(pool.beam_size),"beam_ranked":contextual.then_some(&pool.beam_ranked),"span_size":contextual.then_some(pool.span_size),
+                           "span_ranked":contextual.then_some(&pool.span_ranked)
+                       }),
         )?;
         output.push(b'\n');
     }
@@ -600,7 +619,7 @@ impl Runner {
             drop(session);
             drop(context);
             let pool = results?.pop().context("Missing reverse results")?;
-            let ranked = pool.rank();
+            let ranked = pool.rank_with(Some(dictionary));
             let best = ranked.first().context("No reverse candidate")?;
             return Ok(serde_json::to_vec(best)?);
         }
