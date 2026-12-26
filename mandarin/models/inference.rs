@@ -389,6 +389,8 @@ impl Search {
         let previous = self.single.len();
         merge_candidates(&mut self.single, &self.pair);
         Pool {
+            list_size: 0,
+            reviewed: Vec::new(),
             mask_size: 0,
             mask_ranked: Vec::new(),
             list_ranked: Vec::new(),
@@ -410,6 +412,8 @@ impl Search {
 }
 
 struct Pool {
+    list_size: usize,
+    reviewed: Vec<String>,
     mask_size: usize,
     mask_ranked: Vec<String>,
     list_ranked: Vec<String>,
@@ -458,6 +462,9 @@ impl Pool {
         let scores = self.scores.iter().copied();
         if self.pair.is_empty() {
             return rerank(&self.candidates, scores);
+        }
+        if !self.reviewed.is_empty() {
+            return self.reviewed.iter().collect();
         }
         if !self.list_ranked.is_empty() {
             return self.list_ranked.iter().collect();
@@ -593,6 +600,8 @@ fn ranked_outputs(
                 "pool":contextual.then_some(&pool.candidates),
                 "original":contextual.then_some(pool.previous()),
                 "previous_ranked":old,
+                "list_size":(!pool.reviewed.is_empty()).then_some(pool.list_size),
+                "list_ranked":(!pool.reviewed.is_empty()).then_some(&pool.list_ranked),
                 "mask_size":(!pool.list_ranked.is_empty()).then_some(pool.mask_size),
                 "mask_ranked":(!pool.list_ranked.is_empty()).then_some(&pool.mask_ranked),
                 "mix_size":contextual.then_some(pool.mix_size),

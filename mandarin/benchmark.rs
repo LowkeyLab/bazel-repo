@@ -161,6 +161,8 @@ struct Prediction {
     wide_size: Option<usize>,
     mix_size: Option<usize>,
     mask_size: Option<usize>,
+    list_size: Option<usize>,
+    list_ranked: Option<Vec<String>>,
     mask_ranked: Option<Vec<String>>,
     mix_ranked: Option<Vec<String>>,
     wide_ranked: Option<Vec<String>>,
@@ -219,15 +221,31 @@ fn best_reading<'a>(row: &'a Reference, values: &[String]) -> &'a [String] {
         .expect("validated readings")
 }
 
-fn record_search(report: &mut Report, row: &Reference, p: &Prediction, top5: bool) {
-    let (Some(pool), Some(original)) = (&p.pool, &p.original) else {
-        return;
-    };
-    let hit = |texts: &[String]| texts.iter().any(|answer| row.answers.contains(answer));
-    let prefix = group(row.answers.len());
-    let mut add = |metric: &str, success| record(report, format!("all/{prefix}/{metric}"), success);
+fn record_reranking(
+    p: &Prediction,
+    pool: &[String],
+    top5: bool,
+    hit: impl Fn(&[String]) -> bool,
+    mut add: impl FnMut(&str, bool),
+) {
     if let Some((prior, n)) = p.mask_ranked.as_ref().zip(p.mask_size) {
         let present = hit(&pool[..n.min(pool.len())]);
+        if let Some((old, count)) = p.list_ranked.as_ref().zip(p.list_size) {
+            let covered = hit(&pool[..count.min(pool.len())]);
+            add("list_pool", covered);
+            add("list_top5", hit(old));
+            if !covered {
+                add("review_recovered", hit(pool));
+                add("review_missing/top5", top5);
+            } else if !hit(old) {
+                add("review_low/top5", top5);
+                if hit(prior) {
+                    add("review_regressed/top5", top5);
+                }
+            } else {
+                add("review_retained/top5", top5);
+            }
+        }
         add("mask_pool", present);
         add("mask_top5", hit(prior));
         add("mask_top1", hit(&prior[..1.min(prior.len())]));
@@ -240,6 +258,16 @@ fn record_search(report: &mut Report, row: &Reference, p: &Prediction, top5: boo
             add("list_retained/top5", top5);
         }
     }
+}
+
+fn record_search(report: &mut Report, row: &Reference, p: &Prediction, top5: bool) {
+    let (Some(pool), Some(original)) = (&p.pool, &p.original) else {
+        return;
+    };
+    let hit = |texts: &[String]| texts.iter().any(|answer| row.answers.contains(answer));
+    let prefix = group(row.answers.len());
+    let mut add = |metric: &str, success| record(report, format!("all/{prefix}/{metric}"), success);
+    record_reranking(p, pool, top5, hit, &mut add);
     let Some((ranked, size)) = p.span_ranked.as_ref().zip(p.span_size) else {
         return;
     };

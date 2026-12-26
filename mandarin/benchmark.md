@@ -382,6 +382,80 @@ as p95 and counts all completed requests for throughput. Other work ran
 on the same host during these measurements. Use the results for diagnosis
 only. The Railway latency target requires a separate run on Railway.
 
+## Second pass for uncertain reverse conversions
+
+### Why the first pass missed answers
+
+A replay of the [first pass](evaluation/listwise/bert-listwise-fp32.json)
+at `90801b7d` reproduced the 7,899 top-five hits among 8,011 inputs
+with one reference.
+
+- Of the 50 missing answers, 16 lacked a required character at its
+  position. For 34, the search had the characters but missed the
+  combination. The nearest candidate needed one edit for 28 answers,
+  two for 16, and more for six. Only five answers were one edit from
+  any of MacBERT's five leading candidates.
+- Of the 62 low-ranked answers, 14 never reached MacBERT's shortlist.
+  MacBERT placed 30 below fifth. It placed the other 18 in its first
+  five, including seven first choices, but score margins and slot
+  protections kept them out of the final five.
+- The previous regression was one of the 30. Chinese BERT ranked the
+  answer second, but MacBERT placed 187 candidates ahead of it. The answer had only one
+  directional vote, so the first pass replaced it even though MacBERT's
+  two leading alternatives differed by just 0.28 points.
+
+### How the second pass works
+
+The [reranking command](#reproduce-the-run) now runs a second pass.
+When the previous five candidates all score below 2 on MacBERT, the
+search revisits up to 48 original candidates by combined score. If all
+five scores are negative, it revisits the entire original pool.
+
+The search combines prefixes and suffixes from each model's 32 leading
+candidates at matching character positions. It also distributes
+homophone substitutions across syllables. The search adds up to 48
+candidates, or up to 256 when all five scores are negative.
+
+If MacBERT's top two scores differ by less than 0.5, the ranker can
+restore a displaced alternative from the top three choices of Chinese BERT.
+Otherwise, a challenger needs a lead of at least 0.75 and must beat
+the strongest incumbent by at least one point. It can replace only
+an alternative with no directional votes outside the top three choices of Chinese BERT.
+The first choice stays fixed.
+
+### Results after the second pass
+
+Both runs reused the previous pools and model scores, checked the prior
+selections, and computed new scores locally. Clean validation matched
+the [replay](evaluation/review/validation.json) byte for byte. All 185
+single-reference inputs retained their top-five hits and 174 matched
+in first place.
+
+The [initial run](evaluation/review/edits.json) tried single edits and
+allowed swaps against alternatives with one vote. It recovered one
+missing answer, promoted four low-ranked answers, and lost three hits.
+The [revised run](evaluation/review/bert-listwise-fp32.json) added
+prefix and suffix combinations and tightened the swap rule.
+
+| Metric            | First pass | Revised search | Accuracy |
+| ----------------- | ---------: | -------------: | -------: |
+| Reference in pool |      7,961 |          7,966 |   99.44% |
+| First place       |      7,574 |          7,574 |   94.55% |
+| First five        |      7,899 |          7,900 |   98.61% |
+
+The revised search recovered five of 50 missing answers. One reached
+the first five. Two of 62 low-ranked answers reached the first five,
+including the previous regression. The ranker retained 7,897 of 7,899
+hits. That leaves 45 missing answers and 66 below fifth, including
+60 earlier misses, four recovered candidates, and two new losses.
+For the separate group of 1,989 inputs with multiple references,
+top-five matches rose from 1,959 to 1,960 with no losses.
+
+Both reverse targets passed. Forward tone and ambiguous reading checks
+still block qualification. Earlier timings exclude this additional work.
+The first frozen run informed the revision. Use fresh inputs to check
+whether the small gain generalizes before deploying it.
+
 ## Reranking with a second encoder
 
 ### Diagnosis
@@ -455,10 +529,10 @@ hits from 6,551 to 6,378. The combined system retained Chinese BERT
 and the previous search rules.
 
 | Metric            | Independent masks | Combined models | Accuracy |
-| ----------------- | ----------------: | -----------: | -------: |
-| Reference in pool |             7,957 |        7,961 |   99.38% |
-| First place       |             7,556 |        7,574 |   94.55% |
-| First five        |             7,889 |        7,899 |   98.60% |
+| ----------------- | ----------------: | --------------: | -------: |
+| Reference in pool |             7,957 |           7,961 |   99.38% |
+| First place       |             7,556 |           7,574 |   94.55% |
+| First five        |             7,889 |           7,899 |   98.60% |
 
 Among the 8,011 single-reference inputs, 27 gained a first-place match
 and nine lost one. The search recovered four of the 54 missing answers.
