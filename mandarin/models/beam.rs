@@ -322,11 +322,7 @@ pub(super) fn revisit(
 
 // Retain the strongest agreements even when the sentence classifier
 // assigns a low score to an uncommon phrase.
-pub(super) fn select<'a>(
-    pool: &'a Pool,
-    dictionary: Option<&mandarin::Dictionary>,
-    mut order: Vec<(&'a String, f64)>,
-) -> Vec<&'a String> {
+pub(super) fn adjust(pool: &Pool, order: &mut [(&String, f64)]) {
     let mut counts = HashMap::<(usize, char), u32>::new();
     for text in pool.beams.iter().flatten().chain(&pool.span_ranked) {
         for key in text.chars().enumerate() {
@@ -334,7 +330,7 @@ pub(super) fn select<'a>(
         }
     }
     // Reward support at each character even if no two sentences match.
-    for (text, value) in &mut order {
+    for (text, value) in order.iter_mut() {
         let support = text
             .chars()
             .enumerate()
@@ -348,6 +344,13 @@ pub(super) fn select<'a>(
         *value += 2.0_f64.mul_add(support, -0.5 * cost);
     }
     order.sort_by(|a, b| b.1.total_cmp(&a.1));
+}
+pub(super) fn select<'a>(
+    pool: &'a Pool,
+    dictionary: Option<&mandarin::Dictionary>,
+    mut order: Vec<(&'a String, f64)>,
+) -> Vec<&'a String> {
+    adjust(pool, &mut order);
     if pool.mix_size > 0 {
         return super::mix::finalize(pool, &order);
     }

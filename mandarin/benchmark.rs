@@ -160,6 +160,8 @@ struct Prediction {
     beam_size: Option<usize>,
     wide_size: Option<usize>,
     mix_size: Option<usize>,
+    mask_size: Option<usize>,
+    mask_ranked: Option<Vec<String>>,
     mix_ranked: Option<Vec<String>>,
     wide_ranked: Option<Vec<String>>,
     beam_ranked: Option<Vec<String>>,
@@ -224,6 +226,20 @@ fn record_search(report: &mut Report, row: &Reference, p: &Prediction, top5: boo
     let hit = |texts: &[String]| texts.iter().any(|answer| row.answers.contains(answer));
     let prefix = group(row.answers.len());
     let mut add = |metric: &str, success| record(report, format!("all/{prefix}/{metric}"), success);
+    if let Some((prior, n)) = p.mask_ranked.as_ref().zip(p.mask_size) {
+        let present = hit(&pool[..n.min(pool.len())]);
+        add("mask_pool", present);
+        add("mask_top5", hit(prior));
+        add("mask_top1", hit(&prior[..1.min(prior.len())]));
+        if !present {
+            add("list_recovered", hit(pool));
+            add("list_missing/top5", top5);
+        } else if !hit(prior) {
+            add("list_low/top5", top5);
+        } else {
+            add("list_retained/top5", top5);
+        }
+    }
     let Some((ranked, size)) = p.span_ranked.as_ref().zip(p.span_size) else {
         return;
     };

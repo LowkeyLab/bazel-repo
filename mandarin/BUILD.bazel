@@ -87,6 +87,7 @@ rust_binary(
         "benchmark.rs",
         "models/beam.rs",
         "models/inference.rs",
+        "models/list.rs",
         "models/mix.rs",
     ],
     crate_root = "benchmark.rs",

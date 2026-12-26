@@ -207,8 +207,149 @@ class Context(nn.Module):
         return {"context": self.model.cls(selected)}
 
 
+class ListRanker(nn.Module):
+    """Predict sentence quality from contextual token error logits."""
+
+    def __init__(self, checkpoint):
+        super().__init__()
+        self.encoder = BertModel.from_pretrained(
+            checkpoint,
+            local_files_only=True,
+            add_pooling_layer=False,
+            attn_implementation="eager",
+        )
+        self.encoder.requires_grad_(False)
+        self.encoder.encoder.layer[-1].requires_grad_(True)
+        self.errors = nn.Linear(768, 1)
+
+    def score(self, hidden, ids):
+        logits = self.errors(hidden).squeeze(-1)
+        return logits.masked_fill(ids.le(102), -100.0)
+
+    def forward(self, ids, mask):
+        hidden = self.encoder(input_ids=ids, attention_mask=mask).last_hidden_state
+        errors = self.score(hidden, ids)
+        return {"rank": -torch.logsumexp(errors, dim=1)}
+
+
+def contrasts(rows):
+    # Only use readings from the training split. Swaps are synthetic, so
+    # exclude all accepted variants and never use them as positive labels.
+    import random
+    from collections import Counter, defaultdict
+    import unicodedata
+
+    rng = random.Random(3863)
+
+    def plain(reading):
+        return "".join(
+            c
+            for c in unicodedata.normalize("NFD", reading)
+            if c not in "\u0300\u0301\u0304\u030c"
+        )
+
+    sounds = defaultdict(Counter)
+    accepted = {answer for row in rows for answer in row["answers"]}
+    for row in rows:
+        for c, sound in zip(row["hanzi"], row["readings"][0], strict=True):
+            if c != sound:
+                sounds[plain(sound)][c] += 1
+    for row in sorted(rows, key=lambda r: len(r["hanzi"])):
+        text = row["hanzi"]
+        group = [text]
+        if row["negative"] not in accepted:
+            group.append(row["negative"])
+        edits = []
+        for i, (c, sound) in enumerate(zip(text, row["readings"][0], strict=True)):
+            for other, _ in sounds[plain(sound)].most_common(10):
+                if c != other:
+                    edits.append((i, other))
+        rng.shuffle(edits)
+        for i, other in edits:
+            alt = text[:i] + other + text[i + 1 :]
+            if alt not in accepted and alt not in group:
+                group.append(alt)
+            if len(group) == 8:
+                break
+        if len(group) > 1:
+            yield group
+
+
+def train_list(root):
+    torch.manual_seed(3863)
+    torch.set_num_threads(6)
+    checkpoint = root / "macbert"
+    rows = [
+        json.loads(line)
+        for line in Path("mandarin/training/train-v2.jsonl").read_text().splitlines()
+    ]
+    if not all(r["split"] == "train" and r["status"] == "AI-verified" for r in rows):
+        raise ValueError("Expected verified training data")
+    tokens = (checkpoint / "vocab.txt").read_text().removesuffix("\n").split("\n")
+    if (checkpoint / "vocab.txt").read_bytes() != (
+        root / "bert/vocab.txt"
+    ).read_bytes():
+        raise ValueError("Reranking requires identical token IDs")
+    vocab = {s: i for i, s in enumerate(tokens)}
+    model = ListRanker(checkpoint).eval()
+    groups = list(contrasts(rows))
+    print("Groups", len(groups), "negatives", sum(len(g) - 1 for g in groups))
+    batches = []
+    for start in range(0, len(groups), 8):
+        block = groups[start : start + 8]
+        sizes = [len(g) for g in block]
+        ids = nn.utils.rnn.pad_sequence(
+            [
+                torch.tensor([101, *(vocab.get(c, 100) for c in t), 102])
+                for g in block
+                for t in g
+            ],
+            batch_first=True,
+        )
+        mask = ids.ne(0).long()
+        with torch.no_grad():
+            prefix = model.encoder(
+                ids, attention_mask=mask, output_hidden_states=True
+            ).hidden_states[-2]
+            attention = model.encoder.get_extended_attention_mask(mask, ids.shape)
+        batches.append((ids, mask, prefix, attention, sizes))
+    layer = model.encoder.encoder.layer[-1]
+    opt = torch.optim.AdamW(
+        [
+            {"params": layer.parameters(), "lr": 0.00003},
+            {"params": model.errors.parameters(), "lr": 0.001},
+        ]
+    )
+    for epoch in range(4):
+        total = 0.0
+        for j in torch.randperm(len(batches)).tolist():
+            ids, mask, prefix, attention, sizes = batches[j]
+            opt.zero_grad()
+            errors = model.score(layer(prefix, attention_mask=attention)[0], ids)
+            scores = -torch.logsumexp(errors, dim=1)
+            loss = torch.stack(
+                [-g.log_softmax(0)[0] for g in scores.split(sizes)]
+            ).mean()
+            gold = torch.cat([g[:1].expand_as(g) for g in ids.split(sizes)])
+            active = ids.gt(102)
+            loss = loss + nn.functional.binary_cross_entropy_with_logits(
+                errors[active],
+                ids.ne(gold)[active].float(),
+                pos_weight=torch.tensor(5.0),
+            )
+            if not torch.isfinite(loss):
+                raise ValueError("Invalid ranking loss")
+            loss.backward()
+            opt.step()
+            total += loss.item()
+        print("Listwise epoch", epoch + 1, total / len(batches))
+    export(model, *batches[0][:2], checkpoint / "list")
+
+
 if __name__ == "__main__":
-    if sys.argv[2] == "--context":
+    if sys.argv[2] == "--list":
+        train_list(Path(sys.argv[1]))
+    elif sys.argv[2] == "--context":
         torch.set_num_threads(6)
         directory = Path(sys.argv[1]) / "bert"
         sample = torch.tensor([[101, 103, 1024, 102], [101, 103, 103, 102]])

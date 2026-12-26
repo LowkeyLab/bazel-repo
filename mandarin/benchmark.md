@@ -382,6 +382,96 @@ as p95 and counts all completed requests for throughput. Other work ran
 on the same host during these measurements. Use the results for diagnosis
 only. The Railway latency target requires a separate run on Railway.
 
+## Reranking with a second encoder
+
+### Diagnosis
+
+A replay of the [independent-mask results](evaluation/mask/bert-separate-fp32.json)
+at `a1144e0c` matched the 7,889 top-five hits among 8,011 inputs with
+one reference. Of the 54 missing answers, 20 lacked a required character
+at its position. For 34, the pool contained the characters in the right
+positions but the search never retained the full combination. Only six
+were one edit from an existing top-five result.
+
+Of the 68 ranking misses, the original sentence classifier placed 46
+below fifth. The other 22 fell out after combining scores or selecting
+alternatives. Only 12 of the 68 reached the first five by combined
+score before selection. For 29 of the 68, no directional search returned the answer.
+
+### Training and search
+
+The [trainer](models/fit.py) fine-tunes the last MacBERT layer and a
+token error detector. It combines a loss for identifying changed tokens
+with a loss for picking the verified sentence from a group of alternatives.
+The 918 verified training sentences yielded 6,424 negatives, including
+synthetic homophone substitutions. The trainer excludes accepted training
+answers from negatives. Some substitutions could still be valid Chinese.
+Training uses seed 3863 and four epochs. It reads no validation or frozen
+references. Two local runs produced identical FP32 and INT8 exports.
+
+The optional [reranking stage](models/list.rs) scores the previous top
+five, the strongest classifier candidates, and up to 32 candidates by
+combined score. It scores the entire pool when every classifier score
+is below −8. It proposes new candidates using dictionary search,
+recombined prefixes and suffixes, and homophone replacements.
+
+MacBERT can move a previous alternative into first place with a lead
+of at least three points. It compares existing alternatives separately
+so similar new spellings cannot crowd them out. A challenger must clear
+a score margin and can only displace an alternative with support from
+fewer than two directional searches.
+
+### Reproduce the run
+
+Use the [training setup](#train-and-export-the-models) and
+[ONNX runtime setup](#run-the-onnx-benchmark). The comparison flag is
+optional and requires the previous ranker.
+
+```sh
+nix develop --command bazel run //mandarin:train -- "$d" --context
+nix develop --command bazel run //mandarin:train -- "$d" --list
+manifest="$m/models/SHA256SUMS-list"
+(cd "$d" && sha256sum -c "$manifest")
+nix develop --command bazel run //mandarin:benchmark -- \
+  --qualify "$m/evaluation/baseline-v1.json" \
+  "$m/evaluation/v1/references.jsonl" --onnx "$d" \
+  bert listwise fp32 "$m/data/cedict.txt" "$m/data/dict.txt" --context \
+  --compare-ranker "$HOME/.cache/mandarin-v2/bert/rank-fp32.onnx"
+```
+
+### Results with a second encoder
+
+The [validation report](evaluation/listwise/validation.json) improved
+from 172 to 174 first-place hits and from 184 to 185 top-five hits out
+of 185. A clean run matched the replay byte for byte. Validation informed
+the margins and search depth.
+
+The [frozen run](evaluation/listwise/bert-listwise-fp32.json) reused
+the saved independent-mask pools and scores. MacBERT scored 567,231
+candidates across 10,000 inputs, including 236,299 new candidates.
+On the same shortlisted existing candidates, the MacBERT classifier
+alone improved top-five hits from 7,543 to 7,686 but reduced first-place
+hits from 6,551 to 6,378. The combined system retained Chinese BERT
+and the previous search rules.
+
+| Metric            | Independent masks | Combined models | Accuracy |
+| ----------------- | ----------------: | -----------: | -------: |
+| Reference in pool |             7,957 |        7,961 |   99.38% |
+| First place       |             7,556 |        7,574 |   94.55% |
+| First five        |             7,889 |        7,899 |   98.60% |
+
+Among the 8,011 single-reference inputs, 27 gained a first-place match
+and nine lost one. The search recovered four of the 54 missing answers.
+One reached the first five. MacBERT evaluated 54 of the 68 low-ranked
+answers and the combined system promoted ten. It retained 7,888 of
+7,889 previous top-five hits. That leaves 50 answers outside the pool
+and 62 below fifth, including three recovered answers and one new loss.
+
+Both reverse targets passed. Forward tone and ambiguous reading checks
+still block qualification. Earlier latency measurements exclude the
+new encoder. Repeated evaluation on these inputs limits how well these
+gains predict performance on new sentences.
+
 ## Independent masks and late swaps
 
 ### Diagnosis

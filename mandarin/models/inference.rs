@@ -1,5 +1,7 @@
 #[path = "beam.rs"]
 mod beam;
+#[path = "list.rs"]
+mod list;
 #[path = "mix.rs"]
 mod mix;
 
@@ -306,8 +308,8 @@ pub fn predict(
     };
     let (mut forward, mut reverse) = match layout {
         "shared" => (load("shared")?, None),
-        "separate" => (load("reading")?, Some(load("rank")?)),
-        _ => anyhow::bail!("Expected shared or separate"),
+        "separate" | "listwise" => (load("reading")?, Some(load("rank")?)),
+        _ => anyhow::bail!("Expected shared, separate, or listwise"),
     };
     let mut context = if use_context {
         ensure!(
@@ -318,8 +320,24 @@ pub fn predict(
     } else {
         None
     };
+    let mut listwise = if layout == "listwise" {
+        ensure!(use_context, "Listwise ranking requires --context");
+        let mac = root.join("macbert");
+        ensure!(
+            std::fs::read(mac.join("vocab.txt"))? == std::fs::read(dir.join("vocab.txt"))?,
+            "Different vocabularies"
+        );
+        Some(
+            Session::builder()?
+                .with_intra_threads(if warm { 2 } else { 8 })?
+                .commit_from_file(mac.join("list-fp32.onnx"))?,
+        )
+    } else {
+        None
+    };
     if warm {
         return Runner {
+            listwise: listwise.map(std::sync::Mutex::new),
             vocab,
             labels,
             choices,
@@ -350,13 +368,16 @@ pub fn predict(
         },
     )?;
     let inputs = rows.iter().map(|r| r.pinyin.as_str()).collect::<Vec<_>>();
-    let pools = candidate_pools(
+    let mut pools = candidate_pools(
         &inputs,
         dictionary,
         &vocab,
         context.as_mut(),
         reverse.as_mut().unwrap_or(&mut forward),
     )?;
+    if let Some(session) = &mut listwise {
+        list::apply(&mut pools, &inputs, dictionary, session, &vocab)?;
+    }
     ranked_outputs(
         dictionary, rows, &vocab, &pools, previous, &readings, &fallback,
     )
@@ -368,6 +389,9 @@ impl Search {
         let previous = self.single.len();
         merge_candidates(&mut self.single, &self.pair);
         Pool {
+            mask_size: 0,
+            mask_ranked: Vec::new(),
+            list_ranked: Vec::new(),
             mix_size: 0,
             mix_ranked: Vec::new(),
             wide_size: 0,
@@ -386,6 +410,9 @@ impl Search {
 }
 
 struct Pool {
+    mask_size: usize,
+    mask_ranked: Vec<String>,
+    list_ranked: Vec<String>,
     mix_size: usize,
     mix_ranked: Vec<String>,
     wide_size: usize,
@@ -402,22 +429,10 @@ struct Pool {
 }
 
 impl Pool {
-    fn previous(&self) -> &[String] {
-        &self.candidates[..self.previous]
-    }
-
-    fn rank(&self) -> Vec<&String> {
-        self.rank_with(None)
-    }
-    fn rank_with(&self, dictionary: Option<&mandarin::Dictionary>) -> Vec<&String> {
-        let scores = self.scores.iter().copied();
-        if self.pair.is_empty() {
-            return rerank(&self.candidates, scores);
-        }
-        let mut order = self
-            .candidates
+    fn base_order(&self) -> Vec<(&String, f64)> {
+        self.candidates
             .iter()
-            .zip(scores)
+            .zip(self.scores.iter().copied())
             .enumerate()
             .map(|(i, (text, score))| {
                 let single = if i < self.previous { i } else { 32 };
@@ -430,7 +445,24 @@ impl Pool {
                     (-0.5_f64).mul_add(rank_cost(pair), f64::from(score) - rank_cost(single));
                 (text, value)
             })
-            .collect::<Vec<_>>();
+            .collect()
+    }
+    fn previous(&self) -> &[String] {
+        &self.candidates[..self.previous]
+    }
+
+    fn rank(&self) -> Vec<&String> {
+        self.rank_with(None)
+    }
+    fn rank_with(&self, dictionary: Option<&mandarin::Dictionary>) -> Vec<&String> {
+        let scores = self.scores.iter().copied();
+        if self.pair.is_empty() {
+            return rerank(&self.candidates, scores);
+        }
+        if !self.list_ranked.is_empty() {
+            return self.list_ranked.iter().collect();
+        }
+        let mut order = self.base_order();
         if !self.beams.is_empty() {
             return beam::select(self, dictionary, order);
         }
@@ -561,6 +593,8 @@ fn ranked_outputs(
                 "pool":contextual.then_some(&pool.candidates),
                 "original":contextual.then_some(pool.previous()),
                 "previous_ranked":old,
+                "mask_size":(!pool.list_ranked.is_empty()).then_some(pool.mask_size),
+                "mask_ranked":(!pool.list_ranked.is_empty()).then_some(&pool.mask_ranked),
                 "mix_size":contextual.then_some(pool.mix_size),
                 "mix_ranked":contextual.then_some(&pool.mix_ranked),
                 "wide_size":contextual.then_some(pool.wide_size),
@@ -595,6 +629,7 @@ fn percentiles(mut lengths: Vec<usize>) -> [usize; 3] {
 }
 
 struct Runner {
+    listwise: Option<std::sync::Mutex<Session>>,
     vocab: HashMap<String, i64>,
     labels: Vec<String>,
     choices: Choices,
@@ -632,7 +667,14 @@ impl Runner {
             );
             drop(session);
             drop(context);
-            let pool = results?.pop().context("Missing reverse results")?;
+            let mut results = results?;
+            if let Some(ref list) = self.listwise {
+                let mut session = list
+                    .lock()
+                    .map_err(|_| anyhow::anyhow!("List session failed"))?;
+                list::apply(&mut results, &[text], dictionary, &mut session, &self.vocab)?;
+            }
+            let pool = results.pop().context("Missing reverse results")?;
             let ranked = pool.rank_with(Some(dictionary));
             let best = ranked.first().context("No reverse candidate")?;
             return Ok(serde_json::to_vec(best)?);
