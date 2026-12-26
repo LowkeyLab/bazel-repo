@@ -382,7 +382,79 @@ as p95 and counts all completed requests for throughput. Other work ran
 on the same host during these measurements. Use the results for diagnosis
 only. The Railway latency target requires a separate run on Railway.
 
+## Reverse beam search
+
+### Why answers disappeared
+
+A replay of the [paired-mask benchmark](evaluation/spans/bert-separate-fp32.json)
+at `6b6e5913` reproduced the stored scores. Among
+8,011 inputs with one reference, three overlapping groups explain the
+top-five misses.
+
+- The pool lacked 353 answers. A sentence score of at least 4 stopped
+  local edits on 33 inputs. The other 320 still missed after two rounds
+  of edits to the leading sentence. The search tried only four frequent
+  replacements per span. For 141 of the 353 inputs, even the closest
+  candidate differed from the reference in at least two characters.
+- The pool contained 62 answers that ranked below fifth. The classifier
+  alone placed 60 below fifth. Rank adjustments pushed the other two
+  below fifth. Local edits displaced 21 of the 62 from the first five.
+- Those 62 included all 30 answers that the earlier contextual search
+  had placed in the first five. The classifier alone ranked all 30 below
+  fifth. The search order alone would have kept 29. Local edits displaced
+  13 of the 30.
+
+### How the benchmark keeps alternatives
+
+With `--context`, the benchmark keeps the previous pool. If every sentence
+score is below 10, it runs three searches from the leading sentence.
+Two mask adjacent characters and move in opposite directions. One masks
+a single character and moves forward. Each search considers every matching
+dictionary character in the model vocabulary and keeps five partial
+sentences by cumulative log probability. This lets the search change
+several characters together. It adds up to 15 distinct sentences.
+
+The ranker rewards characters that appear at the same position across
+those lists and the previous top five. It also accounts for each sentence's
+rank in each search. It reserves up to four places for candidates that
+appear in the first five of at least four searches, then for candidates
+that both the original single-mask search and the previous ranker placed
+in the first five. The highest combined score always gets a place.
+
+On the [validation set](evaluation/beam/validation.json), coverage rose
+from 171 to 183 of 185 unique inputs. First-place matches rose from 161
+to 169. Top-five matches rose from 168 to 182, with all 168 retained.
+A clean run reproduced the validation replay byte for byte.
+
+### Frozen results with beam search
+
+The [frozen report](evaluation/beam/bert-separate-fp32.json) uses separate
+FP32 Chinese BERT models. The run reused the verified paired-mask pools
+and scores and evaluated the new search on all 10,000 inputs. The table
+covers the 8,011 inputs with one reference.
+
+| Metric            | Paired masks | Beam search | Accuracy |
+| ----------------- | -----------: | ----------: | -------: |
+| Reference in pool |        7,658 |       7,901 |   98.63% |
+| First place       |        7,155 |       7,511 |   93.76% |
+| First five        |        7,596 |       7,859 |   98.10% |
+
+The pool recovered 243 of 353 missing answers. Of those, 229 reached the
+first five. Another 37 of the 62 low-ranked answers reached the first
+five, including 21 of the 30 earlier regressions. The new ranking kept
+7,593 of 7,596 previous hits. That leaves 110 answers outside the pool
+and 42 below fifth. These 42 include 14 recovered candidates, 25 previous misses, and
+3 new regressions.
+
+Both reverse accuracy checks passed. The forward model still failed the
+tone and ambiguous reading checks and missed the tones in 他睡着了 and
+我今晚睡得着. The model doesn't qualify for production. The
+[comparison command](#run-the-comparison) now runs beam search. Earlier
+timings exclude this work.
+
 ## Paired masks and corrected token IDs
+
+This section describes the search at `6b6e5913`.
 
 The vocabulary contains the Unicode line separator `U+2028` in two tokens.
 Python's `splitlines()` split those tokens. Rust split the vocabulary on

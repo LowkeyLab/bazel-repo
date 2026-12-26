@@ -155,6 +155,8 @@ struct Prediction {
     pool: Option<Vec<String>>,
     original: Option<Vec<String>>,
     previous_ranked: Option<Vec<String>>,
+    span_ranked: Option<Vec<String>>,
+    span_size: Option<usize>,
     masked: Option<Vec<String>>,
 }
 
@@ -214,42 +216,31 @@ fn record_search(report: &mut Report, row: &Reference, p: &Prediction, top5: boo
         return;
     };
     let hit = |texts: &[String]| texts.iter().any(|answer| row.answers.contains(answer));
-    let before = hit(original);
     let prefix = group(row.answers.len());
     let mut add = |metric: &str, success| record(report, format!("all/{prefix}/{metric}"), success);
-    add("pool32", before);
-    add("expanded_pool", hit(pool));
-    if !before {
-        add("pool_recovered", hit(pool));
-    }
-    let Some(old) = &p.previous_ranked else {
+    let Some((ranked, size)) = p.span_ranked.as_ref().zip(p.span_size) else {
         return;
     };
+    let before = hit(&pool[..size.min(pool.len())]);
+    add("span_pool", before);
+    add("expanded_pool", hit(pool));
+    add("span_top5", hit(ranked));
     let outcome = if !before {
         "missing"
-    } else if !hit(old) {
+    } else if !hit(ranked) {
         "below_five"
     } else {
         "in_five"
     };
     add(&format!("{outcome}/now_top5"), top5);
-    if outcome != "in_five" {
-        add(
-            &format!("{outcome}/previous_first_five"),
-            hit(&original[..original.len().min(5)]),
-        );
-        if let Some(seed) = original.first() {
-            let adjacent = row.answers.iter().all(|answer| {
-                let mut mismatch = false;
-                seed.chars().zip(answer.chars()).any(|(a, b)| {
-                    let different = a != b && is_hanzi(a) && is_hanzi(b);
-                    let consecutive = mismatch && different;
-                    mismatch = different;
-                    consecutive
-                })
-            });
-            add(&format!("{outcome}/adjacent"), adjacent);
-        }
+    if !before {
+        add("pool_recovered", hit(pool));
+    }
+    if before && !hit(ranked) && p.previous_ranked.as_ref().is_some_and(|old| hit(old)) {
+        add("regressed/now_top5", top5);
+    }
+    if !hit(ranked) {
+        add(&format!("{outcome}/in_original"), hit(original));
     }
 }
 
@@ -657,12 +648,12 @@ fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Writ
         ensure!(args.next().is_none(), "Unexpected benchmark argument");
         predict(
             &rows,
-            &std::fs::read_to_string(path)?,
+            &std::fs::read_to_string(&path)?,
             &std::fs::read_to_string(counts)?,
             training.as_deref(),
         )?
     } else {
-        std::fs::read_to_string(path)?
+        std::fs::read_to_string(&path)?
     };
     let mut results = score(&rows, &predictions)?;
     if sample {
@@ -680,6 +671,7 @@ fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Writ
         return Ok(());
     }
     if counts_path.is_some()
+        && path != std::path::Path::new("--onnx")
         && let Some(&counts) = results.get("all/unique/top1")
     {
         warn_if_unreachable(counts, std::io::stderr())?;
@@ -702,13 +694,16 @@ mod tests {
         let mut prediction: super::Prediction = serde_json::from_str(
             r#"{"source":"sample/0","reading":[],"ranked":["喝杯"],"original":["河北"],"pool":["河北","喝杯"],"previous_ranked":["河北"]}"#,
         )?;
+        prediction.span_size = Some(1);
+        prediction.span_ranked = Some(vec!["河北".to_owned()]);
         super::record_search(&mut report, &rows[0], &prediction, true);
-        prediction.original.clone_from(&prediction.pool);
-        super::record_search(&mut report, &rows[0], &prediction, true);
+        prediction.span_size = Some(2);
         prediction.previous_ranked = Some(vec!["喝杯".to_owned()]);
+        super::record_search(&mut report, &rows[0], &prediction, true);
+        prediction.span_ranked = Some(vec!["喝杯".to_owned()]);
         super::record_search(&mut report, &rows[0], &prediction, false);
         assert_that!(report["all/unique/pool_recovered"], eq([1, 1]));
-        assert_that!(report["all/unique/missing/adjacent"], eq([1, 1]));
+        assert_that!(report["all/unique/regressed/now_top5"], eq([1, 1]));
         assert_that!(report["all/unique/below_five/now_top5"], eq([1, 1]));
         assert_that!(report["all/unique/in_five/now_top5"], eq([0, 1]));
         Ok(())

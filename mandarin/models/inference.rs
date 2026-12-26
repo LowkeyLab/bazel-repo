@@ -1,3 +1,6 @@
+#[path = "beam.rs"]
+mod beam;
+
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
 
@@ -344,14 +347,13 @@ pub fn predict(
             Ok(())
         },
     )?;
-    let mut pools = candidate_pools(rows, dictionary, &vocab, context.as_mut())?;
     let inputs = rows.iter().map(|r| r.pinyin.as_str()).collect::<Vec<_>>();
-    refine(
-        &mut pools,
+    let pools = candidate_pools(
         &inputs,
         dictionary,
-        reverse.as_mut().unwrap_or(&mut forward),
         &vocab,
+        context.as_mut(),
+        reverse.as_mut().unwrap_or(&mut forward),
     )?;
     ranked_outputs(rows, &vocab, &pools, previous, &readings, &fallback)
 }
@@ -362,6 +364,9 @@ impl Search {
         let previous = self.single.len();
         merge_candidates(&mut self.single, &self.pair);
         Pool {
+            span_size: 0,
+            span_ranked: Vec::new(),
+            beams: Vec::new(),
             candidates: self.single,
             previous,
             pair: self.pair,
@@ -371,6 +376,9 @@ impl Search {
 }
 
 struct Pool {
+    span_size: usize,
+    span_ranked: Vec<String>,
+    beams: Vec<Vec<String>>,
     scores: Vec<f32>,
     candidates: Vec<String>,
     previous: usize,
@@ -404,6 +412,9 @@ impl Pool {
                 (text, value)
             })
             .collect::<Vec<_>>();
+        if !self.beams.is_empty() {
+            return beam::select(self, order);
+        }
         order.sort_by(|a, b| b.1.total_cmp(&a.1));
         order.into_iter().take(5).map(|(text, _)| text).collect()
     }
@@ -414,25 +425,26 @@ fn rank_cost(index: usize) -> f64 {
 }
 
 fn candidate_pools(
-    rows: &[Reference],
+    inputs: &[&str],
     dictionary: &mandarin::Dictionary,
     vocab: &HashMap<String, i64>,
     mut context: Option<&mut Session>,
+    ranker: &mut Session,
 ) -> Result<Vec<Pool>> {
     let mut pools = Vec::new();
-    for chunk in rows.chunks(128) {
-        let inputs = chunk
-            .iter()
-            .map(|row| row.pinyin.as_str())
-            .collect::<Vec<_>>();
+    for chunk in inputs.chunks(128) {
         let searches = if let Some(session) = context.as_deref_mut() {
-            contextual(dictionary, session, vocab, &inputs)?
+            contextual(dictionary, session, vocab, chunk)?
         } else {
             inputs.iter().map(|_| Search::default()).collect()
         };
-        for (search, text) in searches.into_iter().zip(inputs) {
+        for (search, text) in searches.into_iter().zip(chunk) {
             pools.push(search.finish(&dictionary.reverse_candidates(text)));
         }
+    }
+    refine(&mut pools, inputs, dictionary, ranker, vocab)?;
+    if let Some(session) = context {
+        beam::expand(&mut pools, inputs, dictionary, session, ranker, vocab)?;
     }
     Ok(pools)
 }
@@ -521,7 +533,9 @@ fn ranked_outputs(
             &serde_json::json!({
                 "source":row.source,"reading":readings[i],"masked":fallback[i],"ranked":ranked,
                 "pool":contextual.then_some(&pool.candidates), "original":contextual.then_some(pool.previous()),
-                "previous_ranked":old
+                "previous_ranked":old,
+                "span_size":contextual.then_some(pool.span_size),
+                "span_ranked":contextual.then_some(&pool.span_ranked)
             }),
         )?;
         output.push(b'\n');
@@ -564,32 +578,28 @@ impl Runner {
         reverse: bool,
     ) -> Result<Vec<u8>> {
         if reverse {
-            let search = if let Some(context) = &self.context {
-                let mut session = context
-                    .lock()
-                    .map_err(|_| anyhow::anyhow!("Context session failed"))?;
-                let pools = contextual(dictionary, &mut session, &self.vocab, &[text]);
-                drop(session);
-                pools?.pop().context("Missing candidates")?
-            } else {
-                Search::default()
-            };
-            let mut pool = search.finish(&dictionary.reverse_candidates(text));
+            let mut context = self
+                .context
+                .as_ref()
+                .map(|m| m.lock())
+                .transpose()
+                .map_err(|_| anyhow::anyhow!("Context session failed"))?;
             let mut session = self
                 .reverse
                 .as_ref()
                 .unwrap_or(&self.forward)
                 .lock()
                 .map_err(|_| anyhow::anyhow!("Rank session failed"))?;
-            let result = refine(
-                std::slice::from_mut(&mut pool),
+            let results = candidate_pools(
                 &[text],
                 dictionary,
-                &mut session,
                 &self.vocab,
+                context.as_deref_mut(),
+                &mut session,
             );
             drop(session);
-            result?;
+            drop(context);
+            let pool = results?.pop().context("Missing reverse results")?;
             let ranked = pool.rank();
             let best = ranked.first().context("No reverse candidate")?;
             return Ok(serde_json::to_vec(best)?);
@@ -704,6 +714,29 @@ impl Runner {
 #[cfg(test)]
 mod tests {
     use googletest::prelude::{assert_that, eq};
+
+    #[test]
+    fn keeps_an_agreed_phrase_when_noisy_edits_score_higher() {
+        // Reduced validation case with rounded sentence logits.
+        let candidates = [
+            "我心灵了。",
+            "我心零了。",
+            "我心领了。",
+            "我心凌了。",
+            "我信灵了。",
+            "我锌灵了。",
+        ]
+        .map(str::to_owned);
+        let mut pool = super::Search {
+            single: candidates.to_vec(),
+            pair: candidates[..4].to_vec(),
+        }
+        .finish(&[]);
+        pool.scores = vec![-10.73, -15.64, -26.66, -15.68, -4.82, -10.93];
+        pool.span_ranked = pool.rank().into_iter().cloned().collect();
+        pool.beams = vec![candidates[..4].to_vec(); 3];
+        assert_that!(pool.rank().contains(&&candidates[2]), eq(true));
+    }
 
     #[test]
     fn promotes_a_coherent_phrase_beyond_the_first_five() {
