@@ -348,6 +348,9 @@ pub(super) fn select<'a>(
         *value += 2.0_f64.mul_add(support, -0.5 * cost);
     }
     order.sort_by(|a, b| b.1.total_cmp(&a.1));
+    if pool.mix_size > 0 {
+        return super::mix::finalize(pool, &order);
+    }
     if pool.wide_size > 0
         && let Some(dictionary) = dictionary
     {
@@ -398,7 +401,7 @@ pub(super) fn select<'a>(
     selected
 }
 
-fn votes(pool: &Pool, text: &str) -> usize {
+pub(super) fn votes(pool: &Pool, text: &str) -> usize {
     pool.beams
         .iter()
         .filter(|list| list.iter().take(WIDTH).any(|s| s == text))
@@ -453,10 +456,159 @@ fn protect<'a>(
         selected[slot] = text;
     }
 }
+
+// Predict from the final hypotheses without conditioning each edit on
+// earlier pruning. A character need not have appeared in any old path.
+fn independent(
+    seed: &str,
+    locations: &[Position],
+    predictions: &[Vec<(char, f64)>],
+    width: usize,
+) -> Result<Vec<String>> {
+    let mut paths = vec![(seed.to_owned(), 0.0)];
+    for (position, choices) in locations.iter().zip(predictions) {
+        let mut next = Vec::new();
+        for (path, score) in paths {
+            let (start, old) = path
+                .char_indices()
+                .nth(position.offset)
+                .context("Missing masked position")?;
+            for &(c, value) in choices {
+                let total = score + value;
+                let index = next.partition_point(|(_, s)| *s >= total);
+                if index >= width {
+                    break;
+                }
+                let mut text = path.clone();
+                text.replace_range(start..start + old.len_utf8(), c.encode_utf8(&mut [0; 4]));
+                next.insert(index, (text, total));
+                next.truncate(width);
+            }
+        }
+        paths = next;
+    }
+    Ok(paths.into_iter().map(|(text, _)| text).collect())
+}
+
+fn predict_edits(
+    pools: &mut [Pool],
+    locations: &[Vec<Position>],
+    session: &mut Session,
+    vocab: &HashMap<String, i64>,
+) -> Result<()> {
+    let mut tasks = Vec::new();
+    let mut masks = Vec::new();
+    let mut texts = Vec::new();
+    let mut seeds = Vec::new();
+    for (row, (pool, positions)) in pools.iter().zip(locations).enumerate() {
+        let best = pool.mix_ranked.first().context("Missing winner")?;
+        let leader = pool
+            .scores
+            .iter()
+            .enumerate()
+            .max_by(|a, b| a.1.total_cmp(b.1))
+            .context("Missing scores")?;
+        let other = &pool.candidates[leader.0];
+        let width = if *leader.1 < 0.0 { 96 } else { 16 };
+        for seed in std::iter::once(best).chain((other != best && *leader.1 < 0.0).then_some(other))
+        {
+            seeds.push((row, seed.clone(), width, tasks.len()));
+            for position in positions {
+                tasks.push(position);
+                masks.push((position.offset, 1));
+                texts.push(seed.as_str());
+            }
+        }
+    }
+    let mut predictions = vec![Vec::new(); tasks.len()];
+    batches(
+        session,
+        vocab,
+        &texts,
+        "context",
+        Some(&masks),
+        |i, logits| {
+            ensure!(logits.len() == 2 * vocab.len(), "Unexpected mask width");
+            let choices = &mut predictions[i];
+            for &(c, id) in &tasks[i].choices {
+                ensure!(logits[id].is_finite(), "Invalid masked score");
+                choices.push((c, f64::from(logits[id])));
+            }
+            choices.sort_by(|a, b| b.1.total_cmp(&a.1));
+            Ok(())
+        },
+    )?;
+    for (row, seed, width, start) in seeds {
+        let additions = independent(&seed, &locations[row], &predictions[start..], width)?;
+        merge_candidates(&mut pools[row].candidates, &additions);
+    }
+    Ok(())
+}
+
+pub(super) fn complete(
+    pools: &mut [Pool],
+    inputs: &[&str],
+    dictionary: &mandarin::Dictionary,
+    session: &mut Session,
+    ranker: &mut Session,
+    vocab: &HashMap<String, i64>,
+) -> Result<()> {
+    for (i, (group, chunk)) in pools.chunks_mut(256).zip(inputs.chunks(256)).enumerate() {
+        for pool in &mut *group {
+            pool.mix_ranked = pool
+                .rank_with(Some(dictionary))
+                .into_iter()
+                .cloned()
+                .collect();
+            pool.mix_size = pool.candidates.len();
+        }
+        let locations = chunk
+            .iter()
+            .map(|text| positions(dictionary, vocab, text))
+            .collect::<Result<Vec<_>>>()?;
+        predict_edits(group, &locations, session, vocab)?;
+        let texts = group
+            .iter()
+            .flat_map(|p| &p.candidates[p.mix_size..])
+            .map(String::as_str)
+            .collect::<Vec<_>>();
+        let mut scores = sentence_scores(ranker, vocab, &texts)?.into_iter();
+        for pool in group {
+            pool.scores
+                .extend(scores.by_ref().take(pool.candidates.len() - pool.mix_size));
+        }
+        if inputs.len() > 256 {
+            use std::io::Write;
+            writeln!(
+                std::io::stderr(),
+                "Masked {} of {} inputs",
+                ((i + 1) * 256).min(inputs.len()),
+                inputs.len()
+            )?;
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::{HashMap, Position, Result, extend, positions};
     use googletest::prelude::{assert_that, eq};
+
+    #[test]
+    fn independent_masks_can_replace_both_sides_of_copied_text() -> Result<()> {
+        let locations = [0, 3].map(|offset| Position {
+            offset,
+            choices: Vec::new(),
+        });
+        let logits = [
+            vec![('喝', 1.0), ('河', 0.0)],
+            vec![('杯', 2.0), ('北', 0.0)],
+        ];
+        let paths = super::independent("河AI北", &locations, &logits, 2)?;
+        assert_that!(paths, eq(vec!["喝AI杯".to_owned(), "河AI杯".to_owned()]));
+        Ok(())
+    }
 
     #[test]
     fn recombines_only_at_shared_characters() {

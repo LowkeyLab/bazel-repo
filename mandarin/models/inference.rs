@@ -368,6 +368,8 @@ impl Search {
         let previous = self.single.len();
         merge_candidates(&mut self.single, &self.pair);
         Pool {
+            mix_size: 0,
+            mix_ranked: Vec::new(),
             wide_size: 0,
             wide_ranked: Vec::new(),
             beam_size: 0,
@@ -384,6 +386,8 @@ impl Search {
 }
 
 struct Pool {
+    mix_size: usize,
+    mix_ranked: Vec<String>,
     wide_size: usize,
     wide_ranked: Vec<String>,
     beam_size: usize,
@@ -462,6 +466,7 @@ fn candidate_pools(
         beam::expand(&mut pools, inputs, dictionary, session, ranker, vocab)?;
         beam::revisit(&mut pools, inputs, dictionary, session, ranker, vocab)?;
         mix::expand(&mut pools, inputs, dictionary, ranker, vocab)?;
+        beam::complete(&mut pools, inputs, dictionary, session, ranker, vocab)?;
     }
     Ok(pools)
 }
@@ -549,13 +554,22 @@ fn ranked_outputs(
         serde_json::to_writer(
             &mut output,
             &serde_json::json!({
-                           "source":row.source,"reading":readings[i],"masked":fallback[i],"ranked":ranked,
-                           "pool":contextual.then_some(&pool.candidates), "original":contextual.then_some(pool.previous()),
-                           "previous_ranked":old,
-                           "wide_size":contextual.then_some(pool.wide_size),"wide_ranked":contextual.then_some(&pool.wide_ranked),
-            "beam_size":contextual.then_some(pool.beam_size),"beam_ranked":contextual.then_some(&pool.beam_ranked),"span_size":contextual.then_some(pool.span_size),
-                           "span_ranked":contextual.then_some(&pool.span_ranked)
-                       }),
+                "source":row.source,
+                "reading":readings[i],
+                "masked":fallback[i],
+                "ranked":ranked,
+                "pool":contextual.then_some(&pool.candidates),
+                "original":contextual.then_some(pool.previous()),
+                "previous_ranked":old,
+                "mix_size":contextual.then_some(pool.mix_size),
+                "mix_ranked":contextual.then_some(&pool.mix_ranked),
+                "wide_size":contextual.then_some(pool.wide_size),
+                "wide_ranked":contextual.then_some(&pool.wide_ranked),
+                "beam_size":contextual.then_some(pool.beam_size),
+                "beam_ranked":contextual.then_some(&pool.beam_ranked),
+                "span_size":contextual.then_some(pool.span_size),
+                "span_ranked":contextual.then_some(&pool.span_ranked)
+            }),
         )?;
         output.push(b'\n');
     }

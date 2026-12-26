@@ -159,6 +159,8 @@ struct Prediction {
     span_size: Option<usize>,
     beam_size: Option<usize>,
     wide_size: Option<usize>,
+    mix_size: Option<usize>,
+    mix_ranked: Option<Vec<String>>,
     wide_ranked: Option<Vec<String>>,
     beam_ranked: Option<Vec<String>>,
     masked: Option<Vec<String>>,
@@ -230,6 +232,22 @@ fn record_search(report: &mut Report, row: &Reference, p: &Prediction, top5: boo
         let retained = hit(beam);
         if let Some((prior, count)) = p.wide_ranked.as_ref().zip(p.wide_size) {
             let found = hit(&pool[..count.min(pool.len())]);
+            if let Some((mixed, n)) = p.mix_ranked.as_ref().zip(p.mix_size) {
+                let present = hit(&pool[..n.min(pool.len())]);
+                add("mix_pool", present);
+                add("mix_top5", hit(mixed));
+                if !present {
+                    add("mask_recovered", hit(pool));
+                    add("mask_missing/top5", top5);
+                } else if !hit(mixed) {
+                    add("mask_low/top5", top5);
+                    if hit(prior) {
+                        add("mask_regressed/top5", top5);
+                    }
+                } else {
+                    add("mask_retained/top5", top5);
+                }
+            }
             add("wide_pool", found);
             add("wide_top5", hit(prior));
             if !found {

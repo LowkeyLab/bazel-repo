@@ -382,6 +382,70 @@ as p95 and counts all completed requests for throughput. Other work ran
 on the same host during these measurements. Use the results for diagnosis
 only. The Railway latency target requires a separate run on Railway.
 
+## Independent masks and late swaps
+
+### Diagnosis
+
+Replaying the [combined evidence report](evaluation/mix/bert-separate-fp32.json)
+at `3cfe7c8f` reproduced the 59 missing answers and 65 low-ranked
+answers among 8,011 inputs with one reference.
+
+- For 26 missing answers, at least one required character never appeared
+  at its position. The other 33 had all required characters available,
+  but the search failed to combine them into the reference sentence.
+- The classifier alone placed 43 of the 65 below fifth. The other 22
+  lost places when the ranker applied search evidence and selected
+  alternatives. Fourteen of the 65 were still in the first five by
+  combined score before the final selection.
+- Both previous regressions ranked first by classifier score and fifth
+  by combined score. Each had support from one directional search.
+  A late swap replaced each with a candidate supported by two searches.
+
+### Changes and tradeoffs
+
+The [comparison command](#run-the-comparison) now masks each position
+independently in the previous winner. When all classifier scores are
+negative, it also tries the classifier's first choice if that differs.
+The search considers dictionary homophones in the model vocabulary,
+even if no previous sentence contained them. It keeps 16 combinations
+per seed, or 96 when all scores are negative.
+
+The first ranking attempt restored both regressions but lost four
+other top-five hits and one first-place match on the frozen set.
+The revised rule keeps the previous first choice. It reverses a late
+swap when the displaced classifier winner was in the wider search's
+first five and remains in the first five by combined score. A new
+candidate needs a positive leading classifier score and a combined
+rank of fifth or better to challenge a weak alternative.
+
+The [validation report](evaluation/mask/validation.json) retained all
+184 previous top-five matches and 172 first-place matches out of 185.
+A clean run reproduced the replay report byte for byte.
+
+### Frozen results with independent masks
+
+The [frozen report](evaluation/mask/bert-separate-fp32.json) uses separate
+FP32 Chinese BERT models. The run scored 200,626 new candidates across
+10,000 inputs. All previous candidates and scores matched the saved
+search exactly. The table covers inputs with one reference.
+
+| Metric            | Combined evidence | Independent masks | Accuracy |
+| ----------------- | ----------------: | ----------------: | -------: |
+| Reference in pool |             7,952 |             7,957 |   99.33% |
+| First place       |             7,556 |             7,556 |   94.32% |
+| First five        |             7,887 |             7,889 |   98.48% |
+
+The search recovered one answer missing a character and four missing
+a combination. All five ranked below fifth. The ranking change restored
+both regressions and retained all previous top-five hits. That leaves
+54 missing answers and 68 below fifth, including 63 earlier misses.
+
+Only the ranking change improved top-five accuracy. The additional
+search increases computation, and earlier timings exclude it. The
+ranking revision followed a frozen run, so use a fresh evaluation set
+to estimate gains on unseen inputs. Both reverse targets
+passed. Forward tone and ambiguous reading checks still block release.
+
 ## Combining evidence across reverse candidates
 
 ### Where answers were lost
