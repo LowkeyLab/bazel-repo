@@ -266,7 +266,7 @@ git_override(
 bazel_dep(name = "rules_go")
 git_override(
     module_name = "rules_go",
-    commit = "052a478ea480bb07d5767fa2d58dc479accca2f6",
+    commit = "dcedf932fdc9f6fd42e3d0db13e193bcec2144e6",
     patch_strip = 1,
     patches = ["//tools/go:required_coverage.patch"],
     remote = "https://github.com/bazel-contrib/rules_go.git",
