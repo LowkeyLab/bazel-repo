@@ -4626,7 +4626,7 @@
         {
           "importpath": "github.com/jackc/pgx/v5",
           "sha256": "2d977124eaf135357d9a1126940d289f9c51246e83415a6e2b3949ab69062aea",
-          "version": "v5.14.0"
+          "version": "v5.14.1"
         },
         {
           "importpath": "github.com/stretchr/testify",
