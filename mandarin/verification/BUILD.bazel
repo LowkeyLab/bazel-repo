@@ -61,6 +61,7 @@ py_test(
         "//mandarin:training/r1.txt",
         "//mandarin:training/r2.txt",
         "//mandarin:training/report.json",
+        "//mandarin:training/reverse-extra.jsonl",
         "//mandarin:training/sessions.txt",
         "//mandarin:training/source.txt",
         "//mandarin:training/train.jsonl",

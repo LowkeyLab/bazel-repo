@@ -257,7 +257,7 @@ def contrasts(rows):
     for row in sorted(rows, key=lambda r: len(r["hanzi"])):
         text = row["hanzi"]
         group = [text]
-        if row["negative"] not in accepted:
+        if row.get("negative") and row["negative"] not in accepted:
             group.append(row["negative"])
         edits = []
         for i, (c, sound) in enumerate(zip(text, row["readings"][0], strict=True)):
@@ -275,7 +275,23 @@ def contrasts(rows):
             yield group
 
 
-def train_list(root):
+def reverse_positives(rows):
+    """Use every agreed reconstruction, without assigning it a tone label."""
+    for row in rows:
+        if len(set(row["sessions"])) != 4 or row["hanzi"] not in row["answers"]:
+            raise ValueError("Missing independent reviews")
+        for text in row["answers"]:
+            if len(text) != len(row["hanzi"]):
+                raise ValueError("Unaligned alternative")
+            # The ranker only needs the unmarked syllable. Alternative
+            # characters can have different tones from the source.
+            item = {**row, "hanzi": text}
+            if text != row["hanzi"]:
+                item.pop("negative", None)
+            yield item
+
+
+def train_list(root, expanded=False):
     torch.manual_seed(3863)
     torch.set_num_threads(6)
     checkpoint = root / "macbert"
@@ -283,6 +299,15 @@ def train_list(root):
         json.loads(line)
         for line in Path("mandarin/training/train-v2.jsonl").read_text().splitlines()
     ]
+    if expanded:
+        rows.extend(
+            json.loads(line)
+            for line in Path("mandarin/training/reverse-extra.jsonl")
+            .read_text()
+            .splitlines()
+        )
+        rows = list(reverse_positives(rows))
+        print("Verified reverse positives", len(rows))
     if not all(r["split"] == "train" and r["status"] == "AI-verified" for r in rows):
         raise ValueError("Expected verified training data")
     tokens = (checkpoint / "vocab.txt").read_text().removesuffix("\n").split("\n")
@@ -343,12 +368,12 @@ def train_list(root):
             opt.step()
             total += loss.item()
         print("Listwise epoch", epoch + 1, total / len(batches))
-    export(model, *batches[0][:2], checkpoint / "list")
+    export(model, *batches[0][:2], checkpoint / ("expanded" if expanded else "list"))
 
 
 if __name__ == "__main__":
-    if sys.argv[2] == "--list":
-        train_list(Path(sys.argv[1]))
+    if sys.argv[2] in ("--list", "--expanded"):
+        train_list(Path(sys.argv[1]), sys.argv[2] == "--expanded")
     elif sys.argv[2] == "--context":
         torch.set_num_threads(6)
         directory = Path(sys.argv[1]) / "bert"

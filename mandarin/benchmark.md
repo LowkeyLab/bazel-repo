@@ -382,6 +382,87 @@ as p95 and counts all completed requests for throughput. Other work ran
 on the same host during these measurements. Use the results for diagnosis
 only. The Railway latency target requires a separate run on Railway.
 
+## More training data for reverse conversion
+
+### Where the previous search lost answers
+
+The [previous run](evaluation/review/bert-listwise-fp32.json) found
+7,900 of 8,011 unique answers in the first five. A replay separated
+coverage failures from selection failures.
+
+- Of 45 missing answers, 15 lacked a character at the required position.
+  Another 16 lacked an adjacent pair. The remaining 14 had every pair
+  somewhere in the pool, but no candidate joined them all. Only 24
+  were one edit away from any candidate.
+- Of 66 answers outside the first five, three missed the shortlist.
+  MacBERT ranked 42 below fifth. Selection rules excluded the other
+  21 despite a top-five score, including eight first choices.
+- Two of those 66 had previously succeeded. A close score triggered a
+  swap in both cases. One displaced candidate had support from two
+  search directions. Chinese BERT ranked the other first.
+
+### Training and selection
+
+Four independent reviews per sentence accepted 1,319 of 1,920 unused
+[`Tatoeba` sentences](#candidate-sources). The verifier rejected 285
+source mismatches, 261 disagreements, 54 uncertain cases, and one
+dictionary conflict. Another 29 verified sentences came from earlier
+reviews. The [additional records](training/reverse-extra.jsonl) retain
+attribution and review identifiers. The pipeline screened for exact and near
+duplicates against existing training, validation, and evaluation data.
+
+The 2,266 source sentences provided 3,124 positive examples including
+agreed alternatives. MacBERT trained for four epochs with 21,864
+negative examples. Alternative answers supply reverse training data
+only. They can differ in tone from the original.
+
+The new encoder scores candidates from earlier searches. When the
+highest score falls below 3, the search combines character support,
+dictionary homophones, and adjacent pair frequencies across the
+sentence. It keeps up to 256 paths. If all scores remain negative,
+the search tries the leading dictionary homophone at one position
+at a time across the pool. It scores up to 768 additional sentences.
+The selector protects the first
+choice and tries to restore candidates with independent support after
+a close swap when the highest score is nonnegative. A new challenger must beat the runner-up by at least
+0.75 and the highest-scoring selected answer by at least 1.
+
+Follow the [previous training steps](#reproduce-the-run) to prepare
+both encoders. Train the additional ranker and check the exports.
+
+```sh
+nix develop --command bazel run //mandarin:train -- "$d" --expanded
+manifest="$m/models/SHA256SUMS-expanded"
+(cd "$d" && sha256sum -c "$manifest")
+```
+
+Repeat the previous benchmark command with `bert expanded fp32`
+in place of `bert listwise fp32`. The frozen run reused cached scores
+and candidates from unchanged stages. The validation run checked
+the complete pipeline.
+
+### Results with more training data
+
+The [frozen run](evaluation/expanded/bert-expanded-fp32.json) kept
+all 7,900 previous top-five hits. It recovered six of the 66
+low-ranked answers, including both regressions. The dictionary
+fallback added four missing answers to the pool. All four ranked
+below fifth, leaving 41 missing and 64 below fifth.
+
+| Unique answers | Previous | Expanded |
+| -------------- | -------: | -------: |
+| In the pool    |    7,966 |    7,970 |
+| First choice   |    7,574 |    7,574 |
+| First five     |    7,900 |    7,906 |
+
+The 1,989 inputs with multiple answers retained 1,960 top-five hits.
+On [validation](evaluation/expanded/validation.json), 174 of 185
+unique answers ranked first and all 185 appeared in the first five.
+Repeated analysis of the frozen errors informed the search rules.
+These figures measure progress on this benchmark. A fresh sample
+would help estimate accuracy on unseen inputs. Independent AI reviews
+can share biases. This local experiment leaves production unchanged.
+
 ## Second pass for uncertain reverse conversions
 
 ### Why the first pass missed answers

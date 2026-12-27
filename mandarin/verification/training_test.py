@@ -192,3 +192,36 @@ def test_rebuild_expanded_corpus(tmp_path: Path) -> None:
             keys = signatures({**row, "answers": [*row["answers"], row["negative"]]})
             assert not blocked.intersection(keys)
             blocked.update(keys)
+
+
+def test_extra_reverse_examples_are_verified_and_disjoint() -> None:
+    root = Path(__file__).parent.parent
+    blocked = set()
+    sources = set()
+    for name in (
+        "evaluation/v1/references.jsonl",
+        "training/train-v2.jsonl",
+        "training/validation-v2.jsonl",
+    ):
+        for line in (root / name).read_text().splitlines():
+            row = json.loads(line)
+            sources.add(row.get("source"))
+            blocked.update(
+                signatures(
+                    {**row, "answers": [*row["answers"], row.get("negative", "")]}
+                )
+            )
+    extra = (root / "training/reverse-extra.jsonl").read_text().splitlines()
+    assert extra
+    for line in extra:
+        row = json.loads(line)
+        assert row["split"] == "train" and row["status"] == "AI-verified"
+        assert len(row["sessions"]) == len(set(row["sessions"])) == 4
+        assert all(row["sessions"])
+        assert row["hanzi"] in row["answers"]
+        assert all(len(a) == len(row["hanzi"]) for a in row["answers"])
+        assert row["source"] not in sources
+        sources.add(row["source"])
+        keys = signatures(row)
+        assert not keys.intersection(blocked)
+        blocked.update(keys)

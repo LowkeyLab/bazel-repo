@@ -1,5 +1,7 @@
 #[path = "beam.rs"]
 mod beam;
+#[path = "expanded.rs"]
+mod expanded;
 #[path = "list.rs"]
 mod list;
 #[path = "mix.rs"]
@@ -273,6 +275,40 @@ fn merge_candidates(pool: &mut Vec<String>, original: &[String]) {
     }
 }
 
+fn reverse_encoders(
+    root: &Path,
+    dir: &Path,
+    layout: &str,
+    use_context: bool,
+    warm: bool,
+) -> Result<(Option<Session>, Option<Session>)> {
+    let listwise = if matches!(layout, "listwise" | "expanded") {
+        ensure!(use_context, "Listwise ranking requires --context");
+        let mac = root.join("macbert");
+        ensure!(
+            std::fs::read(mac.join("vocab.txt"))? == std::fs::read(dir.join("vocab.txt"))?,
+            "Different vocabularies"
+        );
+        Some(
+            Session::builder()?
+                .with_intra_threads(if warm { 2 } else { 8 })?
+                .commit_from_file(mac.join("list-fp32.onnx"))?,
+        )
+    } else {
+        None
+    };
+    let extra = if layout == "expanded" {
+        Some(
+            Session::builder()?
+                .with_intra_threads(if warm { 2 } else { 8 })?
+                .commit_from_file(root.join("macbert/expanded-fp32.onnx"))?,
+        )
+    } else {
+        None
+    };
+    Ok((listwise, extra))
+}
+
 pub fn predict(
     rows: &[Reference],
     dictionary: &mandarin::Dictionary,
@@ -308,8 +344,8 @@ pub fn predict(
     };
     let (mut forward, mut reverse) = match layout {
         "shared" => (load("shared")?, None),
-        "separate" | "listwise" => (load("reading")?, Some(load("rank")?)),
-        _ => anyhow::bail!("Expected shared, separate, or listwise"),
+        "separate" | "listwise" | "expanded" => (load("reading")?, Some(load("rank")?)),
+        _ => anyhow::bail!("Expected shared, separate, listwise, or expanded"),
     };
     let mut context = if use_context {
         ensure!(
@@ -320,23 +356,10 @@ pub fn predict(
     } else {
         None
     };
-    let mut listwise = if layout == "listwise" {
-        ensure!(use_context, "Listwise ranking requires --context");
-        let mac = root.join("macbert");
-        ensure!(
-            std::fs::read(mac.join("vocab.txt"))? == std::fs::read(dir.join("vocab.txt"))?,
-            "Different vocabularies"
-        );
-        Some(
-            Session::builder()?
-                .with_intra_threads(if warm { 2 } else { 8 })?
-                .commit_from_file(mac.join("list-fp32.onnx"))?,
-        )
-    } else {
-        None
-    };
+    let (mut listwise, mut extra) = reverse_encoders(root, &dir, layout, use_context, warm)?;
     if warm {
         return Runner {
+            extra: extra.map(std::sync::Mutex::new),
             listwise: listwise.map(std::sync::Mutex::new),
             vocab,
             labels,
@@ -376,7 +399,17 @@ pub fn predict(
         reverse.as_mut().unwrap_or(&mut forward),
     )?;
     if let Some(session) = &mut listwise {
-        list::apply(&mut pools, &inputs, dictionary, session, &vocab)?;
+        list::apply(
+            &mut pools,
+            &inputs,
+            dictionary,
+            session,
+            &vocab,
+            extra.is_some(),
+        )?;
+    }
+    if let Some(session) = &mut extra {
+        expanded::apply(&mut pools, &inputs, dictionary, session, &vocab)?;
     }
     ranked_outputs(
         dictionary, rows, &vocab, &pools, previous, &readings, &fallback,
@@ -389,6 +422,9 @@ impl Search {
         let previous = self.single.len();
         merge_candidates(&mut self.single, &self.pair);
         Pool {
+            review_size: 0,
+            shortlist: Vec::new(),
+            expanded: Vec::new(),
             list_size: 0,
             reviewed: Vec::new(),
             mask_size: 0,
@@ -412,6 +448,9 @@ impl Search {
 }
 
 struct Pool {
+    review_size: usize,
+    shortlist: Vec<String>,
+    expanded: Vec<String>,
     list_size: usize,
     reviewed: Vec<String>,
     mask_size: usize,
@@ -462,6 +501,9 @@ impl Pool {
         let scores = self.scores.iter().copied();
         if self.pair.is_empty() {
             return rerank(&self.candidates, scores);
+        }
+        if !self.expanded.is_empty() {
+            return self.expanded.iter().collect();
         }
         if !self.reviewed.is_empty() {
             return self.reviewed.iter().collect();
@@ -600,6 +642,8 @@ fn ranked_outputs(
                 "pool":contextual.then_some(&pool.candidates),
                 "original":contextual.then_some(pool.previous()),
                 "previous_ranked":old,
+                "review_size":(!pool.expanded.is_empty()).then_some(pool.review_size),
+                "review_ranked":(!pool.expanded.is_empty()).then_some(&pool.reviewed),
                 "list_size":(!pool.reviewed.is_empty()).then_some(pool.list_size),
                 "list_ranked":(!pool.reviewed.is_empty()).then_some(&pool.list_ranked),
                 "mask_size":(!pool.list_ranked.is_empty()).then_some(pool.mask_size),
@@ -638,6 +682,7 @@ fn percentiles(mut lengths: Vec<usize>) -> [usize; 3] {
 }
 
 struct Runner {
+    extra: Option<std::sync::Mutex<Session>>,
     listwise: Option<std::sync::Mutex<Session>>,
     vocab: HashMap<String, i64>,
     labels: Vec<String>,
@@ -681,7 +726,20 @@ impl Runner {
                 let mut session = list
                     .lock()
                     .map_err(|_| anyhow::anyhow!("List session failed"))?;
-                list::apply(&mut results, &[text], dictionary, &mut session, &self.vocab)?;
+                list::apply(
+                    &mut results,
+                    &[text],
+                    dictionary,
+                    &mut session,
+                    &self.vocab,
+                    self.extra.is_some(),
+                )?;
+            }
+            if let Some(ref extra) = self.extra {
+                let mut session = extra
+                    .lock()
+                    .map_err(|_| anyhow::anyhow!("Expanded session failed"))?;
+                expanded::apply(&mut results, &[text], dictionary, &mut session, &self.vocab)?;
             }
             let pool = results.pop().context("Missing reverse results")?;
             let ranked = pool.rank_with(Some(dictionary));

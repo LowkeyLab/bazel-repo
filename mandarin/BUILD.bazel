@@ -86,6 +86,7 @@ rust_binary(
     srcs = [
         "benchmark.rs",
         "models/beam.rs",
+        "models/expanded.rs",
         "models/inference.rs",
         "models/list.rs",
         "models/mix.rs",
@@ -167,6 +168,7 @@ sh_binary(
     srcs = ["models/train.sh"],
     data = [
         "models/fit.py",
+        "training/reverse-extra.jsonl",
         "training/train-v2.jsonl",
         ":inventory",
     ],

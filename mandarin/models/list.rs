@@ -340,6 +340,7 @@ fn second_pass(
     dictionary: &mandarin::Dictionary,
     session: &mut Session,
     vocab: &HashMap<String, i64>,
+    expanded: bool,
 ) -> Result<()> {
     let mut added = Vec::new();
     for ((pool, input), (texts, scores)) in chunk.iter_mut().zip(group).zip(&rows) {
@@ -374,6 +375,9 @@ fn second_pass(
         scores.extend(values.by_ref().take(extra.len()));
         texts.extend(extra);
         pool.reviewed = review(pool, texts, scores);
+        if expanded {
+            pool.shortlist = super::expanded::shortlist(pool, texts, scores);
+        }
     }
     Ok(())
 }
@@ -384,6 +388,7 @@ pub(super) fn apply(
     dictionary: &mandarin::Dictionary,
     session: &mut Session,
     vocab: &HashMap<String, i64>,
+    expanded: bool,
 ) -> Result<()> {
     for (i, (chunk, group)) in pools.chunks_mut(256).zip(inputs.chunks(256)).enumerate() {
         for pool in &mut *chunk {
@@ -435,7 +440,7 @@ pub(super) fn apply(
             pool.list_ranked = choose(&list, &row, pool, existing);
             rows.push((list, row));
         }
-        second_pass(chunk, group, rows, dictionary, session, vocab)?;
+        second_pass(chunk, group, rows, dictionary, session, vocab, expanded)?;
         if inputs.len() > 256 {
             use std::io::Write;
             writeln!(

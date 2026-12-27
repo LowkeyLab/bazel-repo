@@ -162,6 +162,8 @@ struct Prediction {
     mix_size: Option<usize>,
     mask_size: Option<usize>,
     list_size: Option<usize>,
+    review_size: Option<usize>,
+    review_ranked: Option<Vec<String>>,
     list_ranked: Option<Vec<String>>,
     mask_ranked: Option<Vec<String>>,
     mix_ranked: Option<Vec<String>>,
@@ -232,6 +234,22 @@ fn record_reranking(
         let present = hit(&pool[..n.min(pool.len())]);
         if let Some((old, count)) = p.list_ranked.as_ref().zip(p.list_size) {
             let covered = hit(&pool[..count.min(pool.len())]);
+            if let Some((prev, n)) = p.review_ranked.as_ref().zip(p.review_size) {
+                let found = hit(&pool[..n.min(pool.len())]);
+                add("review_pool", found);
+                add("review_top5", hit(prev));
+                if !found {
+                    add("expanded_recovered", hit(pool));
+                    add("expanded_missing/top5", top5);
+                } else if !hit(prev) {
+                    add("expanded_low/top5", top5);
+                    if hit(old) {
+                        add("expanded_regressed/top5", top5);
+                    }
+                } else {
+                    add("expanded_retained/top5", top5);
+                }
+            }
             add("list_pool", covered);
             add("list_top5", hit(old));
             if !covered {
