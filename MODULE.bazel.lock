@@ -4600,8 +4600,8 @@
         },
         {
           "importpath": "github.com/gin-contrib/slog",
-          "sha256": "78177ff4fdb7e1257d0a2779fcf1275640f2e3ae3aa7472b2aca678c469c1586",
-          "version": "v1.2.6"
+          "sha256": "9829b2f138142f1bd78a283e113425cc640e75e15f28bb42c4e5b1bcd9d1047c",
+          "version": "v1.2.7"
         },
         {
           "importpath": "github.com/gin-gonic/gin",
