@@ -4595,8 +4595,8 @@
         },
         {
           "importpath": "github.com/gin-contrib/cors",
-          "sha256": "474e19d9ca0a7372b5c0478ca1c7c4252ec1a8b459c7f9e86413840662bacaa4",
-          "version": "v1.7.12"
+          "sha256": "098fab5b066c1ebfdce9cda46c0124b0da7793bd84569e92d982386adf4ebeb7",
+          "version": "v1.7.13"
         },
         {
           "importpath": "github.com/gin-contrib/slog",
