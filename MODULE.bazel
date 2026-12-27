@@ -231,7 +231,7 @@ use_repo(rules_rust_wasm_bindgen, "rules_rust_wasm_bindgen")
 bazel_dep(name = "rules_shell")
 git_override(
     module_name = "rules_shell",
-    commit = "f45c330acecd21cdd6731135facdf1f2368817bd",
+    commit = "eac0473311ef0836cfbf06f0aef120160db1002d",
     remote = "https://github.com/bazel-contrib/rules_shell.git",
 )
 
