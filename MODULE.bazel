@@ -113,7 +113,7 @@ use_repo(java_coverage_tools, "remote_java_tools")
 
 git_override(
     module_name = "rules_java",
-    commit = "fca9c3dcf44b41ac5d58e74b531b6931b99bddaf",
+    commit = "597870194c9530c4acea9de925abbf31b2df2e9a",
     remote = "https://github.com/bazelbuild/rules_java.git",
 )
 
