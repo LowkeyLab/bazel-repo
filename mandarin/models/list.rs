@@ -1,8 +1,10 @@
 //! Rerank competing hypotheses using the independent listwise encoder.
-use super::{Pool, beam, merge_candidates, sentence_scores};
+use std::collections::HashMap;
+
 use anyhow::{Context, Result};
 use ort::session::Session;
-use std::collections::HashMap;
+
+use super::{Pool, beam, merge_candidates, sentence_scores};
 
 fn shortlist(pool: &Pool) -> Vec<String> {
     let mut texts = pool.mask_ranked.clone();
@@ -442,13 +444,11 @@ pub(super) fn apply(
         }
         second_pass(chunk, group, rows, dictionary, session, vocab, expanded)?;
         if inputs.len() > 256 {
-            use std::io::Write;
-            writeln!(
-                std::io::stderr(),
-                "Reranked {} of {} inputs",
-                ((i + 1) * 256).min(inputs.len()),
-                inputs.len()
-            )?;
+            tracing::info!(
+                completed = ((i + 1) * 256).min(inputs.len()),
+                total = inputs.len(),
+                "Reranked reverse inputs"
+            );
         }
     }
     Ok(())

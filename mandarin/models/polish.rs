@@ -1,8 +1,10 @@
 //! Score single substitutions across the complete pool, then verify finalists.
-use super::{Pool, batches, beam, cloze, is_hanzi, merge_candidates};
+use std::collections::{BTreeMap, HashMap, HashSet};
+
 use anyhow::{Context, Result};
 use ort::session::Session;
-use std::collections::{BTreeMap, HashMap, HashSet};
+
+use super::{Pool, batches, beam, cloze, is_hanzi, merge_candidates};
 
 type Column = BTreeMap<char, f64>;
 type Vocab = HashMap<String, i64>;

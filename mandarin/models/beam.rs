@@ -214,12 +214,11 @@ pub(super) fn expand(
                 .extend(scores.by_ref().take(pool.candidates.len() - pool.span_size));
         }
         if inputs.len() > 256 {
-            use std::io::Write;
-            writeln!(
-                std::io::stderr(),
-                "Scored {count} of {} reverse inputs",
-                inputs.len()
-            )?;
+            tracing::info!(
+                completed = count,
+                total = inputs.len(),
+                "Scored reverse inputs"
+            );
         }
     }
     Ok(())
@@ -314,13 +313,11 @@ pub(super) fn revisit(
                 .extend(scores.by_ref().take(pool.candidates.len() - pool.beam_size));
         }
         if inputs.len() > 256 {
-            use std::io::Write;
-            writeln!(
-                std::io::stderr(),
-                "Revisited {} of {} reverse inputs",
-                ((index + 1) * 256).min(inputs.len()),
-                inputs.len()
-            )?;
+            tracing::info!(
+                completed = ((index + 1) * 256).min(inputs.len()),
+                total = inputs.len(),
+                "Revisited reverse inputs"
+            );
         }
     }
     Ok(())
@@ -587,13 +584,11 @@ pub(super) fn complete(
                 .extend(scores.by_ref().take(pool.candidates.len() - pool.mix_size));
         }
         if inputs.len() > 256 {
-            use std::io::Write;
-            writeln!(
-                std::io::stderr(),
-                "Masked {} of {} inputs",
-                ((i + 1) * 256).min(inputs.len()),
-                inputs.len()
-            )?;
+            tracing::info!(
+                completed = ((i + 1) * 256).min(inputs.len()),
+                total = inputs.len(),
+                "Masked reverse inputs"
+            );
         }
     }
     Ok(())

@@ -36,7 +36,11 @@ ts_project(
 
 rust_binary(
     name = "server",
-    srcs = ["main.rs"],
+    srcs = [
+        "forward.rs",
+        "main.rs",
+        "models/reading.rs",
+    ],
     compile_data = [
         "data/LICENSE",
         "training/train.jsonl",  # keep
@@ -45,13 +49,16 @@ rust_binary(
         "index.html",
         ":dist/conversion.js",
     ],
+    crate_root = "main.rs",
     edition = "2024",
     rustc_env = {"READER_JS": "$(execpath :dist/conversion.js)"},
     deps = [
         ":mandarin",
         "@crates//:anyhow",
         "@crates//:axum",
+        "@crates//:ort",  # keep
         "@crates//:serde",
+        "@crates//:serde_json",  # keep
         "@crates//:tokio",
     ],
 )
@@ -94,6 +101,7 @@ rust_binary(
         "models/mix.rs",
         "models/phrases.rs",
         "models/polish.rs",
+        "models/reading.rs",
     ],
     crate_root = "benchmark.rs",
     edition = "2024",
@@ -103,6 +111,8 @@ rust_binary(
         "@crates//:ort",  # keep
         "@crates//:serde",
         "@crates//:serde_json",
+        "@crates//:tracing",  # keep
+        "@crates//:tracing-subscriber",
     ],
 )
 
@@ -176,5 +186,15 @@ sh_binary(
         "training/reverse-extra.jsonl",
         "training/train-v2.jsonl",
         ":inventory",
+    ],
+)
+
+sh_binary(
+    name = "trained_server",
+    srcs = ["models/serve.sh"],
+    data = [
+        "models/SHA256SUMS-v3",
+        "models/checkpoints.sha256",
+        ":server",
     ],
 )

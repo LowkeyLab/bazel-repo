@@ -1,6 +1,23 @@
 # Mandarin dictionary
 
-Run `bazel run //mandarin:server` and open <http://localhost:3000>.
+Run `nix develop --command bazel run //mandarin:trained_server` and open
+<http://localhost:3000>. This server uses Chinese BERT for Hanzi readings.
+Pinyin to Hanzi keeps the existing dictionary and count model.
+
+Use the [version 3 exports](benchmark.md#train-and-export-the-models) in
+`$HOME/.cache/mandarin-v3` or set `MANDARIN_MODEL_DIR` to an absolute path.
+The launcher checks the hashes of `inventory.json`, `bert/vocab.txt`, and
+`bert/reading-fp32.onnx` before startup. It looks for ONNX Runtime 1.22.1
+in the Python 3.12 training environment under `env`. To use another installation,
+set `ORT_DYLIB_PATH` to the absolute path of the shared library.
+
+The reader reserves two tokens for sentence boundaries. If inference fails
+or the input exceeds 510 Unicode scalar values, the server falls back to
+the dictionary. Explicit corrections take priority over predictions.
+To run without BERT, unset `MANDARIN_MODEL_DIR` and run
+`bazel run //mandarin:server`.
+
+
 The server loads the dictionary at startup. It keeps text and readings only
 for the request and sends responses with `Cache-Control: no-store`.
 

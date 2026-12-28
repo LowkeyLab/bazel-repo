@@ -9,11 +9,39 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use tokio::net::TcpListener;
 
+use axum::Extension;
 use mandarin::Dictionary;
+mod forward;
+#[path = "models/reading.rs"]
+mod reading;
+use forward::Forward;
 
-async fn convert(State(dictionary): State<Arc<Dictionary>>, input: String) -> impl IntoResponse {
-    let response = Json(dictionary.convert(&input)).into_response();
-    ([(CACHE_CONTROL, "no-store")], response)
+async fn convert(
+    State(dictionary): State<Arc<Dictionary>>,
+    Extension(reader): Extension<Forward>,
+    input: String,
+) -> impl IntoResponse {
+    let (mode, response) = match reader.predict(&dictionary, &input).await {
+        Ok(Some(values)) => ("contextual", Json(values).into_response()),
+        Ok(None) => (
+            "contextual",
+            Json(dictionary.convert(&input)).into_response(),
+        ),
+        Err(_) => {
+            let rows = dictionary.dictionary_only(&input, false, &HashMap::new(), 0..0);
+            let values = rows
+                .first()
+                .into_iter()
+                .flatten()
+                .map(|u| u.value)
+                .collect::<Vec<_>>();
+            ("dictionary", Json(values).into_response())
+        }
+    };
+    (
+        [("cache-control", "no-store"), ("x-conversion-mode", mode)],
+        response,
+    )
 }
 
 async fn hanzi(State(dictionary): State<Arc<Dictionary>>, input: String) -> impl IntoResponse {
@@ -33,24 +61,43 @@ struct Correction {
     selection: [usize; 2],
 }
 
-async fn correct(state: State<Arc<Dictionary>>, request: Json<Correction>) -> impl IntoResponse {
-    correct_with(state, request, |dictionary, request| {
-        let [start, end] = request.selection;
-        std::panic::catch_unwind(|| {
-            dictionary.correct(&request.text, request.reverse, &request.locks, start..end)
-        })
-        .map_err(|_| ())
-    })
+async fn correct(
+    state: State<Arc<Dictionary>>,
+    Extension(reader): Extension<Forward>,
+    request: Json<Correction>,
+) -> impl IntoResponse {
+    let predictions = if request.reverse {
+        Ok(None)
+    } else {
+        reader.predict(&state.0, &request.text).await
+    };
+    let failed = predictions.is_err();
+    correct_with(
+        state,
+        request,
+        predictions.ok().flatten().as_deref(),
+        |dictionary, request| {
+            if failed {
+                return Err(());
+            }
+            let [start, end] = request.selection;
+            std::panic::catch_unwind(|| {
+                dictionary.correct(&request.text, request.reverse, &request.locks, start..end)
+            })
+            .map_err(|_| ())
+        },
+    )
 }
 
 fn correct_with(
     State(dictionary): State<Arc<Dictionary>>,
     Json(request): Json<Correction>,
+    predictions: Option<&[String]>,
     infer: impl for<'a> FnOnce(
         &'a Dictionary,
         &'a Correction,
     ) -> Result<Vec<Vec<mandarin::Unit<'a>>>, ()>,
-) -> impl IntoResponse {
+) -> axum::response::Response {
     let [start, end] = request.selection;
     let (mode, rows) = match infer(&dictionary, &request) {
         Ok(rows) => ("contextual", rows),
@@ -59,17 +106,33 @@ fn correct_with(
             dictionary.dictionary_only(&request.text, request.reverse, &request.locks, start..end),
         ),
     };
+    let predictions = predictions.filter(|_| mode == "contextual" && !request.reverse);
     let Some(best) = rows.first() else {
         return axum::http::StatusCode::UNPROCESSABLE_ENTITY.into_response();
     };
     let result: Vec<_> = best
         .iter()
-        .map(|unit| (unit.source, unit.value, unit.gap))
+        .enumerate()
+        .map(|(i, unit)| {
+            let value = predictions
+                .filter(|_| !request.locks.contains_key(&i))
+                .map_or(unit.value, |values| values[i].as_str());
+            (unit.source, value, unit.gap)
+        })
         .collect();
-    let alternatives: Vec<Vec<_>> = rows
+    let mut alternatives: Vec<Vec<_>> = rows
         .iter()
         .map(|row| row[start..end].iter().map(|unit| unit.value).collect())
         .collect();
+    if predictions.is_some() {
+        let selected = result[start..end]
+            .iter()
+            .map(|unit| unit.1)
+            .collect::<Vec<_>>();
+        alternatives.retain(|row| *row != selected);
+        alternatives.insert(0, selected);
+        alternatives.truncate(5);
+    }
     (
         [("cache-control", "no-store"), ("x-conversion-mode", mode)],
         Json((result, alternatives)),
@@ -96,6 +159,7 @@ fn dictionary() -> anyhow::Result<Arc<Dictionary>> {
 
 fn app() -> anyhow::Result<Router> {
     let dictionary = dictionary()?;
+    let reader = Forward::load(&dictionary)?;
     Ok(Router::new()
         .route(
             "/",
@@ -116,6 +180,7 @@ fn app() -> anyhow::Result<Router> {
         .route("/correct", post(correct))
         .route("/hanzi", post(hanzi))
         .route("/jieba", get(async || include_str!("data/LICENSE")))
+        .layer(Extension(reader))
         .layer(DefaultBodyLimit::max(65536))
         .with_state(dictionary))
 }
@@ -182,12 +247,35 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn presents_the_model_choice_first_without_overwriting_a_lock() -> anyhow::Result<()> {
+        let predictions = ["jué", "jiào"].map(String::from);
+        let request = super::Correction {
+            text: "觉觉".to_owned(),
+            reverse: false,
+            locks: std::collections::HashMap::from([(1, "jué".to_owned())]),
+            selection: [0, 1],
+        };
+        let response = super::correct_with(
+            axum::extract::State(super::dictionary()?),
+            axum::Json(request),
+            Some(&predictions),
+            |d, r| Ok(d.correct(&r.text, false, &r.locks, 0..1)),
+        );
+        let body = to_bytes(response.into_body(), 1024).await?;
+        assert_that!(
+            std::str::from_utf8(&body)?,
+            eq(r#"[[["觉","jué",""],["觉","jué",""]],[["jué"],["jiào"]]]"#)
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
     async fn failed_inference_preserves_corrections_and_unmatched_input() -> anyhow::Result<()> {
         let site = axum::Router::new()
             .route(
                 "/correct",
                 axum::routing::post(|state, request| async move {
-                    super::correct_with(state, request, |_, _| Err(()))
+                    super::correct_with(state, request, None, |_, _| Err(()))
                 }),
             )
             .with_state(super::dictionary()?);

@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
-const fn is_hanzi(c: char) -> bool {
+/// Returns whether the converter treats this character as Hanzi.
+pub const fn is_hanzi(c: char) -> bool {
     matches!(c,'㐀'..='䶿'|'一'..='鿿'|'〇'|'𠀀'..='𲎯')
 }
 
@@ -180,6 +181,38 @@ impl Dictionary {
         options
     }
 
+    /// Preserve the result complement in words such as 睡着 when the
+    /// encoder predicts the neutral aspect particle. Require a unique
+    /// dictionary reading and agreement on the rest of the word.
+    pub fn restore_resultatives(&self, text: &str, values: &mut [String]) {
+        if !text.contains('着') {
+            return;
+        }
+        let chars = text.chars().collect::<Vec<_>>();
+        if chars.len() != values.len() {
+            return;
+        }
+        for (i, &c) in chars.iter().enumerate() {
+            if c != '着' || values[i] != "zhe" {
+                continue;
+            }
+            let mut key = String::from("着");
+            for j in ((i + 1).saturating_sub(self.longest)..i).rev() {
+                if !is_hanzi(chars[j]) {
+                    break;
+                }
+                key.push(chars[j]);
+                if let Some([entry]) = self.words.get(&key).map(Vec::as_slice)
+                    && entry.units.last().is_some_and(|s| s == "zháo")
+                    && entry.units[..i - j] == values[j..i]
+                {
+                    values[i] = String::from("zháo");
+                    break;
+                }
+            }
+        }
+    }
+
     #[must_use]
     pub fn reverse(&self, text: &str) -> Vec<String> {
         self.reverse_with_limit::<RESULT_LIMIT>(text)
@@ -271,18 +304,23 @@ impl Dictionary {
         index: usize,
         lock: Option<&String>,
     ) -> Option<&'a String> {
-        if !source.starts_with(is_hanzi) || self.words.contains_key(source) {
+        let c = source.chars().next().filter(|&c| is_hanzi(c))?;
+        if let Some(value) = lock {
+            let trained = self.model.as_ref()?;
+            // A reading can occur only in a phrase. It is still a valid
+            // individual choice when the user locks a model prediction.
+            if let Some(readings) = trained.allowed.get(&c) {
+                return readings.get(value);
+            }
+            return trained
+                .inventory
+                .get_key_value(value)
+                .map(|(reading, _)| reading);
+        }
+        if self.words.contains_key(source) {
             return None;
         }
-        if let Some(model) = model {
-            return model.predict(chars, index);
-        }
-        // Keep a locked prediction even when the dictionary lacks this character.
-        self.model
-            .as_ref()?
-            .inventory
-            .get_key_value(lock?)
-            .map(|(reading, _)| reading)
+        model?.predict(chars, index)
     }
 
     fn rank<'a, const LIMIT: usize>(
@@ -783,6 +821,7 @@ struct Model {
     adjacent: HashMap<(char, Side, char), Votes>,
     sentence: HashMap<char, HashMap<char, Votes>>,
     inventory: Votes,
+    allowed: HashMap<char, std::collections::HashSet<String>>,
     prior: Option<String>,
     learned: HashMap<char, Votes>,
     neighbors: HashMap<(Side, char), Votes>,
@@ -823,6 +862,12 @@ impl Model {
     fn observe(&mut self, chars: &[char], readings: &[String], verified: bool) {
         for (i, (&target, reading)) in chars.iter().zip(readings).enumerate() {
             let weight = if verified { 8.0 } else { 1.0 };
+            if !verified {
+                self.allowed
+                    .entry(target)
+                    .or_default()
+                    .insert(reading.clone());
+            }
             vote(&mut self.inventory, reading, weight);
             for (side, other) in neighbors(chars, i) {
                 vote(
@@ -948,6 +993,46 @@ mod tests {
     use googletest::prelude::{assert_that, eq};
 
     use super::Dictionary;
+
+    #[test]
+    fn locks_inventory_readings_on_an_unknown_character() -> Result<(), serde_json::Error> {
+        let dictionary =
+            Dictionary::new("甲 甲 [jia3] /first/\n乙 乙 [yi3] /second/", "").contextual("")?;
+        for reading in ["jiǎ", "yǐ"] {
+            let locks = std::collections::HashMap::from([(0, reading.to_owned())]);
+            let rows = dictionary.correct("丙", false, &locks, 0..1);
+            assert_that!(rows[0][0].value, eq(reading));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn accepts_a_phrase_reading_in_isolation_but_rejects_an_unrelated_lock()
+    -> Result<(), serde_json::Error> {
+        let d = Dictionary::new("個 个 [ge4] /individual/\n一個 一个 [yi1 ge5] /one/", "")
+            .contextual("")?;
+        for value in ["ge", "yī"] {
+            let locks = std::collections::HashMap::from([(0, value.to_owned())]);
+            for rows in [
+                d.correct("个", false, &locks, 0..1),
+                d.dictionary_only("个", false, &locks, 0..1),
+            ] {
+                assert_that!(rows.is_empty(), eq(value == "yī"));
+                if value == "ge" {
+                    assert_that!(rows[0][0].value, eq("ge"));
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn distinguishes_a_result_from_an_ongoing_action() {
+        let dictionary = Dictionary::new("找著 找着 [zhao3 zhao2] /find/", "");
+        let mut readings = ["zhǎo", "zhe", "kàn", "zhe"].map(String::from);
+        dictionary.restore_resultatives("找着看着", &mut readings);
+        assert_that!(readings.join(" "), eq("zhǎo zháo kàn zhe"));
+    }
 
     #[test]
     fn uses_distant_context_to_rank_known_readings() -> Result<(), serde_json::Error> {

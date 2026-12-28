@@ -1,8 +1,10 @@
 //! Reconsider complete dictionary words in uncertain reconstructions.
-use super::{Pool, beam, is_hanzi, merge_candidates, sentence_scores};
+use std::collections::{BTreeMap, HashMap, HashSet};
+
 use anyhow::{Context, Result};
 use ort::session::Session;
-use std::collections::{BTreeMap, HashMap, HashSet};
+
+use super::{Pool, beam, is_hanzi, merge_candidates, sentence_scores};
 
 pub(super) fn spans(
     input: &str,

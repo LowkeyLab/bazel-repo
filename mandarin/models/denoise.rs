@@ -1,8 +1,11 @@
 //! Rescore complete sentences with the original `MacBERT` correction head.
-use super::{Pool, batches, beam, is_hanzi, merge_candidates};
+use std::collections::{HashMap, HashSet};
+
 use anyhow::{Context, Result, ensure};
 use ort::session::Session;
-use std::collections::{HashMap, HashSet};
+
+use super::{Pool, batches, beam, is_hanzi, merge_candidates};
+
 type Vocab = HashMap<String, i64>;
 
 struct Position {

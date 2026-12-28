@@ -40,9 +40,9 @@ struct Pair {
     local: String,
 }
 
-const fn is_hanzi(c: char) -> bool {
-    matches!(c,'㐀'..='䶿'|'一'..='鿿'|'〇'|'𠀀'..='𲎯')
-}
+#[path = "models/reading.rs"]
+mod reading;
+use mandarin::is_hanzi;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -723,6 +723,9 @@ fn pool_coverage(rows: &[Reference], dictionary: &mandarin::Dictionary) -> Repor
 }
 
 fn main() -> Result<()> {
+    tracing_subscriber::fmt()
+        .with_writer(std::io::stderr)
+        .init();
     run(
         std::env::args_os().skip(1).map(std::path::PathBuf::from),
         std::io::stdout(),
@@ -738,6 +741,21 @@ fn onnx(
     let mut params = args
         .map(|arg| arg.to_string_lossy().into_owned())
         .collect::<Vec<_>>();
+    if let [architecture, layout, precision, cedict, counts, training] = params.as_slice()
+        && layout == "reader"
+    {
+        ensure!(
+            !warm && architecture == "bert" && precision == "fp32",
+            "Use the FP32 Chinese BERT reader in accuracy mode"
+        );
+        let (dictionary, masked) = dictionaries(
+            rows,
+            &std::fs::read_to_string(cedict)?,
+            &std::fs::read_to_string(counts)?,
+            Some(&std::fs::read_to_string(training)?),
+        )?;
+        return inference::reader_predictions(rows, &dictionary, &masked, root);
+    }
     let previous = if params.len() == 8 && params[6] == "--compare-ranker" {
         let file = params.pop();
         params.pop();

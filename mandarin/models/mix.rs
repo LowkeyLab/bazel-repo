@@ -1,8 +1,10 @@
 //! Recombine character evidence without requiring a previously observed edge.
-use super::{Pool, is_hanzi, merge_candidates, sentence_scores};
+use std::collections::{BTreeMap, HashMap};
+
 use anyhow::{Context, Result};
 use ort::session::Session;
-use std::collections::{BTreeMap, HashMap};
+
+use super::{Pool, is_hanzi, merge_candidates, sentence_scores};
 
 fn proposals(pool: &Pool, input: &str, dictionary: &mandarin::Dictionary) -> Result<Vec<String>> {
     let units = dictionary.dictionary_only(input, true, &HashMap::new(), 0..0);
@@ -96,13 +98,11 @@ pub(super) fn expand(
                 .extend(scores.by_ref().take(pool.candidates.len() - pool.wide_size));
         }
         if inputs.len() > 256 {
-            use std::io::Write;
-            writeln!(
-                std::io::stderr(),
-                "Combined {} of {} inputs",
-                ((i + 1) * 256).min(inputs.len()),
-                inputs.len()
-            )?;
+            tracing::info!(
+                completed = ((i + 1) * 256).min(inputs.len()),
+                total = inputs.len(),
+                "Combined reverse inputs"
+            );
         }
     }
     Ok(())

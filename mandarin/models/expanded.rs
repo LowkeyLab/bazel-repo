@@ -1,8 +1,10 @@
 //! A second `MacBERT` encoder trained on all agreed reverse answers.
-use super::{Pool, beam, merge_candidates, sentence_scores};
+use std::collections::{BTreeMap, HashMap};
+
 use anyhow::{Context, Result};
 use ort::session::Session;
-use std::collections::{BTreeMap, HashMap};
+
+use super::{Pool, beam, merge_candidates, sentence_scores};
 
 pub(super) fn shortlist(pool: &Pool, texts: &[String], values: &[f32]) -> Vec<String> {
     let mut list = pool.reviewed.clone();
@@ -271,13 +273,11 @@ pub(super) fn apply(
             }
         }
         if inputs.len() > 128 {
-            use std::io::Write;
-            writeln!(
-                std::io::stderr(),
-                "Rescored {} of {} inputs",
-                ((i + 1) * 128).min(inputs.len()),
-                inputs.len()
-            )?;
+            tracing::info!(
+                completed = ((i + 1) * 128).min(inputs.len()),
+                total = inputs.len(),
+                "Rescored reverse inputs"
+            );
         }
     }
     Ok(())

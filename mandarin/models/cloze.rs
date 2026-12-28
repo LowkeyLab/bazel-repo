@@ -1,8 +1,10 @@
 //! Search across word boundaries and check disputed readings in context.
-use super::{Pool, batches, beam, is_hanzi, merge_candidates};
+use std::collections::{BTreeMap, HashMap, HashSet};
+
 use anyhow::{Context, Result, ensure};
 use ort::session::Session;
-use std::collections::{BTreeMap, HashMap, HashSet};
+
+use super::{Pool, batches, beam, is_hanzi, merge_candidates};
 
 type Vocab = HashMap<String, i64>;
 type Column = BTreeMap<char, f64>;

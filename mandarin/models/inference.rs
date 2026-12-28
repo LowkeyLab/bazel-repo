@@ -15,28 +15,14 @@ mod phrases;
 #[path = "polish.rs"]
 mod polish;
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::HashMap;
 use std::path::Path;
 
 use anyhow::{Context, Result, ensure};
 use ort::{session::Session, value::Tensor};
 
 use super::{Reference, is_hanzi};
-
-type Choices = BTreeMap<char, BTreeSet<String>>;
-
-fn encode(text: &str, vocab: &HashMap<String, i64>, width: usize) -> (Vec<i64>, Vec<i64>) {
-    let mut ids = vec![101];
-    ids.extend(
-        text.chars()
-            .map(|c| vocab.get(&c.to_string()).copied().unwrap_or(100)),
-    );
-    ids.push(102);
-    let mut mask = vec![1; ids.len()];
-    ids.resize(width, 0);
-    mask.resize(width, 0);
-    (ids, mask)
-}
+use crate::reading::{Choices, decode, encode, inventory, load_vocab, options};
 
 // Two candidates can produce identical token sequences after masking.
 // Score each distinct sequence once and replay callbacks in input order.
@@ -114,42 +100,6 @@ fn sentence_score(scores: &[f32]) -> Result<f32> {
         [score] if score.is_finite() => Ok(*score),
         _ => anyhow::bail!("Invalid sentence score"),
     }
-}
-
-fn decode(text: &str, values: &[f32], labels: &[String], choices: &Choices) -> Result<Vec<String>> {
-    text.chars()
-        .enumerate()
-        .map(|(index, c)| {
-            if !is_hanzi(c) {
-                return Ok(c.to_string());
-            }
-            let start = (index + 1) * labels.len();
-            let scores = values
-                .get(start..start + labels.len())
-                .context("Unexpected reading shape")?;
-            let best = choices
-                .get(&c)
-                .map_or_else(
-                    || (0..labels.len()).max_by(|&a, &b| scores[a].total_cmp(&scores[b])),
-                    |allowed| {
-                        allowed
-                            .iter()
-                            .filter_map(|s| labels.binary_search(s).ok())
-                            .max_by(|&a, &b| scores[a].total_cmp(&scores[b]))
-                    },
-                )
-                .context("No available reading")?;
-            Ok(labels[best].clone())
-        })
-        .collect()
-}
-
-fn options(dictionary: &mandarin::Dictionary) -> Choices {
-    dictionary
-        .readings()
-        .into_iter()
-        .map(|(c, words)| (c, words.into_iter().map(str::to_owned).collect()))
-        .collect()
 }
 
 type Evidence = Vec<HashMap<String, f64>>;
@@ -345,15 +295,6 @@ fn reverse_encoders(
     Ok((listwise, extra))
 }
 
-fn inventory(root: &Path) -> Result<Vec<String>> {
-    let labels: Vec<String> = serde_json::from_slice(&std::fs::read(root.join("inventory.json"))?)?;
-    ensure!(
-        !labels.is_empty() && labels.windows(2).all(|pair| pair[0] < pair[1]),
-        "Expected a sorted, unique reading inventory"
-    );
-    Ok(labels)
-}
-
 fn load_sessions(
     dir: &Path,
     layout: &str,
@@ -388,14 +329,6 @@ fn load_sessions(
     Ok((forward, reverse, context))
 }
 
-fn load_vocab(dir: &Path) -> Result<HashMap<String, i64>> {
-    std::fs::read_to_string(dir.join("vocab.txt"))?
-        .lines()
-        .enumerate()
-        .map(|(i, token)| Ok((token.to_owned(), i64::try_from(i)?)))
-        .collect::<Result<HashMap<_, _>>>()
-}
-
 fn correction_session(root: &Path, layout: &str, warm: bool) -> Result<Option<Session>> {
     Ok(if layout == "denoise" {
         Some(
@@ -415,6 +348,49 @@ fn validate_variant(architecture: &str, precision: &str) -> Result<()> {
     );
     ensure!(matches!(precision, "fp32" | "int8"), "Unknown precision");
     Ok(())
+}
+
+/// Evaluate the HTTP server's combination without loading any reverse network.
+pub(super) fn reader_predictions(
+    rows: &[Reference],
+    dictionary: &mandarin::Dictionary,
+    masked: &mandarin::Dictionary,
+    root: &Path,
+) -> Result<String> {
+    let dir = root.join("bert");
+    let vocab = load_vocab(&dir)?;
+    let labels = inventory(root)?;
+    let choices = options(dictionary);
+    let hidden = options(masked);
+    let mut session = Session::builder()?
+        .with_intra_threads(4)?
+        .commit_from_file(dir.join("reading-fp32.onnx"))?;
+    let texts = rows.iter().map(|r| r.hanzi.as_str()).collect::<Vec<_>>();
+    let mut output = Vec::new();
+    batches(
+        &mut session,
+        &vocab,
+        &texts,
+        "reading",
+        None,
+        |i, scores| {
+            let row = &rows[i];
+            let mut reading = decode(texts[i], scores, &labels, &choices)?;
+            dictionary.restore_resultatives(texts[i], &mut reading);
+            let mut fallback = decode(texts[i], scores, &labels, &hidden)?;
+            masked.restore_resultatives(texts[i], &mut fallback);
+            serde_json::to_writer(
+                &mut output,
+                &serde_json::json!({
+                    "source":row.source,"reading":reading,"masked":fallback,
+                    "ranked":dictionary.reverse(&row.pinyin),
+                }),
+            )?;
+            output.push(b'\n');
+            Ok(())
+        },
+    )?;
+    Ok(String::from_utf8(output)?)
 }
 
 pub fn predict(
