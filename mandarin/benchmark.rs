@@ -162,6 +162,8 @@ struct Prediction {
     mix_size: Option<usize>,
     mask_size: Option<usize>,
     list_size: Option<usize>,
+    polish_size: Option<usize>,
+    polish_ranked: Option<Vec<String>>,
     cloze_size: Option<usize>,
     cloze_ranked: Option<Vec<String>>,
     phrase_size: Option<usize>,
@@ -236,6 +238,19 @@ fn record_reranking(
     hit: impl Fn(&[String]) -> bool,
     mut add: impl FnMut(&str, bool),
 ) {
+    if let Some((old, n)) = p.polish_ranked.as_ref().zip(p.polish_size) {
+        let found = hit(&pool[..n.min(pool.len())]);
+        add("before_denoise_pool", found);
+        add("before_denoise_top5", hit(old));
+        if !found {
+            add("denoise_recovered", hit(pool));
+            add("denoise_missing/top5", top5);
+        } else if !hit(old) {
+            add("denoise_low/top5", top5);
+        } else {
+            add("denoise_retained/top5", top5);
+        }
+    }
     if let Some((old, n)) = p.cloze_ranked.as_ref().zip(p.cloze_size) {
         let found = hit(&pool[..n.min(pool.len())]);
         add("before_polish_pool", found);

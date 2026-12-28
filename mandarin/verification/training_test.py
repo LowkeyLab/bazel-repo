@@ -225,3 +225,46 @@ def test_extra_reverse_examples_are_verified_and_disjoint() -> None:
         keys = signatures(row)
         assert not keys.intersection(blocked)
         blocked.update(keys)
+
+
+def test_fresh_evaluation_is_independent() -> None:
+    root = Path(__file__).parent.parent
+    blocked = set()
+    sources = set()
+    previous = set()
+    for name in (
+        "evaluation/v1/references.jsonl",
+        "training/train.jsonl",
+        "training/validation.jsonl",
+        "training/train-v2.jsonl",
+        "training/validation-v2.jsonl",
+        "training/reverse-extra.jsonl",
+    ):
+        for line in (root / name).read_text().splitlines():
+            row = json.loads(line)
+            sources.add(row.get("source"))
+            previous.update(row.get("sessions", []))
+            blocked.update(
+                signatures(
+                    {**row, "answers": [*row["answers"], row.get("negative", "")]}
+                )
+            )
+    sessions = set()
+    fresh = (root / "evaluation/fresh/references.jsonl").read_text().splitlines()
+    assert len(fresh) == 1294
+    for line in fresh:
+        row = json.loads(line)
+        assert row["split"] == "validation" and row["status"] == "AI-verified"
+        assert len(row["sessions"]) == len(set(row["sessions"])) == 4
+        assert all(row["sessions"])
+        sessions.update(row["sessions"])
+        assert row["source"].startswith("Tatoeba/") and row["owner"]
+        assert row["source"] not in sources
+        sources.add(row["source"])
+        assert row["hanzi"] in row["answers"]
+        assert all(len(a) == len(row["hanzi"]) for a in row["answers"])
+        keys = signatures(row)
+        assert not keys.intersection(blocked)
+        blocked.update(keys)
+    assert len(sessions) == 80
+    assert sessions.isdisjoint(previous)

@@ -87,6 +87,7 @@ rust_binary(
         "benchmark.rs",
         "models/beam.rs",
         "models/cloze.rs",
+        "models/denoise.rs",
         "models/expanded.rs",
         "models/inference.rs",
         "models/list.rs",
@@ -120,6 +121,7 @@ rust_test(
 # gazelle:ignore
 exports_files(
     glob([
+        "evaluation/fresh/references.jsonl",
         "evaluation/v1/*",
         "evaluation/inputs/*",
         "data/dict.txt",

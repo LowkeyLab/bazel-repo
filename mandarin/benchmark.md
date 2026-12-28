@@ -382,6 +382,93 @@ as p95 and counts all completed requests for throughput. Other work ran
 on the same host during these measurements. Use the results for diagnosis
 only. The Railway latency target requires a separate run on Railway.
 
+## Correcting complete sentences with MacBERT
+
+The [previous search](evaluation/polish/bert-polish-fp32.json) missed
+69 of 8,011 single-answer inputs. Six of the 23 missing candidates
+lacked a character at the required position. Eight lacked an adjacent
+pair. For nine, the pool contained every pair across different sentences
+but never combined them correctly. Eleven required one edit to a
+candidate. Twelve required more.
+
+Of the 46 answers below fifth, the confidence check skipped one and
+the shortlist excluded 31. Chinese BERT ranked seven below fifth.
+It ranked two first and five second through fifth, but the replacement
+rules protected other candidates or required a larger lead.
+
+The optional `denoise` layout uses the original MacBERT correction
+head on complete sentences. It tries up to 24 edits that preserve
+the syllables and up to 32 whole-word alternatives across 16 seeds.
+It scores each resulting sentence again. The first trial lost four
+previous hits. The final selector keeps first place fixed, protects
+the classifier's top three, and requires stronger evidence to override
+agreement between search directions. An alternative with no score
+keeps its slot without blocking changes to other slots.
+
+### Results and limits
+
+The [10,000-row run](evaluation/denoise/bert-denoise-fp32.json) reused
+cached outputs from unchanged stages. These rows informed selector
+tuning. The [validation run](evaluation/denoise/validation.json)
+ran the full pipeline and retained all 229 top-five hits. The selector
+rules stayed fixed during evaluation on the
+[fresh set](evaluation/fresh/bert-denoise-fp32.json). Both layouts
+used the same upstream predictions for that comparison.
+
+| Set                        | Inputs | Previous top five | New top five | Missing | Below fifth |
+| -------------------------- | -----: | ----------------: | -----------: | ------: | ----------: |
+| Original, one answer       |  8,011 |             7,942 |        7,944 |      22 |          45 |
+| Original, multiple answers |  1,989 |             1,971 |        1,972 |       6 |          11 |
+| Fresh, one answer          |    944 |               935 |          936 |       3 |           5 |
+| Fresh, multiple answers    |    350 |               345 |          345 |       1 |           4 |
+
+Neither set lost a previous hit. In each set, one missing answer
+entered the pool but ranked below fifth. All top-five gains came from
+answers already in the pool. One additional hit on fresh data gives
+little evidence of a general improvement. The tone and ambiguous
+reading checks still fail. Keep this layout experimental.
+
+### Independent evaluation
+
+The sampler shuffled unused [`Tatoeba` sentences](#candidate-sources)
+with seed 386314 and selected 1,920 with 5 to 25 Hanzi and aligned
+transcriptions. It excluded previous source IDs and compared Hanzi
+and syllable sequences without tones both intact and with one deletion.
+The overlap test includes accepted alternatives and training negatives.
+
+For each batch of 96, two independent Codex sessions supplied readings
+and two reconstructed Hanzi from pinyin without tones. All 80 sessions ran
+without tools. They can share model biases. The
+[review](evaluation/fresh/review.json) accepted 1,294 sentences,
+rejected 323 source mismatches, and excluded 241 disagreements,
+60 uncertain cases, and two dictionary conflicts. The
+[references](evaluation/fresh/references.jsonl) retain attribution
+and session IDs. The `validation` split selects the benchmark input
+format. Keep these rows separate from training and tuning.
+
+After preparing the earlier models, set `d` to the model directory
+and use the same ONNX Runtime environment as for `polish`. Replay
+the archived votes offline and run both evaluations from the repository
+root.
+
+```sh
+m="$PWD/mandarin"
+q=$(mktemp -d)
+tar -xzf "$m/evaluation/fresh/verification.tar.gz" -C "$q"
+nix develop --command bazel run //mandarin/verification:verify -- \
+  "$q/queue.tsv" "$q/results" "$m/data/cedict.txt" --offline
+cmp "$q/results/summary.json" "$m/evaluation/fresh/review.json"
+nix develop --command bazel run //mandarin:train -- "$d" --denoise
+(cd "$d" && sha256sum -c "$m/models/SHA256SUMS-denoise")
+args=(--onnx "$d" bert denoise fp32
+      "$m/data/cedict.txt" "$m/data/dict.txt" --context)
+nix develop --command bazel run //mandarin:benchmark -- \
+  --qualify "$m/evaluation/baseline-v1.json" \
+  "$m/evaluation/v1/references.jsonl" "${args[@]}"
+nix develop --command bazel run //mandarin:benchmark -- \
+  --validation "$m/evaluation/fresh/references.jsonl" "${args[@]}"
+```
+
 ## Checking more alternatives for fifth place
 
 ### Where the previous pass lost answers

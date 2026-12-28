@@ -134,7 +134,7 @@ def export(model, ids, mask, prefix):
     sequence = {0: "batch", 1: "length"}
     axes = {"ids": sequence, "mask": sequence}
     for name in expected:
-        axes[name] = sequence if name == "reading" else {0: "batch"}
+        axes[name] = sequence if name in ("reading", "denoise") else {0: "batch"}
     fp = str(prefix) + "-fp32.onnx"
     quantized = str(prefix) + "-int8.onnx"
     torch.onnx.export(
@@ -150,7 +150,7 @@ def export(model, ids, mask, prefix):
     paths = [fp]
     # The masked language model shares its decoder and input embeddings.
     # Quantizing the decoder also transposes the embedding lookup table.
-    if "context" not in expected:
+    if "context" not in expected and "denoise" not in expected:
         quantize_dynamic(
             fp, quantized, weight_type=QuantType.QInt8, op_types_to_quantize=["MatMul"]
         )
@@ -205,6 +205,13 @@ class Context(nn.Module):
         )
         selected = torch.bmm(edges.to(hidden.dtype), hidden)
         return {"context": self.model.cls(selected)}
+
+
+class Denoise(Context):
+    """Score all positions with the original MacBERT correction head."""
+
+    def forward(self, ids, mask):
+        return {"denoise": self.model(input_ids=ids, attention_mask=mask).logits}
 
 
 class ListRanker(nn.Module):
@@ -374,6 +381,16 @@ def train_list(root, expanded=False):
 if __name__ == "__main__":
     if sys.argv[2] in ("--list", "--expanded"):
         train_list(Path(sys.argv[1]), sys.argv[2] == "--expanded")
+    elif sys.argv[2] == "--denoise":
+        torch.set_num_threads(6)
+        directory = Path(sys.argv[1]) / "macbert"
+        sample = torch.tensor([[101, 704, 1744, 102], [101, 100, 103, 102]])
+        export(
+            Denoise(directory).eval(),
+            sample,
+            torch.ones_like(sample),
+            directory / "denoise",
+        )
     elif sys.argv[2] == "--context":
         torch.set_num_threads(6)
         directory = Path(sys.argv[1]) / "bert"

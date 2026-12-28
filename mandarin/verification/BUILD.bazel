@@ -52,6 +52,7 @@ py_test(
     data = [
         "//mandarin:data/cedict.txt",
         "//mandarin:data/dict.txt",
+        "//mandarin:evaluation/fresh/references.jsonl",
         "//mandarin:evaluation/inputs/additional.jsonl.gz",
         "//mandarin:evaluation/inputs/distinct.jsonl.gz",
         "//mandarin:evaluation/inputs/mixed.jsonl.gz",

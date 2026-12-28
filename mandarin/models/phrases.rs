@@ -4,7 +4,10 @@ use anyhow::{Context, Result};
 use ort::session::Session;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-fn spans(input: &str, dictionary: &mandarin::Dictionary) -> Result<BTreeMap<String, Vec<usize>>> {
+pub(super) fn spans(
+    input: &str,
+    dictionary: &mandarin::Dictionary,
+) -> Result<BTreeMap<String, Vec<usize>>> {
     let paths = dictionary.dictionary_only(input, true, &HashMap::new(), 0..0);
     let units = paths.first().context("Missing word alignment")?;
     let mut offset = 0;
@@ -29,7 +32,7 @@ fn spans(input: &str, dictionary: &mandarin::Dictionary) -> Result<BTreeMap<Stri
     Ok(result)
 }
 
-fn alternatives(
+pub(super) fn alternatives(
     seed: &str,
     spans: &BTreeMap<String, Vec<usize>>,
     dictionary: &mandarin::Dictionary,

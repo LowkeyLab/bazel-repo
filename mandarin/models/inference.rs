@@ -2,6 +2,8 @@
 mod beam;
 #[path = "cloze.rs"]
 mod cloze;
+#[path = "denoise.rs"]
+mod denoise;
 #[path = "expanded.rs"]
 mod expanded;
 #[path = "list.rs"]
@@ -290,7 +292,7 @@ fn reverse_encoders(
 ) -> Result<(Option<Session>, Option<Session>)> {
     let listwise = if matches!(
         layout,
-        "listwise" | "expanded" | "phrases" | "cloze" | "polish"
+        "listwise" | "expanded" | "phrases" | "cloze" | "polish" | "denoise"
     ) {
         ensure!(use_context, "Listwise ranking requires --context");
         let mac = root.join("macbert");
@@ -306,7 +308,10 @@ fn reverse_encoders(
     } else {
         None
     };
-    let extra = if matches!(layout, "expanded" | "phrases" | "cloze" | "polish") {
+    let extra = if matches!(
+        layout,
+        "expanded" | "phrases" | "cloze" | "polish" | "denoise"
+    ) {
         Some(
             Session::builder()?
                 .with_intra_threads(if warm { 2 } else { 8 })?
@@ -342,11 +347,11 @@ fn load_sessions(
     };
     let (forward, reverse) = match layout {
         "shared" => (load("shared")?, None),
-        "separate" | "listwise" | "expanded" | "phrases" | "cloze" | "polish" => {
+        "separate" | "listwise" | "expanded" | "phrases" | "cloze" | "polish" | "denoise" => {
             (load("reading")?, Some(load("rank")?))
         }
         _ => anyhow::bail!(
-            "Expected shared, separate, listwise, expanded, phrases, cloze, or polish"
+            "Expected shared, separate, listwise, expanded, phrases, cloze, polish, or denoise"
         ),
     };
     let context = if use_context {
@@ -361,6 +366,35 @@ fn load_sessions(
     Ok((forward, reverse, context))
 }
 
+fn load_vocab(dir: &Path) -> Result<HashMap<String, i64>> {
+    std::fs::read_to_string(dir.join("vocab.txt"))?
+        .lines()
+        .enumerate()
+        .map(|(i, token)| Ok((token.to_owned(), i64::try_from(i)?)))
+        .collect::<Result<HashMap<_, _>>>()
+}
+
+fn correction_session(root: &Path, layout: &str, warm: bool) -> Result<Option<Session>> {
+    Ok(if layout == "denoise" {
+        Some(
+            Session::builder()?
+                .with_intra_threads(if warm { 2 } else { 8 })?
+                .commit_from_file(root.join("macbert/denoise-fp32.onnx"))?,
+        )
+    } else {
+        None
+    })
+}
+
+fn validate_variant(architecture: &str, precision: &str) -> Result<()> {
+    ensure!(
+        matches!(architecture, "bert" | "macbert"),
+        "Unknown encoder"
+    );
+    ensure!(matches!(precision, "fp32" | "int8"), "Unknown precision");
+    Ok(())
+}
+
 pub fn predict(
     rows: &[Reference],
     dictionary: &mandarin::Dictionary,
@@ -371,28 +405,22 @@ pub fn predict(
     (use_context, previous): (bool, Option<&Path>),
 ) -> Result<String> {
     let [architecture, layout, precision] = variant;
-    ensure!(
-        matches!(architecture, "bert" | "macbert"),
-        "Unknown encoder"
-    );
-    ensure!(matches!(precision, "fp32" | "int8"), "Unknown precision");
+    validate_variant(architecture, precision)?;
     let dir = root.join(architecture);
-    let vocab = std::fs::read_to_string(dir.join("vocab.txt"))?
-        .lines()
-        .enumerate()
-        .map(|(i, token)| Ok((token.to_owned(), i64::try_from(i)?)))
-        .collect::<Result<HashMap<_, _>>>()?;
+    let vocab = load_vocab(&dir)?;
     let labels = inventory(root)?;
     let choices = options(dictionary);
     let hidden = options(masked);
     let (mut forward, mut reverse, mut context) =
         load_sessions(&dir, layout, architecture, precision, warm, use_context)?;
     let (mut listwise, mut extra) = reverse_encoders(root, &dir, layout, use_context, warm)?;
+    let mut correction = correction_session(root, layout, warm)?;
     if warm {
         return Runner {
-            cloze: matches!(layout, "cloze" | "polish"),
-            polish: layout == "polish",
-            phrases: matches!(layout, "phrases" | "cloze" | "polish"),
+            correction: correction.map(std::sync::Mutex::new),
+            cloze: matches!(layout, "cloze" | "polish" | "denoise"),
+            polish: matches!(layout, "polish" | "denoise"),
+            phrases: matches!(layout, "phrases" | "cloze" | "polish" | "denoise"),
             extra: extra.map(std::sync::Mutex::new),
             listwise: listwise.map(std::sync::Mutex::new),
             vocab,
@@ -449,13 +477,25 @@ pub fn predict(
             dictionary,
             session,
             &vocab,
-            matches!(layout, "phrases" | "cloze" | "polish"),
+            matches!(layout, "phrases" | "cloze" | "polish" | "denoise"),
         )?;
     }
-    if matches!(layout, "cloze" | "polish") {
+    if matches!(layout, "cloze" | "polish" | "denoise") {
         let session = context.as_mut().context("Missing context model")?;
         for (p, input) in pools.iter_mut().zip(&inputs) {
-            cloze::apply(p, input, dictionary, session, &vocab, layout == "polish")?;
+            cloze::apply(
+                p,
+                input,
+                dictionary,
+                session,
+                &vocab,
+                matches!(layout, "polish" | "denoise"),
+            )?;
+        }
+    }
+    if let Some(session) = correction.as_mut() {
+        for (pool, input) in pools.iter_mut().zip(&inputs) {
+            denoise::apply(pool, input, dictionary, session, &vocab)?;
         }
     }
     ranked_outputs(
@@ -469,6 +509,8 @@ impl Search {
         let previous = self.single.len();
         merge_candidates(&mut self.single, &self.pair);
         Pool {
+            polish_size: 0,
+            denoised: Vec::new(),
             cloze_size: 0,
             polished: Vec::new(),
             phrase_size: 0,
@@ -501,7 +543,10 @@ impl Search {
     }
 }
 
+#[cfg_attr(test, derive(Default))]
 struct Pool {
+    polish_size: usize,
+    denoised: Vec<String>,
     cloze_size: usize,
     polished: Vec<String>,
     phrase_size: usize,
@@ -562,6 +607,9 @@ impl Pool {
         let scores = self.scores.iter().copied();
         if self.pair.is_empty() {
             return rerank(&self.candidates, scores);
+        }
+        if !self.denoised.is_empty() {
+            return self.denoised.iter().collect();
         }
         if !self.polished.is_empty() {
             return self.polished.iter().collect();
@@ -712,6 +760,8 @@ fn ranked_outputs(
                 "pool":contextual.then_some(&pool.candidates),
                 "original":contextual.then_some(pool.previous()),
                 "previous_ranked":old,
+                "polish_size":(!pool.denoised.is_empty()).then_some(pool.polish_size),
+                "polish_ranked":(!pool.denoised.is_empty()).then_some(&pool.polished),
                 "cloze_size":(!pool.polished.is_empty()).then_some(pool.cloze_size),
                 "cloze_ranked":(!pool.polished.is_empty()).then_some(&pool.cloze),
                 "phrase_size":(!pool.cloze.is_empty()).then_some(pool.phrase_size),
@@ -758,6 +808,7 @@ fn percentiles(mut lengths: Vec<usize>) -> [usize; 3] {
 }
 
 struct Runner {
+    correction: Option<std::sync::Mutex<Session>>,
     polish: bool,
     cloze: bool,
     phrases: bool,
@@ -844,6 +895,12 @@ impl Runner {
                     &self.vocab,
                     self.polish,
                 )?;
+            }
+            if let Some(m) = &self.correction {
+                let mut session = m
+                    .lock()
+                    .map_err(|_| anyhow::anyhow!("Correction session failed"))?;
+                denoise::apply(&mut pool, text, dictionary, &mut session, &self.vocab)?;
             }
             let ranked = pool.rank_with(Some(dictionary));
             let best = ranked.first().context("No reverse candidate")?;
