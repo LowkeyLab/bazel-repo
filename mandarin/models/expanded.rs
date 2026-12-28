@@ -220,6 +220,7 @@ pub(super) fn apply(
     dictionary: &mandarin::Dictionary,
     session: &mut Session,
     vocab: &HashMap<String, i64>,
+    phrases: bool,
 ) -> Result<()> {
     for (i, (chunk, group)) in pools.chunks_mut(128).zip(inputs.chunks(128)).enumerate() {
         let texts = chunk
@@ -257,6 +258,17 @@ pub(super) fn apply(
                 &mut texts,
                 &mut scores,
             )?;
+            if phrases {
+                super::phrases::apply(
+                    pool,
+                    input,
+                    dictionary,
+                    session,
+                    vocab,
+                    &mut texts,
+                    &mut scores,
+                )?;
+            }
         }
         if inputs.len() > 128 {
             use std::io::Write;

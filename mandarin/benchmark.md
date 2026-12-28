@@ -382,6 +382,204 @@ as p95 and counts all completed requests for throughput. Other work ran
 on the same host during these measurements. Use the results for diagnosis
 only. The Railway latency target requires a separate run on Railway.
 
+## Checking more alternatives for fifth place
+
+### Where the previous pass lost answers
+
+The [previous run](evaluation/cloze/bert-cloze-fp32.json) missed 86
+of the 8,011 inputs with one reference.
+
+- Of 29 missing answers, eight lacked a required character at its
+  position. Nine more lacked an adjacent pair. The remaining 12 had
+  every pair somewhere in the pool. Sixteen were one edit away from
+  an existing candidate.
+- Of 57 answers below fifth, the confidence threshold skipped 16
+  inputs. The contextual shortlist excluded another 21 answers.
+  Chinese BERT ranked five below fifth, eight second through fifth,
+  and seven first. In four of those seven cases, a selected alternative
+  had no score. Treating the missing value as positive infinity
+  blocked the winner.
+
+### Search and ranking changes
+
+The optional `polish` layout evaluates a wider search when MacBERT
+scores every candidate below 4 or disagrees with the first choice.
+It estimates character scores from up to two sentence contexts,
+checks single substitutions across the pool, and keeps up to 192 new
+candidates. Chinese BERT then scores a shortlist of existing and new
+sentences at disputed positions.
+
+First place stays fixed. A challenger for a lower slot can trail the
+leading score by up to six log units if it beats the weakest eligible
+alternative by at least four. The selector protects strong agreement
+between search directions. When MacBERT has a confident prediction,
+the selector respects its explicit rejections.
+
+A separate check compares the preceding context winner with scored
+alternatives when one of the five lacks a score. For characters
+outside the encoder vocabulary, dictionary support for an adjacent
+pair can justify a substitution. This check requires a negatively
+scored alternative to replace and preserves first place.
+
+### Results and stopping point
+
+| Single-reference inputs | Previous | Wider search |
+| ----------------------- | -------: | -----------: |
+| Missing from the pool   |       29 |           23 |
+| Present but below fifth |       57 |           46 |
+| First choice            |    7,574 |        7,574 |
+| First five              |    7,925 |        7,942 |
+
+The [frozen run](evaluation/polish/bert-polish-fp32.json) retained
+all 7,925 previous hits. Six missing answers entered the pool. One
+reached the first five and five entered the lower ranks. Sixteen of
+the 57 previous ranking misses reached the first five. On the 1,989
+inputs with multiple answers, hits rose from 1,968 to 1,971 without
+losses. The [validation run](evaluation/polish/validation.json) used
+the complete pipeline and retained all 229 top-five hits.
+
+The first set of safeguards reached 7,935 unique hits. Checking
+2,497 additional inputs where the models disagreed raised this to
+7,936. Comparing challengers with the weakest eligible alternative
+raised it to 7,942. A broader dictionary rule lost five previous
+hits. A follow-up replay tested 36 combinations of score margins
+and slot protections on unchanged selections. None gained hits
+without losses. The remaining 23 coverage failures include six
+missing characters, eight missing pairs, and nine incomplete paths.
+Of the 46 ranking misses, one skipped the wider pass, 31 missed
+the shortlist, seven scored below fifth, and seven scored within
+five but failed selection.
+
+Use the [expanded model setup](#more-training-data-for-reverse-conversion)
+and replace `bert expanded fp32` with `bert polish fp32`. The frozen
+run reused unchanged predictions and replayed saved scores for the
+selection trials. These comparisons reflect repeated tuning on the
+same references. Use fresh, independently verified inputs to assess
+generalization before further tuning. This experiment leaves the
+deployed service and the forward model unchanged.
+
+## Predicting disputed characters from context
+
+### Diagnosis after whole-word search
+
+Replaying the [whole-word run](evaluation/phrases/bert-phrases-fp32.json)
+reproduced the saved scores. Of 33 missing answers, 12 lacked a
+character at the required position. Another eight lacked an adjacent
+pair. The other 13 had all the pairs across different candidates.
+The nearest candidate needed one edit for 17 answers and multiple
+edits for 16.
+
+Of 61 ranking misses, the MacBERT shortlist skipped 11. MacBERT
+ranked 43 below fifth. It put six in positions two through five and
+one first, but the selection rules kept other candidates.
+
+### Search across word boundaries
+
+The optional `cloze` layout runs when the highest sentence score
+is below 3. It masks spans of one to four characters in the leading
+sentence. Averaging predictions for both ends lets the search cross
+word boundaries without relying on a single neighboring character.
+It combines these predictions with dictionary pair counts and keeps
+up to 64 paths.
+
+The search also masks individual positions in several candidates.
+It keeps up to 128 edits by score improvement and sends up to eight
+to the final comparison. Chinese BERT predicts each disputed character
+from the rest of its sentence. The selector sums log probabilities over
+the same positions for every contender and requires a lead of at least
+two over the strongest selected answer. First place stays fixed.
+
+One new edit displaced a previous hit in an early run. The selector
+now requires every selected sentence to have a negative MacBERT
+score before an edit that MacBERT never scored can replace one.
+
+### Results with character prediction
+
+| Single-reference inputs | Whole words | With character prediction |
+| ----------------------- | ----------: | ------------------------: |
+| Missing from the pool   |          33 |                        29 |
+| Present but below fifth |          61 |                        57 |
+| First choice            |       7,574 |                     7,574 |
+| First five              |       7,917 |                     7,925 |
+
+The [frozen run](evaluation/cloze/bert-cloze-fp32.json) retained all
+7,917 previous hits. Four missing answers entered the pool. One
+reached the first five and three entered the lower ranks. Seven
+previous ranking misses reached the first five. For inputs with
+multiple references, hits rose from 1,964 to 1,968 of 1,989 with
+no losses.
+
+Use the [expanded model setup](#more-training-data-for-reverse-conversion)
+and replace `bert expanded fp32` with `bert cloze fp32`. The frozen
+run reused unchanged stages. The final selector replay used saved
+model scores and verified the previous selections for every row.
+Repeated analysis of this benchmark informed the changes, so the
+gains need confirmation on fresh inputs.
+The [validation run](evaluation/cloze/validation.json) used the complete
+pipeline and retained all 229 top-five hits.
+
+## Whole words in reverse conversion
+
+### Why the previous search missed answers
+
+A replay matched the [previous report](evaluation/expanded/bert-expanded-fp32.json)
+on all 10,000 inputs. Among the 8,011 inputs with one reference,
+41 answers were missing. For 15, no candidate had a required character
+at its position. Another 11 lacked an adjacent pair. The other 15 had
+all the pairs across different candidates. Even the nearest candidate
+needed multiple edits for 19 answers.
+
+Another 64 answers were in the pool but outside the first five.
+The shortlist excluded 26 before the final encoder ran. MacBERT
+ranked 30 below fifth. Seven ranked second through fifth, but only
+the leader could challenge the selected answers. One ranked first
+with a lead below the required 0.75.
+
+### Search and selection changes
+
+The optional `phrases` layout replaces two to four syllables with a
+dictionary word. It tries repeated words separately and together.
+For example, it can replace both copies of a homophone without
+keeping a partially corrected sentence in the beam. The search adds
+up to 96 alternatives when the highest score is below 1, up to 32
+below 4, and none otherwise.
+
+MacBERT also scores the Chinese BERT leader and candidates supported
+by two search directions if the shortlist skipped them. When the
+highest original score is below 3, it revisits the first 16 candidates.
+The selector keeps first place fixed and can change one alternative.
+Previously rejected candidates need independent support. An initial
+trial without that safeguard lost seven previous hits.
+
+An early validation run lost one answer when two rare characters
+mapped to the same unknown token. The selector now excludes new
+alternatives containing Hanzi outside the encoder vocabulary.
+
+### Results with whole words
+
+| Single-reference inputs | Previous | With whole words |
+| ----------------------- | -------: | ---------------: |
+| Missing from the pool   |       41 |               33 |
+| Present but below fifth |       64 |               61 |
+| First choice            |    7,574 |            7,574 |
+| First five              |    7,906 |            7,917 |
+
+The [frozen run](evaluation/phrases/bert-phrases-fp32.json) kept all
+7,906 previous hits. Eight missing answers entered the pool. Six
+reached the first five and two joined the lower ranks. Five of the
+64 previous ranking misses reached the first five. On inputs with
+multiple references, hits increased from 1,960 to 1,964 out of 1,989
+with no losses. The [validation run](evaluation/phrases/validation.json)
+used the complete pipeline. All 229 inputs had an accepted answer
+in the first five.
+
+Use the [expanded model setup](#more-training-data-for-reverse-conversion)
+and replace `bert expanded fp32` with `bert phrases fp32`. The frozen
+run reused cached predictions from unchanged stages and recomputed
+the new scores and selection. The search and selection changes reflect
+repeated analysis of this benchmark. A new evaluation sample would
+help measure how well they generalize.
+
 ## More training data for reverse conversion
 
 ### Where the previous search lost answers

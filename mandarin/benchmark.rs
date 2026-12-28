@@ -162,6 +162,12 @@ struct Prediction {
     mix_size: Option<usize>,
     mask_size: Option<usize>,
     list_size: Option<usize>,
+    cloze_size: Option<usize>,
+    cloze_ranked: Option<Vec<String>>,
+    phrase_size: Option<usize>,
+    phrase_ranked: Option<Vec<String>>,
+    expanded_size: Option<usize>,
+    expanded_ranked: Option<Vec<String>>,
     review_size: Option<usize>,
     review_ranked: Option<Vec<String>>,
     list_ranked: Option<Vec<String>>,
@@ -230,6 +236,45 @@ fn record_reranking(
     hit: impl Fn(&[String]) -> bool,
     mut add: impl FnMut(&str, bool),
 ) {
+    if let Some((old, n)) = p.cloze_ranked.as_ref().zip(p.cloze_size) {
+        let found = hit(&pool[..n.min(pool.len())]);
+        add("before_polish_pool", found);
+        add("before_polish_top5", hit(old));
+        if !found {
+            add("polish_recovered", hit(pool));
+            add("polish_missing/top5", top5);
+        } else if !hit(old) {
+            add("polish_low/top5", top5);
+        } else {
+            add("polish_retained/top5", top5);
+        }
+    }
+    if let Some((old, n)) = p.phrase_ranked.as_ref().zip(p.phrase_size) {
+        let found = hit(&pool[..n.min(pool.len())]);
+        add("before_cloze_pool", found);
+        add("before_cloze_top5", hit(old));
+        if !found {
+            add("cloze_recovered", hit(pool));
+            add("cloze_missing/top5", top5);
+        } else if !hit(old) {
+            add("cloze_low/top5", top5);
+        } else {
+            add("cloze_retained/top5", top5);
+        }
+    }
+    if let Some((old, n)) = p.expanded_ranked.as_ref().zip(p.expanded_size) {
+        let found = hit(&pool[..n.min(pool.len())]);
+        add("before_phrases_pool", found);
+        add("before_phrases_top5", hit(old));
+        if !found {
+            add("phrase_recovered", hit(pool));
+            add("phrase_missing/top5", top5);
+        } else if !hit(old) {
+            add("phrase_low/top5", top5);
+        } else {
+            add("phrase_retained/top5", top5);
+        }
+    }
     if let Some((prior, n)) = p.mask_ranked.as_ref().zip(p.mask_size) {
         let present = hit(&pool[..n.min(pool.len())]);
         if let Some((old, count)) = p.list_ranked.as_ref().zip(p.list_size) {

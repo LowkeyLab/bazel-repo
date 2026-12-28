@@ -86,10 +86,13 @@ rust_binary(
     srcs = [
         "benchmark.rs",
         "models/beam.rs",
+        "models/cloze.rs",
         "models/expanded.rs",
         "models/inference.rs",
         "models/list.rs",
         "models/mix.rs",
+        "models/phrases.rs",
+        "models/polish.rs",
     ],
     crate_root = "benchmark.rs",
     edition = "2024",

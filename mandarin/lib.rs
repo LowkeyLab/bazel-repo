@@ -378,6 +378,15 @@ impl Dictionary {
             .ln_1p()
     }
 
+    /// Look up words by their syllables in reverse order, as used by the reverse index.
+    pub fn phrases(&self, reversed: &str) -> impl Iterator<Item = String> {
+        self.hanzi
+            .get(reversed)
+            .into_iter()
+            .flatten()
+            .map(|entry| entry.units.concat())
+    }
+
     pub fn homophones(&self, syllable: &str) -> impl Iterator<Item = &str> {
         self.hanzi
             .get(syllable)

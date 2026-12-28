@@ -1,11 +1,17 @@
 #[path = "beam.rs"]
 mod beam;
+#[path = "cloze.rs"]
+mod cloze;
 #[path = "expanded.rs"]
 mod expanded;
 #[path = "list.rs"]
 mod list;
 #[path = "mix.rs"]
 mod mix;
+#[path = "phrases.rs"]
+mod phrases;
+#[path = "polish.rs"]
+mod polish;
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::Path;
@@ -282,7 +288,10 @@ fn reverse_encoders(
     use_context: bool,
     warm: bool,
 ) -> Result<(Option<Session>, Option<Session>)> {
-    let listwise = if matches!(layout, "listwise" | "expanded") {
+    let listwise = if matches!(
+        layout,
+        "listwise" | "expanded" | "phrases" | "cloze" | "polish"
+    ) {
         ensure!(use_context, "Listwise ranking requires --context");
         let mac = root.join("macbert");
         ensure!(
@@ -297,7 +306,7 @@ fn reverse_encoders(
     } else {
         None
     };
-    let extra = if layout == "expanded" {
+    let extra = if matches!(layout, "expanded" | "phrases" | "cloze" | "polish") {
         Some(
             Session::builder()?
                 .with_intra_threads(if warm { 2 } else { 8 })?
@@ -307,6 +316,49 @@ fn reverse_encoders(
         None
     };
     Ok((listwise, extra))
+}
+
+fn inventory(root: &Path) -> Result<Vec<String>> {
+    let labels: Vec<String> = serde_json::from_slice(&std::fs::read(root.join("inventory.json"))?)?;
+    ensure!(
+        !labels.is_empty() && labels.windows(2).all(|pair| pair[0] < pair[1]),
+        "Expected a sorted, unique reading inventory"
+    );
+    Ok(labels)
+}
+
+fn load_sessions(
+    dir: &Path,
+    layout: &str,
+    architecture: &str,
+    precision: &str,
+    warm: bool,
+    use_context: bool,
+) -> Result<(Session, Option<Session>, Option<Session>)> {
+    let load = |task: &str| -> Result<Session> {
+        Ok(Session::builder()?
+            .with_intra_threads(if warm { 2 } else { 8 })?
+            .commit_from_file(dir.join(format!("{task}-{precision}.onnx")))?)
+    };
+    let (forward, reverse) = match layout {
+        "shared" => (load("shared")?, None),
+        "separate" | "listwise" | "expanded" | "phrases" | "cloze" | "polish" => {
+            (load("reading")?, Some(load("rank")?))
+        }
+        _ => anyhow::bail!(
+            "Expected shared, separate, listwise, expanded, phrases, cloze, or polish"
+        ),
+    };
+    let context = if use_context {
+        ensure!(
+            architecture == "bert" && precision == "fp32",
+            "Context requires FP32 Chinese BERT"
+        );
+        Some(load("span")?)
+    } else {
+        None
+    };
+    Ok((forward, reverse, context))
 }
 
 pub fn predict(
@@ -330,35 +382,17 @@ pub fn predict(
         .enumerate()
         .map(|(i, token)| Ok((token.to_owned(), i64::try_from(i)?)))
         .collect::<Result<HashMap<_, _>>>()?;
-    let labels: Vec<String> = serde_json::from_slice(&std::fs::read(root.join("inventory.json"))?)?;
-    ensure!(
-        !labels.is_empty() && labels.windows(2).all(|pair| pair[0] < pair[1]),
-        "Expected a sorted, unique reading inventory"
-    );
+    let labels = inventory(root)?;
     let choices = options(dictionary);
     let hidden = options(masked);
-    let load = |task: &str| -> Result<Session> {
-        Ok(Session::builder()?
-            .with_intra_threads(if warm { 2 } else { 8 })?
-            .commit_from_file(dir.join(format!("{task}-{precision}.onnx")))?)
-    };
-    let (mut forward, mut reverse) = match layout {
-        "shared" => (load("shared")?, None),
-        "separate" | "listwise" | "expanded" => (load("reading")?, Some(load("rank")?)),
-        _ => anyhow::bail!("Expected shared, separate, listwise, or expanded"),
-    };
-    let mut context = if use_context {
-        ensure!(
-            architecture == "bert" && precision == "fp32",
-            "Context requires FP32 Chinese BERT"
-        );
-        Some(load("span")?)
-    } else {
-        None
-    };
+    let (mut forward, mut reverse, mut context) =
+        load_sessions(&dir, layout, architecture, precision, warm, use_context)?;
     let (mut listwise, mut extra) = reverse_encoders(root, &dir, layout, use_context, warm)?;
     if warm {
         return Runner {
+            cloze: matches!(layout, "cloze" | "polish"),
+            polish: layout == "polish",
+            phrases: matches!(layout, "phrases" | "cloze" | "polish"),
             extra: extra.map(std::sync::Mutex::new),
             listwise: listwise.map(std::sync::Mutex::new),
             vocab,
@@ -409,7 +443,20 @@ pub fn predict(
         )?;
     }
     if let Some(session) = &mut extra {
-        expanded::apply(&mut pools, &inputs, dictionary, session, &vocab)?;
+        expanded::apply(
+            &mut pools,
+            &inputs,
+            dictionary,
+            session,
+            &vocab,
+            matches!(layout, "phrases" | "cloze" | "polish"),
+        )?;
+    }
+    if matches!(layout, "cloze" | "polish") {
+        let session = context.as_mut().context("Missing context model")?;
+        for (p, input) in pools.iter_mut().zip(&inputs) {
+            cloze::apply(p, input, dictionary, session, &vocab, layout == "polish")?;
+        }
     }
     ranked_outputs(
         dictionary, rows, &vocab, &pools, previous, &readings, &fallback,
@@ -422,6 +469,13 @@ impl Search {
         let previous = self.single.len();
         merge_candidates(&mut self.single, &self.pair);
         Pool {
+            cloze_size: 0,
+            polished: Vec::new(),
+            phrase_size: 0,
+            cloze: Vec::new(),
+            logits: Vec::new(),
+            expanded_size: 0,
+            phrases: Vec::new(),
             review_size: 0,
             shortlist: Vec::new(),
             expanded: Vec::new(),
@@ -448,6 +502,13 @@ impl Search {
 }
 
 struct Pool {
+    cloze_size: usize,
+    polished: Vec<String>,
+    phrase_size: usize,
+    cloze: Vec<String>,
+    logits: Vec<f32>,
+    expanded_size: usize,
+    phrases: Vec<String>,
     review_size: usize,
     shortlist: Vec<String>,
     expanded: Vec<String>,
@@ -501,6 +562,15 @@ impl Pool {
         let scores = self.scores.iter().copied();
         if self.pair.is_empty() {
             return rerank(&self.candidates, scores);
+        }
+        if !self.polished.is_empty() {
+            return self.polished.iter().collect();
+        }
+        if !self.cloze.is_empty() {
+            return self.cloze.iter().collect();
+        }
+        if !self.phrases.is_empty() {
+            return self.phrases.iter().collect();
         }
         if !self.expanded.is_empty() {
             return self.expanded.iter().collect();
@@ -642,6 +712,12 @@ fn ranked_outputs(
                 "pool":contextual.then_some(&pool.candidates),
                 "original":contextual.then_some(pool.previous()),
                 "previous_ranked":old,
+                "cloze_size":(!pool.polished.is_empty()).then_some(pool.cloze_size),
+                "cloze_ranked":(!pool.polished.is_empty()).then_some(&pool.cloze),
+                "phrase_size":(!pool.cloze.is_empty()).then_some(pool.phrase_size),
+                "phrase_ranked":(!pool.cloze.is_empty()).then_some(&pool.phrases),
+                "expanded_size":(!pool.phrases.is_empty()).then_some(pool.expanded_size),
+                "expanded_ranked":(!pool.phrases.is_empty()).then_some(&pool.expanded),
                 "review_size":(!pool.expanded.is_empty()).then_some(pool.review_size),
                 "review_ranked":(!pool.expanded.is_empty()).then_some(&pool.reviewed),
                 "list_size":(!pool.reviewed.is_empty()).then_some(pool.list_size),
@@ -682,6 +758,9 @@ fn percentiles(mut lengths: Vec<usize>) -> [usize; 3] {
 }
 
 struct Runner {
+    polish: bool,
+    cloze: bool,
+    phrases: bool,
     extra: Option<std::sync::Mutex<Session>>,
     listwise: Option<std::sync::Mutex<Session>>,
     vocab: HashMap<String, i64>,
@@ -721,6 +800,7 @@ impl Runner {
             );
             drop(session);
             drop(context);
+
             let mut results = results?;
             if let Some(ref list) = self.listwise {
                 let mut session = list
@@ -739,9 +819,32 @@ impl Runner {
                 let mut session = extra
                     .lock()
                     .map_err(|_| anyhow::anyhow!("Expanded session failed"))?;
-                expanded::apply(&mut results, &[text], dictionary, &mut session, &self.vocab)?;
+                expanded::apply(
+                    &mut results,
+                    &[text],
+                    dictionary,
+                    &mut session,
+                    &self.vocab,
+                    self.phrases,
+                )?;
             }
-            let pool = results.pop().context("Missing reverse results")?;
+            let mut pool = results.pop().context("Missing reverse results")?;
+            if self.cloze {
+                let mut context = self
+                    .context
+                    .as_ref()
+                    .context("Missing context model")?
+                    .lock()
+                    .map_err(|_| anyhow::anyhow!("Context session failed"))?;
+                cloze::apply(
+                    &mut pool,
+                    text,
+                    dictionary,
+                    &mut context,
+                    &self.vocab,
+                    self.polish,
+                )?;
+            }
             let ranked = pool.rank_with(Some(dictionary));
             let best = ranked.first().context("No reverse candidate")?;
             return Ok(serde_json::to_vec(best)?);
