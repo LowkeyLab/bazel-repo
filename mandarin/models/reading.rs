@@ -6,9 +6,9 @@ use anyhow::{Context, Result, ensure};
 
 use mandarin::is_hanzi;
 
-pub(crate) type Choices = BTreeMap<char, BTreeSet<String>>;
+pub type Choices = BTreeMap<char, BTreeSet<String>>;
 
-pub(crate) fn encode(
+pub fn encode(
     text: &str,
     vocab: &HashMap<String, i64>,
     width: usize,
@@ -25,7 +25,7 @@ pub(crate) fn encode(
     (ids, mask)
 }
 
-pub(crate) fn decode(
+pub fn decode(
     text: &str,
     values: &[f32],
     labels: &[String],
@@ -58,7 +58,7 @@ pub(crate) fn decode(
         .collect()
 }
 
-pub(crate) fn options(dictionary: &mandarin::Dictionary) -> Choices {
+pub fn options(dictionary: &mandarin::Dictionary) -> Choices {
     dictionary
         .readings()
         .into_iter()
@@ -66,7 +66,7 @@ pub(crate) fn options(dictionary: &mandarin::Dictionary) -> Choices {
         .collect()
 }
 
-pub(crate) fn inventory(root: &Path) -> Result<Vec<String>> {
+pub fn inventory(root: &Path) -> Result<Vec<String>> {
     let labels: Vec<String> = serde_json::from_slice(&std::fs::read(root.join("inventory.json"))?)?;
     ensure!(
         !labels.is_empty() && labels.windows(2).all(|pair| pair[0] < pair[1]),
@@ -75,7 +75,7 @@ pub(crate) fn inventory(root: &Path) -> Result<Vec<String>> {
     Ok(labels)
 }
 
-pub(crate) fn load_vocab(dir: &Path) -> Result<HashMap<String, i64>> {
+pub fn load_vocab(dir: &Path) -> Result<HashMap<String, i64>> {
     std::fs::read_to_string(dir.join("vocab.txt"))?
         .lines()
         .enumerate()

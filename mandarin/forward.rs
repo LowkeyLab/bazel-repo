@@ -8,7 +8,7 @@ use tokio::sync::Mutex;
 use crate::reading;
 
 #[derive(Clone)]
-pub(crate) struct Forward(Option<Arc<Mutex<Reader>>>);
+pub struct Forward(Option<Arc<Mutex<Reader>>>);
 
 struct Reader {
     session: Session,
@@ -18,7 +18,7 @@ struct Reader {
 }
 
 impl Forward {
-    pub(crate) fn load(dictionary: &mandarin::Dictionary) -> Result<Self> {
+    pub fn load(dictionary: &mandarin::Dictionary) -> Result<Self> {
         let Some(root) = std::env::var_os("MANDARIN_MODEL_DIR").map(PathBuf::from) else {
             return Ok(Self(None));
         };
@@ -45,7 +45,7 @@ impl Forward {
         Ok(Self(Some(Arc::new(Mutex::new(reader)))))
     }
 
-    pub(crate) async fn predict(
+    pub async fn predict(
         &self,
         dictionary: &mandarin::Dictionary,
         text: &str,

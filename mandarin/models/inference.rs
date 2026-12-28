@@ -351,7 +351,7 @@ fn validate_variant(architecture: &str, precision: &str) -> Result<()> {
 }
 
 /// Evaluate the HTTP server's combination without loading any reverse network.
-pub(super) fn reader_predictions(
+pub fn reader_predictions(
     rows: &[Reference],
     dictionary: &mandarin::Dictionary,
     masked: &mandarin::Dictionary,

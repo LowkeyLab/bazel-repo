@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 
 /// Returns whether the converter treats this character as Hanzi.
+#[must_use]
 pub const fn is_hanzi(c: char) -> bool {
     matches!(c,'㐀'..='䶿'|'一'..='鿿'|'〇'|'𠀀'..='𲎯')
 }
