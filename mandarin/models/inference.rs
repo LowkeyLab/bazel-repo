@@ -38,6 +38,21 @@ fn encode(text: &str, vocab: &HashMap<String, i64>, width: usize) -> (Vec<i64>, 
     (ids, mask)
 }
 
+// Two candidates can produce identical token sequences after masking.
+// Score each distinct sequence once and replay callbacks in input order.
+fn batch_rows(tokens: &[i64], width: usize) -> (Vec<usize>, Vec<usize>) {
+    let mut seen = HashMap::new();
+    let mut unique = Vec::new();
+    let mut rows = Vec::new();
+    for (i, row) in tokens.chunks_exact(width).enumerate() {
+        rows.push(*seen.entry(row).or_insert_with(|| {
+            unique.push(i);
+            unique.len() - 1
+        }));
+    }
+    (unique, rows)
+}
+
 fn batches(
     session: &mut Session,
     vocab: &HashMap<String, i64>,
@@ -64,7 +79,16 @@ fn batches(
             ids.extend(tokens);
             masks.extend(mask);
         }
-        let shape = [batch.len(), width];
+        let (unique, rows) = batch_rows(&ids, width);
+        if unique.len() < batch.len() {
+            for (to, &from) in unique.iter().enumerate() {
+                ids.copy_within(from * width..(from + 1) * width, to * width);
+                masks.copy_within(from * width..(from + 1) * width, to * width);
+            }
+            ids.truncate(unique.len() * width);
+            masks.truncate(unique.len() * width);
+        }
+        let shape = [unique.len(), width];
         let output = session.run(ort::inputs![
             Tensor::from_array((shape, ids))?,
             Tensor::from_array((shape, masks))?
@@ -74,14 +98,12 @@ fn batches(
             .context("Missing model output")?
             .try_extract_tensor::<f32>()?;
         ensure!(
-            !dims.is_empty() && usize::try_from(dims[0])? == batch.len() && !values.is_empty(),
+            !dims.is_empty() && usize::try_from(dims[0])? == unique.len() && !values.is_empty(),
             "Unexpected batch size"
         );
-        for (&index, values) in batch
-            .iter()
-            .zip(values.chunks_exact(values.len() / batch.len()))
-        {
-            consume(index, values)?;
+        let stride = values.len() / unique.len();
+        for (&index, row) in batch.iter().zip(rows) {
+            consume(index, &values[row * stride..(row + 1) * stride])?;
         }
     }
     Ok(())
@@ -1016,6 +1038,13 @@ impl Runner {
 #[cfg(test)]
 mod tests {
     use googletest::prelude::{assert_that, eq};
+
+    #[test]
+    fn duplicate_masks_preserve_row_order() {
+        let (unique, rows) = super::batch_rows(&[103, 5, 103, 5, 7, 103, 103, 5], 2);
+        assert_that!(unique, eq(&vec![0, 2]));
+        assert_that!(rows, eq(&vec![0, 0, 1, 0]));
+    }
 
     #[test]
     fn keeps_an_agreed_phrase_when_noisy_edits_score_higher() {

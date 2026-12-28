@@ -360,7 +360,76 @@ nix develop --command bazel run //mandarin:benchmark -- \
   "$arch" "$layout" "$precision" "$m/data/cedict.txt" "$m/data/dict.txt"
 ```
 
+### Railway runtime target
+
+Use one Railway Pro replica with the full [per-replica limits](https://docs.railway.com/reference/scaling)
+of 24 `vCPU` and 24 GB of memory for the FP32 `denoise` pipeline.
+The [service totals](https://docs.railway.com/pricing/plans) include
+multiple replicas. Extra replicas can serve concurrent requests but
+don't split one conversion across machines.
+
+Keep the weights fixed. Measure warm p95 against the 500 ms target
+in both directions at concurrency levels 1, 4, and 8. Record the
+inference thread count separately from the CPU limit. The current
+warm runner uses two threads per session. Test thread counts on
+Railway before drawing conclusions about latency.
+
+### Railway pruning and batching experiment
+
+The [Railway measurements](evaluation/denoise/railway-profile.json)
+compare five search strategies on one replica with 24 virtual CPUs and 24 GB of memory.
+All six FP32 networks used four threads per session. The probe used
+one request at a time and timed conversion through serialization of
+the readings or the ordered top five. It excluded HTTP transport.
+For each direction, the probe took the first input at each benchmark
+length for warmup, then up to 24 more in file order. That left 24,
+24, and 22 measured inputs at lengths 9, 13, and 23.
+
+| Reverse search                          | Pooled p95 (ms) | Top one | Top five |
+| --------------------------------------- | --------------: | ------: | -------: |
+| Rank 12 dictionary candidates           |             425 |   35/70 |    39/70 |
+| One context pass, then rank 12          |             920 |   53/70 |    54/70 |
+| Full span search and local edits        |           4,929 |   61/70 |    66/70 |
+| Full pipeline with pruning and batching |          68,320 |   67/70 |    70/70 |
+| Original pipeline at `21a36933`         |         100,608 |   67/70 |    70/70 |
+
+The table follows execution order. Each row represents one run.
+The pooled p95 uses rank 67 of 70 in ascending order. The sample
+gives long sentences more weight than the full benchmark. Host variability and the small sample
+limit comparisons. At 9 syllables, p95 rose from 23.14 to 23.89
+seconds. At 13 and 23 syllables, it fell from 47.69 to 44.47 and
+from 117.44 to 86.70 seconds, respectively.
+
+The full pipelines returned identical results on all 140 requests.
+Forward p95 rose from 52 to 87 ms. All 92 aggregate metrics on the
+separate 229-row validation set matched. The experiment didn't rerun
+the full 10,000-row accuracy benchmark or test concurrent traffic.
+
+The original pipeline spent about 695 seconds scoring sentences,
+519 seconds on beam search and related masks, and 377 seconds on
+contextual corrections across 73 reverse inputs including warmups.
+The revised search batches independent directions, shares identical
+masked inputs within batches, and stops scoring candidates whose
+maximum possible score can't affect selection. Beam search calls to
+the batching function fell from 3,378 to 1,894. Sentence scoring
+still received 34,513 rows across three ranking models.
+
+A separate replay used cached predictions from 10,000 inputs.
+Stopping after span search when the leading classifier score reached
+10 would have skipped later stages on 3,067 inputs. It would have
+lost 16 previous top-five hits and 23 previous first choices.
+
+Only the dictionary shortcut met the pooled latency target. It missed
+31 correct answers and took 572 ms at p95 for 23 syllables. A fallback
+to full search on those 31 inputs would exceed the three slow requests
+the pooled target allows. The full search exceeded 500 ms on every
+measured reverse request. Keep the shortcuts out of the converter.
+
 ### Local timing
+
+The following command reproduces the earlier local tests. The full
+`denoise` pipeline exceeded 4 GiB in a separate local test without a
+memory cap. Omit `MemoryMax=4G` for that layout.
 
 Use the following command on a Linux host with a user systemd session
 and logical CPUs 0 and 2. It limits the process to those CPUs and 4 GiB

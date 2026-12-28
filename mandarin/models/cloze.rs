@@ -98,8 +98,30 @@ fn paths(columns: &[Column], dictionary: &mandarin::Dictionary) -> Vec<String> {
 
 // Score the same positions in every sentence. Normalize against the
 // whole vocabulary because each mask sees a different context.
+// Log probabilities are nonpositive. A partial sum strictly below
+// every completed challenger cannot catch up, even with perfect scores
+// at the remaining positions. Keep ties for deterministic tie breaking.
+fn survivors(challengers: &[usize], keep: usize, values: &[f64]) -> Vec<usize> {
+    let floor = challengers
+        .iter()
+        .take(keep)
+        .map(|&j| values[j])
+        .fold(f64::INFINITY, f64::min);
+    challengers
+        .iter()
+        .skip(keep)
+        .copied()
+        .filter(|&j| values[j] >= floor)
+        .collect()
+}
+
+// The first pass needs the four strongest sentences for the next
+// search. The second needs only the strongest challenger. Both need
+// every incumbent's exact score to choose the replacement slot.
 pub(super) fn likelihood(
     texts: &[String],
+    incumbents: &[String],
+    keep: usize,
     session: &mut Session,
     vocab: &Vocab,
 ) -> Result<Vec<f64>> {
@@ -107,27 +129,52 @@ pub(super) fn likelihood(
         .iter()
         .map(|s| s.chars().collect::<Vec<_>>())
         .collect::<Vec<_>>();
-    let mut masks = Vec::new();
+    let disputed = chars[0]
+        .iter()
+        .enumerate()
+        .filter_map(|(i, &c)| (is_hanzi(c) && chars.iter().any(|s| s[i] != c)).then_some(i))
+        .collect::<Vec<_>>();
+    let mut values = vec![0.; texts.len()];
+    let mut challengers = Vec::new();
     let mut tasks = Vec::new();
-    let mut inputs = Vec::new();
-    for (i, &c) in chars[0].iter().enumerate() {
-        if !is_hanzi(c) || chars.iter().all(|s| s[i] == c) {
-            continue;
-        }
-        for (j, s) in chars.iter().enumerate() {
-            masks.push((i, 1));
-            tasks.push((
-                j,
-                usize::try_from(
-                    *vocab
-                        .get(&s[i].to_string())
-                        .context("Unknown masked character")?,
-                )?,
-            ));
-            inputs.push(texts[j].as_str());
+    for (j, s) in texts.iter().enumerate() {
+        if !incumbents.contains(s) {
+            challengers.push(j);
         }
     }
-    let mut values = vec![0.; texts.len()];
+    let split = 2.min(disputed.len());
+    for (k, &i) in disputed.iter().enumerate() {
+        for j in 0..texts.len() {
+            if k < split || !challengers.iter().skip(keep).any(|&x| x == j) {
+                tasks.push((j, i));
+            }
+        }
+    }
+    score_masks(texts, &chars, &tasks, session, vocab, &mut values)?;
+    tasks.clear();
+    let remaining = survivors(&challengers, keep, &values);
+    for &i in &disputed[split..] {
+        for &j in &remaining {
+            tasks.push((j, i));
+        }
+    }
+    score_masks(texts, &chars, &tasks, session, vocab, &mut values)?;
+    Ok(values)
+}
+
+fn score_masks(
+    texts: &[String],
+    chars: &[Vec<char>],
+    tasks: &[(usize, usize)],
+    session: &mut Session,
+    vocab: &Vocab,
+    values: &mut [f64],
+) -> Result<()> {
+    let inputs = tasks
+        .iter()
+        .map(|&(j, _)| texts[j].as_str())
+        .collect::<Vec<_>>();
+    let masks = tasks.iter().map(|&(_, i)| (i, 1)).collect::<Vec<_>>();
     batches(
         session,
         vocab,
@@ -135,7 +182,12 @@ pub(super) fn likelihood(
         "context",
         Some(&masks),
         |k, row| {
-            let (j, id) = tasks[k];
+            let (j, i) = tasks[k];
+            let id = usize::try_from(
+                *vocab
+                    .get(&chars[j][i].to_string())
+                    .context("Unknown masked character")?,
+            )?;
             let logits = &row[..vocab.len()];
             let peak = logits.iter().copied().fold(f32::NEG_INFINITY, f32::max);
             let normalizer = logits
@@ -145,8 +197,7 @@ pub(super) fn likelihood(
             values[j] += f64::from(logits[id] - peak) - normalizer.ln();
             Ok(())
         },
-    )?;
-    Ok(values)
+    )
 }
 
 fn choose(pool: &Pool, texts: &[String], values: &[f64]) -> Vec<String> {
@@ -326,7 +377,7 @@ pub(super) fn apply(
     let edits = replacements(pool, &columns, &texts, session, vocab)?;
     merge_candidates(&mut pool.candidates, &edits);
     merge_candidates(&mut texts, &edits[..edits.len().min(8)]);
-    let values = likelihood(&texts, session, vocab)?;
+    let values = likelihood(&texts, &pool.phrases, 4, session, vocab)?;
     pool.cloze = choose(pool, &texts, &values);
     if polish {
         super::polish::apply(pool, input, dictionary, session, vocab, &texts, &values)?;
@@ -337,6 +388,16 @@ pub(super) fn apply(
 #[cfg(test)]
 mod tests {
     use googletest::prelude::{assert_that, eq};
+    #[test]
+    fn pruning_keeps_ties_and_ignores_incumbent_scores() {
+        let values = [-100., -1., -3., -4., -3., -2.];
+        let candidates = [1, 2, 3, 4, 5];
+        assert_that!(super::survivors(&candidates, 2, &values), eq(&vec![4, 5]));
+        assert_that!(
+            super::survivors(&candidates, 1, &values),
+            eq(&Vec::<usize>::new())
+        );
+    }
     #[test]
     fn keeps_first_and_demands_contextual_gain() {
         let texts = ["甲", "乙", "丙", "丁", "戊", "己"].map(String::from);

@@ -8,12 +8,15 @@ use super::{Pool, batches, is_hanzi, merge_candidates, rank_cost, sentence_score
 
 const WIDTH: usize = 5;
 
+#[derive(Clone)]
 struct Position {
     offset: usize,
     choices: Vec<(char, usize)>,
 }
 
 struct State {
+    reverse: bool,
+    paired: bool,
     width: usize,
     positions: Vec<Position>,
     paths: Vec<(String, f64)>,
@@ -83,13 +86,7 @@ fn extend(
     Ok(())
 }
 
-fn sweep(
-    states: &mut [State],
-    session: &mut Session,
-    vocab: &HashMap<String, i64>,
-    reverse: bool,
-    paired: bool,
-) -> Result<()> {
+fn sweep(states: &mut [State], session: &mut Session, vocab: &HashMap<String, i64>) -> Result<()> {
     let steps = states
         .iter()
         .map(|s| s.positions.len())
@@ -100,6 +97,7 @@ fn sweep(
         let mut masks = Vec::new();
         let mut texts = Vec::new();
         for (row, state) in states.iter().enumerate() {
+            let reverse = state.reverse;
             let positions = &state.positions;
             if step >= positions.len() {
                 continue;
@@ -115,7 +113,7 @@ fn sweep(
             } else {
                 Some(i + 1)
             };
-            let hide = paired
+            let hide = state.paired
                 && neighbor
                     .and_then(|j| positions.get(j))
                     .is_some_and(|other| offset.abs_diff(other.offset) == 1);
@@ -135,7 +133,7 @@ fn sweep(
             |n, logits| {
                 ensure!(logits.len() == 2 * vocab.len(), "Expected paired masks");
                 let (row, path, position) = tasks[n];
-                let start = if reverse { vocab.len() } else { 0 };
+                let start = if states[row].reverse { vocab.len() } else { 0 };
                 extend(
                     &mut next[row],
                     path,
@@ -173,20 +171,26 @@ pub(super) fn expand(
             } else {
                 positions(dictionary, vocab, text)?
             };
-            states.push(State {
-                width: WIDTH,
-                positions,
-                paths: Vec::new(),
-            });
-        }
-        for (backward, paired) in [(false, true), (true, true), (false, false)] {
-            for (pool, state) in group.iter().zip(&mut states) {
-                if !state.positions.is_empty() {
-                    state.paths = vec![(pool.span_ranked.first().context("No seed")?.clone(), 0.0)];
-                }
+            // These searches share a seed but never consume each other's
+            // output. Batch their current steps while keeping separate beams.
+            for (reverse, paired) in [(false, true), (true, true), (false, false)] {
+                let paths = if positions.is_empty() {
+                    Vec::new()
+                } else {
+                    vec![(pool.span_ranked.first().context("No seed")?.clone(), 0.0)]
+                };
+                states.push(State {
+                    reverse,
+                    paired,
+                    width: WIDTH,
+                    positions: positions.clone(),
+                    paths,
+                });
             }
-            sweep(&mut states, session, vocab, backward, paired)?;
-            for (pool, state) in group.iter_mut().zip(&mut states) {
+        }
+        sweep(&mut states, session, vocab)?;
+        for (pool, directions) in group.iter_mut().zip(states.chunks_mut(3)) {
+            for state in directions {
                 if !state.paths.is_empty() {
                     let list = state
                         .paths
@@ -279,12 +283,14 @@ pub(super) fn revisit(
             let uncertain = pool.scores.iter().all(|&v| v < 0.0);
             let seed = pool.beam_ranked.first().context("Missing seed")?.clone();
             states.push(State {
+                reverse: true,
+                paired: false,
                 positions: positions(dictionary, vocab, text)?,
                 paths: vec![(seed, 0.0)],
                 width: if uncertain { 12 } else { WIDTH },
             });
         }
-        sweep(&mut states, session, vocab, true, false)?;
+        sweep(&mut states, session, vocab)?;
         for (pool, state) in group.iter_mut().zip(states) {
             let list = state
                 .paths

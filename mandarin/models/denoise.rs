@@ -246,10 +246,21 @@ pub(super) fn apply(
         .take(24)
         .collect::<Vec<_>>();
     let start = texts.len();
-    rescore(session, vocab, &mut texts, &mut scores, more)?;
+    texts.extend(more);
     let words = word_edits(pool, input, dictionary, vocab, &texts)?;
-    rescore(session, vocab, &mut texts, &mut scores, words)?;
+    texts.extend(words);
     merge_candidates(&mut pool.candidates, &texts[start..]);
+    // A sum of log probabilities cannot exceed zero. Even a perfect
+    // challenger needs three log units of headroom to displace a seed.
+    if !texts[..start]
+        .iter()
+        .zip(&scores)
+        .any(|(s, &v)| v <= -3.0 && pool.polished.iter().skip(1).any(|t| t == s))
+    {
+        return Ok(());
+    }
+    let extra = texts.split_off(start);
+    rescore(session, vocab, &mut texts, &mut scores, extra)?;
     pool.denoised = choose(pool, &texts, &scores);
     Ok(())
 }

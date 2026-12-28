@@ -405,10 +405,10 @@ pub(super) fn apply(
             && s.chars()
                 .all(|c| !is_hanzi(c) || vocab.contains_key(&c.to_string()))
     });
-    if texts.is_empty() {
+    if texts.is_empty() || pool.cloze != pool.phrases {
         return finish(pool, input, dictionary, vocab, prior, values);
     }
-    let scores = cloze::likelihood(&texts, session, vocab)?;
+    let scores = cloze::likelihood(&texts, &pool.cloze, 1, session, vocab)?;
     pool.polished = choose(pool, &texts, &scores, prior);
     finish(pool, input, dictionary, vocab, prior, values)
 }
