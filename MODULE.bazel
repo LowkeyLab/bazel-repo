@@ -176,7 +176,7 @@ git_override(
 bazel_dep(name = "rules_pkg")
 git_override(
     module_name = "rules_pkg",
-    commit = "9b20f87d5eb1afc2e1e4856fc791d72ada3af947",
+    commit = "332c368dcf5777c8a46bf6cad8145664e383d2ca",
     remote = "https://github.com/bazelbuild/rules_pkg.git",
 )
 
