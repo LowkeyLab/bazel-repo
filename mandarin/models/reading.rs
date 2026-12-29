@@ -8,11 +8,7 @@ use mandarin::is_hanzi;
 
 pub type Choices = BTreeMap<char, BTreeSet<String>>;
 
-pub fn encode(
-    text: &str,
-    vocab: &HashMap<String, i64>,
-    width: usize,
-) -> (Vec<i64>, Vec<i64>) {
+pub fn encode(text: &str, vocab: &HashMap<String, i64>, width: usize) -> (Vec<i64>, Vec<i64>) {
     let mut ids = vec![101];
     ids.extend(
         text.chars()

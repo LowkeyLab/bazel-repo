@@ -17,7 +17,6 @@ the dictionary. Explicit corrections take priority over predictions.
 To run without BERT, unset `MANDARIN_MODEL_DIR` and run
 `bazel run //mandarin:server`.
 
-
 The server loads the dictionary at startup. It keeps text and readings only
 for the request and sends responses with `Cache-Control: no-store`.
 

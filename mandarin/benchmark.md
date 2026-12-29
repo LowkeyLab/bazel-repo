@@ -368,19 +368,19 @@ choice prioritizes reverse latency. It doesn't meet the accuracy requirements
 for production. The experimental neural reverse models remain offline.
 
 The [frozen results](evaluation/reader/qualified.json) cover 10,000 sentences.
-The reader restores *zháo* when the model predicts neutral `zhe` and the
+The reader restores _zháo_ when the model predicts neutral `zhe` and the
 other readings identify a dictionary phrase with that ending. This corrected
 seven readings and passed all five mandatory examples. The HTTP comparison
 found identical reverse responses to the previous server on all 10,000 inputs.
 
-| Metric | Result | Target |
-| --- | ---: | ---: |
-| Characters including tones | 90,175 of 91,945 (98.07%) | 99.5% |
-| Ambiguous characters | 48,281 of 50,051 (96.46%) | 97% |
-| Reduction in ambiguous errors | 47.77% | 30% |
-| Unique reverse inputs at rank one | 2,519 of 8,011 (31.44%) | 90% |
-| Unique reverse inputs within five | 4,406 of 8,011 (55.00%) | 98% |
-| Rank-one gain over the dictionary | −8.50 percentage points | +10 percentage points |
+| Metric                            |                    Result |                Target |
+| --------------------------------- | ------------------------: | --------------------: |
+| Characters including tones        | 90,175 of 91,945 (98.07%) |                 99.5% |
+| Ambiguous characters              | 48,281 of 50,051 (96.46%) |                   97% |
+| Reduction in ambiguous errors     |                    47.77% |                   30% |
+| Unique reverse inputs at rank one |   2,519 of 8,011 (31.44%) |                   90% |
+| Unique reverse inputs within five |   4,406 of 8,011 (55.00%) |                   98% |
+| Rank-one gain over the dictionary |   −8.50 percentage points | +10 percentage points |
 
 To repeat the accuracy check, use the preceding ONNX environment and run
 the following command.
@@ -399,10 +399,10 @@ concurrency level, the test covered lengths of 9, 13, and 23 characters or sylla
 The table shows the highest p95 and lowest throughput across those runs.
 
 | Concurrent requests | Forward p95 | Reverse p95 | Forward requests/s | Reverse requests/s |
-| ---: | ---: | ---: | ---: | ---: |
-| 1 | 23.86 ms | 2.90 ms | 44.65 | 483.09 |
-| 4 | 98.40 ms | 3.03 ms | 46.11 | 1,743.84 |
-| 8 | 212.41 ms | 4.08 ms | 39.32 | 2,617.44 |
+| ------------------: | ----------: | ----------: | -----------------: | -----------------: |
+|                   1 |    23.86 ms |     2.90 ms |              44.65 |             483.09 |
+|                   4 |    98.40 ms |     3.03 ms |              46.11 |           1,743.84 |
+|                   8 |   212.41 ms |     4.08 ms |              39.32 |           2,617.44 |
 
 The earlier Railway experiment used a different configuration. Railway
 latency, idle memory cost, and CPU, memory, and egress costs per 1,000
@@ -1626,7 +1626,7 @@ error reduction means the model made more errors than the dictionary.
 ### Local CPU results
 
 The [432 measurements](evaluation/onnx-v1/local.csv) cover both directions
-on an ``AMD Ryzen 7 7840U``. The median, p90, and p99 lengths were 9, 13, and
+on an `AMD Ryzen 7 7840U`. The median, p90, and p99 lengths were 9, 13, and
 23 in both directions. Each latency column gives the worst p95 in
 milliseconds across directions, lengths, and repetitions at that
 concurrency. The last column gives the lowest throughput in requests per

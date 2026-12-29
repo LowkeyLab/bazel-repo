@@ -10,273 +10,72 @@
   "qualified": false,
   "regressions": true,
   "scores": {
-    "all/multiple/ambiguous": [
-      400,
-      421
-    ],
-    "all/multiple/ambiguous_errors": [
-      21,
-      421
-    ],
-    "all/multiple/hidden": [
-      0,
-      2
-    ],
-    "all/multiple/tones": [
-      693,
-      714
-    ],
-    "all/multiple/top1": [
-      697,
-      1989
-    ],
-    "all/multiple/top5": [
-      1115,
-      1989
-    ],
-    "all/unique/ambiguous": [
-      47881,
-      49630
-    ],
-    "all/unique/ambiguous_errors": [
-      1749,
-      49630
-    ],
-    "all/unique/hidden": [
-      45,
-      473
-    ],
-    "all/unique/tones": [
-      89482,
-      91231
-    ],
-    "all/unique/top1": [
-      2519,
-      8011
-    ],
-    "all/unique/top5": [
-      4406,
-      8011
-    ],
-    "context/multiple/ambiguous": [
-      119,
-      123
-    ],
-    "context/multiple/ambiguous_errors": [
-      4,
-      123
-    ],
-    "context/multiple/hidden": [
-      0,
-      1
-    ],
-    "context/multiple/tones": [
-      213,
-      217
-    ],
-    "context/multiple/top1": [
-      127,
-      472
-    ],
-    "context/multiple/top5": [
-      227,
-      472
-    ],
-    "context/unique/ambiguous": [
-      15844,
-      16539
-    ],
-    "context/unique/ambiguous_errors": [
-      695,
-      16539
-    ],
-    "context/unique/hidden": [
-      10,
-      114
-    ],
-    "context/unique/tones": [
-      28484,
-      29179
-    ],
-    "context/unique/top1": [
-      707,
-      2528
-    ],
-    "context/unique/top5": [
-      1309,
-      2528
-    ],
-    "edge/multiple/ambiguous": [
-      32,
-      32
-    ],
-    "edge/multiple/ambiguous_errors": [
-      0,
-      32
-    ],
-    "edge/multiple/tones": [
-      51,
-      51
-    ],
-    "edge/multiple/top1": [
-      51,
-      178
-    ],
-    "edge/multiple/top5": [
-      82,
-      178
-    ],
-    "edge/unique/ambiguous": [
-      6540,
-      6788
-    ],
-    "edge/unique/ambiguous_errors": [
-      248,
-      6788
-    ],
-    "edge/unique/hidden": [
-      7,
-      81
-    ],
-    "edge/unique/tones": [
-      11934,
-      12182
-    ],
-    "edge/unique/top1": [
-      232,
-      822
-    ],
-    "edge/unique/top5": [
-      393,
-      822
-    ],
-    "everyday/multiple/ambiguous": [
-      249,
-      266
-    ],
-    "everyday/multiple/ambiguous_errors": [
-      17,
-      266
-    ],
-    "everyday/multiple/hidden": [
-      0,
-      1
-    ],
-    "everyday/multiple/tones": [
-      429,
-      446
-    ],
-    "everyday/multiple/top1": [
-      519,
-      1339
-    ],
-    "everyday/multiple/top5": [
-      806,
-      1339
-    ],
-    "everyday/unique/ambiguous": [
-      25497,
-      26303
-    ],
-    "everyday/unique/ambiguous_errors": [
-      806,
-      26303
-    ],
-    "everyday/unique/hidden": [
-      28,
-      278
-    ],
-    "everyday/unique/tones": [
-      49064,
-      49870
-    ],
-    "everyday/unique/top1": [
-      1580,
-      4661
-    ],
-    "everyday/unique/top5": [
-      2704,
-      4661
-    ],
-    "pairs/multiple/top1": [
-      19,
-      307
-    ],
-    "pairs/multiple/top5": [
-      72,
-      307
-    ],
-    "pairs/unique/tones": [
-      108,
-      331
-    ],
-    "pairs/unique/top1": [
-      81,
-      862
-    ],
-    "pairs/unique/top5": [
-      230,
-      862
-    ],
-    "regression/他睡着了/tones": [
-      1,
-      1
-    ],
-    "regression/他睡着了/top1": [
-      1,
-      1
-    ],
-    "regression/他睡着了/top5": [
-      1,
-      1
-    ],
-    "regression/我今晚睡得着/tones": [
-      1,
-      1
-    ],
-    "regression/我今晚睡得着/top1": [
-      1,
-      1
-    ],
-    "regression/我今晚睡得着/top5": [
-      1,
-      1
-    ],
-    "regression/我想睡觉/tones": [
-      1,
-      1
-    ],
-    "regression/我想睡觉/top1": [
-      1,
-      1
-    ],
-    "regression/我想睡觉/top5": [
-      1,
-      1
-    ],
-    "regression/看着/tones": [
-      1,
-      1
-    ],
-    "regression/看着/top1": [
-      1,
-      1
-    ],
-    "regression/看着/top5": [
-      1,
-      1
-    ],
-    "regression/觉得/tones": [
-      1,
-      1
-    ],
-    "regression/觉得/top1": [
-      1,
-      1
-    ],
-    "regression/觉得/top5": [
-      1,
-      1
-    ]
+    "all/multiple/ambiguous": [400, 421],
+    "all/multiple/ambiguous_errors": [21, 421],
+    "all/multiple/hidden": [0, 2],
+    "all/multiple/tones": [693, 714],
+    "all/multiple/top1": [697, 1989],
+    "all/multiple/top5": [1115, 1989],
+    "all/unique/ambiguous": [47881, 49630],
+    "all/unique/ambiguous_errors": [1749, 49630],
+    "all/unique/hidden": [45, 473],
+    "all/unique/tones": [89482, 91231],
+    "all/unique/top1": [2519, 8011],
+    "all/unique/top5": [4406, 8011],
+    "context/multiple/ambiguous": [119, 123],
+    "context/multiple/ambiguous_errors": [4, 123],
+    "context/multiple/hidden": [0, 1],
+    "context/multiple/tones": [213, 217],
+    "context/multiple/top1": [127, 472],
+    "context/multiple/top5": [227, 472],
+    "context/unique/ambiguous": [15844, 16539],
+    "context/unique/ambiguous_errors": [695, 16539],
+    "context/unique/hidden": [10, 114],
+    "context/unique/tones": [28484, 29179],
+    "context/unique/top1": [707, 2528],
+    "context/unique/top5": [1309, 2528],
+    "edge/multiple/ambiguous": [32, 32],
+    "edge/multiple/ambiguous_errors": [0, 32],
+    "edge/multiple/tones": [51, 51],
+    "edge/multiple/top1": [51, 178],
+    "edge/multiple/top5": [82, 178],
+    "edge/unique/ambiguous": [6540, 6788],
+    "edge/unique/ambiguous_errors": [248, 6788],
+    "edge/unique/hidden": [7, 81],
+    "edge/unique/tones": [11934, 12182],
+    "edge/unique/top1": [232, 822],
+    "edge/unique/top5": [393, 822],
+    "everyday/multiple/ambiguous": [249, 266],
+    "everyday/multiple/ambiguous_errors": [17, 266],
+    "everyday/multiple/hidden": [0, 1],
+    "everyday/multiple/tones": [429, 446],
+    "everyday/multiple/top1": [519, 1339],
+    "everyday/multiple/top5": [806, 1339],
+    "everyday/unique/ambiguous": [25497, 26303],
+    "everyday/unique/ambiguous_errors": [806, 26303],
+    "everyday/unique/hidden": [28, 278],
+    "everyday/unique/tones": [49064, 49870],
+    "everyday/unique/top1": [1580, 4661],
+    "everyday/unique/top5": [2704, 4661],
+    "pairs/multiple/top1": [19, 307],
+    "pairs/multiple/top5": [72, 307],
+    "pairs/unique/tones": [108, 331],
+    "pairs/unique/top1": [81, 862],
+    "pairs/unique/top5": [230, 862],
+    "regression/他睡着了/tones": [1, 1],
+    "regression/他睡着了/top1": [1, 1],
+    "regression/他睡着了/top5": [1, 1],
+    "regression/我今晚睡得着/tones": [1, 1],
+    "regression/我今晚睡得着/top1": [1, 1],
+    "regression/我今晚睡得着/top5": [1, 1],
+    "regression/我想睡觉/tones": [1, 1],
+    "regression/我想睡觉/top1": [1, 1],
+    "regression/我想睡觉/top5": [1, 1],
+    "regression/看着/tones": [1, 1],
+    "regression/看着/top1": [1, 1],
+    "regression/看着/top5": [1, 1],
+    "regression/觉得/tones": [1, 1],
+    "regression/觉得/top1": [1, 1],
+    "regression/觉得/top5": [1, 1]
   }
 }

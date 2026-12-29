@@ -2,13 +2,13 @@
   description = "Dev shell for bazel-repo";
 
   inputs = {
-    nixpkgs.url = "git+https://github.com/NixOS/nixpkgs?shallow=1&ref=nixpkgs-unstable&rev=1e69be93f90631933f1b6cb823bc985c152d2575";
+    nixpkgs.url = "git+https://github.com/NixOS/nixpkgs?shallow=1&ref=nixpkgs-unstable&rev=dc6ea0273c338051f4e9a3cbfc6f6525e1a04aa0";
     aspect-cli-src = {
       url = "github:aspect-build/aspect-cli?rev=a9503729f3b3895b4b4117e9a1e1cc7f97cb69a7";
       flake = false;
     };
     llm-agents = {
-      url = "github:numtide/llm-agents.nix?rev=e160667e5cdde7c735a8b901c4c90cd13f869b4a";
+      url = "github:numtide/llm-agents.nix?rev=62d69db4e44ecd9a13f10be455d20edb50cf16fc";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

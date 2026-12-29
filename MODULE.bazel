@@ -113,7 +113,7 @@ use_repo(java_coverage_tools, "remote_java_tools")
 
 git_override(
     module_name = "rules_java",
-    commit = "fca9c3dcf44b41ac5d58e74b531b6931b99bddaf",
+    commit = "597870194c9530c4acea9de925abbf31b2df2e9a",
     remote = "https://github.com/bazelbuild/rules_java.git",
 )
 
@@ -184,7 +184,7 @@ bazel_dep(name = "rules_rs")
 bazel_dep(name = "llvm")
 git_override(
     module_name = "llvm",
-    commit = "c49e9d66904ed91ac742f8fcf9db911c739fb028",
+    commit = "cb83f47dd650fd9ffbc24d8c0fa4830161575aa2",
     remote = "https://github.com/hermeticbuild/hermetic-llvm.git",
 )
 
@@ -195,7 +195,7 @@ use_repo(llvm, "llvm-project")
 
 git_override(
     module_name = "rules_rs",
-    commit = "fefd428aede1bc4e39552a8a51b4fc6f00d83331",
+    commit = "e68d49b8b39be914d532e789fb94870a346b7be8",
     patch_args = ["-p1"],
     patches = ["//3rdparty/rules_rs:toolchain_repository_compatibility.patch"],
     remote = "https://github.com/hermeticbuild/rules_rs.git",
@@ -231,7 +231,7 @@ use_repo(rules_rust_wasm_bindgen, "rules_rust_wasm_bindgen")
 bazel_dep(name = "rules_shell")
 git_override(
     module_name = "rules_shell",
-    commit = "f45c330acecd21cdd6731135facdf1f2368817bd",
+    commit = "eac0473311ef0836cfbf06f0aef120160db1002d",
     remote = "https://github.com/bazel-contrib/rules_shell.git",
 )
 
@@ -266,7 +266,7 @@ git_override(
 bazel_dep(name = "rules_go")
 git_override(
     module_name = "rules_go",
-    commit = "75ea97521d8484143542593c55696975b07bf30c",
+    commit = "dcedf932fdc9f6fd42e3d0db13e193bcec2144e6",
     patch_strip = 1,
     patches = ["//tools/go:required_coverage.patch"],
     remote = "https://github.com/bazel-contrib/rules_go.git",
@@ -292,7 +292,7 @@ git_override(
 bazel_dep(name = "rules_python")
 git_override(
     module_name = "rules_python",
-    commit = "9bb631435d973f478fc85523933e792968a6b9c0",
+    commit = "c63860a08e5cdbe94e24c23ac70b8976ba1abc61",
     remote = "https://github.com/bazel-contrib/rules_python.git",
 )
 
@@ -767,7 +767,7 @@ oci_extension.pull(
 # Test fixtures: PostgreSQL 18 shared by all Testcontainers tests.
 oci_extension.pull(
     name = "test_postgres_18",
-    digest = "sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579",
+    digest = "sha256:6ffe8a1f493d046f17c6ba72238347d9b9c63bf90d1dd385ecee394942eaf8bc",
     image = "docker.io/library/postgres",
     platforms = ["linux/amd64"],
     tag = "18",
