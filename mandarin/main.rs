@@ -99,23 +99,31 @@ fn correct_with(
     ) -> Result<Vec<Vec<mandarin::Unit<'a>>>, ()>,
 ) -> axum::response::Response {
     let [start, end] = request.selection;
-    let (mode, rows) = match infer(&dictionary, &request) {
-        Ok(rows) => ("contextual", rows),
+    let (mode, rows, predictions) = match infer(&dictionary, &request) {
+        Ok(rows) => ("contextual", rows, predictions.filter(|_| !request.reverse)),
         Err(()) => (
             "dictionary",
             dictionary.dictionary_only(&request.text, request.reverse, &request.locks, start..end),
+            None,
         ),
     };
-    let predictions = predictions.filter(|_| mode == "contextual" && !request.reverse);
     let Some(best) = rows.first() else {
         return axum::http::StatusCode::UNPROCESSABLE_ENTITY.into_response();
     };
+    // Preserve changes caused by a lock, including changes to neighboring readings.
+    let unlocked = (predictions.is_some() && !request.locks.is_empty())
+        .then(|| dictionary.convert(&request.text));
     let result: Vec<_> = best
         .iter()
         .enumerate()
         .map(|(i, unit)| {
             let value = predictions
-                .filter(|_| !request.locks.contains_key(&i))
+                .filter(|_| {
+                    !request.locks.contains_key(&i)
+                        && unlocked
+                            .as_ref()
+                            .is_none_or(|before| before[i] == unit.value)
+                })
                 .map_or(unit.value, |values| values[i].as_str());
             (unit.source, value, unit.gap)
         })
@@ -224,6 +232,33 @@ mod tests {
     use tower::ServiceExt;
 
     use super::app;
+
+    #[tokio::test]
+    async fn a_lock_can_change_a_neighbor_despite_model_predictions() -> anyhow::Result<()> {
+        let dictionary = mandarin::Dictionary::new(
+            "甲乙 甲乙 [jia1 yi1] /pair/\n甲 甲 [jia3] /first/\n乙 乙 [yi3] /second/",
+            "甲乙 100 n\n甲 1 n\n乙 1 n",
+        );
+        let predictions = ["jiā", "yī"].map(String::from);
+        let request = super::Correction {
+            text: "甲乙".to_owned(),
+            reverse: false,
+            locks: std::collections::HashMap::from([(0, "jiǎ".to_owned())]),
+            selection: [1, 2],
+        };
+        let response = super::correct_with(
+            axum::extract::State(std::sync::Arc::new(dictionary)),
+            axum::Json(request),
+            Some(&predictions),
+            |d, r| Ok(d.correct(&r.text, false, &r.locks, 1..2)),
+        );
+        let body = to_bytes(response.into_body(), 1024).await?;
+        assert_that!(
+            std::str::from_utf8(&body)?,
+            contains_substring(r#"["乙","yǐ",""]"#)
+        );
+        Ok(())
+    }
     #[tokio::test]
     async fn rejects_invalid_corrections_without_echoing_content() -> anyhow::Result<()> {
         let request = Request::post("/correct")
@@ -459,7 +494,10 @@ mod tests {
             }
         }
         fs::write(dir.join("vocab.txt"), "[UNK]")?;
-        anyhow::ensure!(super::Forward::load(&dictionary, Some(root)).is_err());
+        assert_that!(
+            super::Forward::load(&dictionary, Some(root)).is_err(),
+            eq(true)
+        );
         Ok(())
     }
 }
