@@ -2,6 +2,7 @@ load("@aspect_rules_ts//ts:defs.bzl", "ts_project")
 load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
 load("//tools/coverage:javascript.bzl", "js_test")
 load("//tools/coverage:rust.bzl", "rust_binary", "rust_library", "rust_test")
+load("//tools/python:defs.bzl", "py_library")
 
 rust_library(
     name = "mandarin",
@@ -177,14 +178,21 @@ rust_binary(
     ],
 )
 
+# The training environment supplies the ML dependencies. Register the
+# script with Python coverage while keeping the external interpreter.
 # gazelle:exclude models/fit.py
+py_library(
+    name = "fit",
+    srcs = ["models/fit.py"],
+)  # keep
+
 sh_binary(
     name = "train",
     srcs = ["models/train.sh"],
     data = [
-        "models/fit.py",
         "training/reverse-extra.jsonl",
         "training/train-v2.jsonl",
+        ":fit",
         ":inventory",
     ],
 )

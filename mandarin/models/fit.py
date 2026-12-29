@@ -2,18 +2,35 @@
 
 import json
 import sys
+from collections.abc import Iterator
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
-import numpy as np
-import onnxruntime as ort
-import torch
-from onnxruntime.quantization import QuantType, quantize_dynamic
-from torch import nn
-from transformers import BertForMaskedLM, BertModel
+# train.sh runs in the pinned training environment in requirements.txt.
+# The Bazel type checker has no access to those external packages.
+import numpy as np  # ty: ignore[import-not-found]
+import onnxruntime as ort  # ty: ignore[import-not-found]
+import torch  # ty: ignore[import-not-found]
+from onnxruntime.quantization import QuantType, quantize_dynamic  # ty: ignore[import-not-found]
+from torch import nn  # ty: ignore[import-not-found]
+from transformers import BertForMaskedLM, BertModel  # ty: ignore[import-not-found]
+
+
+class TrainingRow(TypedDict):
+    split: str
+    status: str
+    hanzi: str
+    readings: list[list[str]]
+    answers: list[str]
+    sessions: list[str]
+    negative: NotRequired[str]
+
+
+Batch = tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]
 
 
 class Conversion(nn.Module):
-    def __init__(self, checkpoint, task, classes):
+    def __init__(self, checkpoint: Path, task: str, classes: int) -> None:
         super().__init__()
         self.encoder = BertModel.from_pretrained(
             checkpoint,
@@ -26,11 +43,11 @@ class Conversion(nn.Module):
         self.reading = nn.Linear(768, classes) if task != "rank" else None
         self.rank = nn.Linear(768, 1) if task != "reading" else None
 
-    def forward(self, ids, mask):
+    def forward(self, ids: torch.Tensor, mask: torch.Tensor) -> dict[str, torch.Tensor]:
         hidden = self.encoder(input_ids=ids, attention_mask=mask).last_hidden_state
         return self.heads(hidden)
 
-    def heads(self, hidden):
+    def heads(self, hidden: torch.Tensor) -> dict[str, torch.Tensor]:
         outputs = {}
         if self.reading is not None:
             outputs["reading"] = self.reading(hidden)
@@ -39,7 +56,9 @@ class Conversion(nn.Module):
         return outputs
 
 
-def features(checkpoint, rows, labels):
+def features(
+    checkpoint: Path, rows: list[TrainingRow], labels: list[str]
+) -> list[Batch]:
     """Cache the frozen encoder prefix once for all three training runs."""
     # Two tokens contain U+2028. Only LF separates tokens.
     tokens = checkpoint.joinpath("vocab.txt").read_text().removesuffix("\n").split("\n")
@@ -57,7 +76,11 @@ def features(checkpoint, rows, labels):
     batches = []
     for start in range(0, len(rows), 32):
         group = rows[start : start + 32]
-        texts = [r["hanzi"] for r in group] + [r["negative"] for r in group]
+        texts = [r["hanzi"] for r in group]
+        for row in group:
+            if "negative" not in row:
+                raise ValueError("Missing negative example")
+            texts.append(row["negative"])
         ids = nn.utils.rnn.pad_sequence(
             [torch.tensor([101, *(vocab.get(c, 100) for c in t), 102]) for t in texts],
             batch_first=True,
@@ -79,7 +102,9 @@ def features(checkpoint, rows, labels):
     return batches
 
 
-def fit(checkpoint, task, batches, labels):
+def fit(
+    checkpoint: Path, task: str, batches: list[Batch], labels: list[str]
+) -> tuple[Conversion, torch.Tensor, torch.Tensor]:
     torch.manual_seed(3863)
     model = Conversion(checkpoint, task, len(labels))
     optimizer = torch.optim.AdamW(
@@ -128,7 +153,9 @@ def fit(checkpoint, task, batches, labels):
     return model, ids, mask
 
 
-def export(model, ids, mask, prefix):
+def export(
+    model: nn.Module, ids: torch.Tensor, mask: torch.Tensor, prefix: Path
+) -> None:
     with torch.no_grad():
         expected = model(ids, mask)
     sequence = {0: "batch", 1: "length"}
@@ -173,7 +200,7 @@ def export(model, ids, mask, prefix):
         print("Verified", path)
 
 
-def main(root, training):
+def main(root: Path, training: Path) -> None:
     torch.set_num_threads(6)
     rows = [json.loads(line) for line in training.read_text().splitlines()]
     if not all(r["split"] == "train" and r["status"] == "AI-verified" for r in rows):
@@ -191,13 +218,13 @@ def main(root, training):
 class Context(nn.Module):
     """Predict both ends of a masked span of one or two characters."""
 
-    def __init__(self, checkpoint):
+    def __init__(self, checkpoint: Path) -> None:
         super().__init__()
         self.model = BertForMaskedLM.from_pretrained(
             checkpoint, local_files_only=True, attn_implementation="eager"
         )
 
-    def forward(self, ids, mask):
+    def forward(self, ids: torch.Tensor, mask: torch.Tensor) -> dict[str, torch.Tensor]:
         hidden = self.model.bert(input_ids=ids, attention_mask=mask).last_hidden_state
         masked = ids.eq(103)
         edges = torch.stack(
@@ -210,14 +237,14 @@ class Context(nn.Module):
 class Denoise(Context):
     """Score all positions with the original MacBERT correction head."""
 
-    def forward(self, ids, mask):
+    def forward(self, ids: torch.Tensor, mask: torch.Tensor) -> dict[str, torch.Tensor]:
         return {"denoise": self.model(input_ids=ids, attention_mask=mask).logits}
 
 
 class ListRanker(nn.Module):
     """Predict sentence quality from contextual token error logits."""
 
-    def __init__(self, checkpoint):
+    def __init__(self, checkpoint: Path) -> None:
         super().__init__()
         self.encoder = BertModel.from_pretrained(
             checkpoint,
@@ -229,33 +256,33 @@ class ListRanker(nn.Module):
         self.encoder.encoder.layer[-1].requires_grad_(True)
         self.errors = nn.Linear(768, 1)
 
-    def score(self, hidden, ids):
+    def score(self, hidden: torch.Tensor, ids: torch.Tensor) -> torch.Tensor:
         logits = self.errors(hidden).squeeze(-1)
         return logits.masked_fill(ids.le(102), -100.0)
 
-    def forward(self, ids, mask):
+    def forward(self, ids: torch.Tensor, mask: torch.Tensor) -> dict[str, torch.Tensor]:
         hidden = self.encoder(input_ids=ids, attention_mask=mask).last_hidden_state
         errors = self.score(hidden, ids)
         return {"rank": -torch.logsumexp(errors, dim=1)}
 
 
-def contrasts(rows):
+def contrasts(rows: list[TrainingRow]) -> Iterator[list[str]]:
     # Only use readings from the training split. Swaps are synthetic, so
     # exclude all accepted variants and never use them as positive labels.
     import random
-    from collections import Counter, defaultdict
     import unicodedata
+    from collections import Counter, defaultdict
 
     rng = random.Random(3863)
 
-    def plain(reading):
+    def plain(reading: str) -> str:
         return "".join(
             c
             for c in unicodedata.normalize("NFD", reading)
             if c not in "\u0300\u0301\u0304\u030c"
         )
 
-    sounds = defaultdict(Counter)
+    sounds: defaultdict[str, Counter[str]] = defaultdict(Counter)
     accepted = {answer for row in rows for answer in row["answers"]}
     for row in rows:
         for c, sound in zip(row["hanzi"], row["readings"][0], strict=True):
@@ -263,10 +290,11 @@ def contrasts(rows):
                 sounds[plain(sound)][c] += 1
     for row in sorted(rows, key=lambda r: len(r["hanzi"])):
         text = row["hanzi"]
-        group = [text]
-        if row.get("negative") and row["negative"] not in accepted:
-            group.append(row["negative"])
-        edits = []
+        group: list[str] = [text]
+        negative = row.get("negative")
+        if negative and negative not in accepted:
+            group.append(negative)
+        edits: list[tuple[int, str]] = []
         for i, (c, sound) in enumerate(zip(text, row["readings"][0], strict=True)):
             for other, _ in sounds[plain(sound)].most_common(10):
                 if c != other:
@@ -282,7 +310,7 @@ def contrasts(rows):
             yield group
 
 
-def reverse_positives(rows):
+def reverse_positives(rows: list[TrainingRow]) -> Iterator[TrainingRow]:
     """Use every agreed reconstruction, without assigning it a tone label."""
     for row in rows:
         if len(set(row["sessions"])) != 4 or row["hanzi"] not in row["answers"]:
@@ -292,13 +320,13 @@ def reverse_positives(rows):
                 raise ValueError("Unaligned alternative")
             # The ranker only needs the unmarked syllable. Alternative
             # characters can have different tones from the source.
-            item = {**row, "hanzi": text}
+            item: TrainingRow = {**row, "hanzi": text}
             if text != row["hanzi"]:
                 item.pop("negative", None)
             yield item
 
 
-def train_list(root, expanded=False):
+def train_list(root: Path, expanded: bool = False) -> None:
     torch.manual_seed(3863)
     torch.set_num_threads(6)
     checkpoint = root / "macbert"
