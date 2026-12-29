@@ -1,6 +1,6 @@
 certifi==2026.11.20
 charset-normalizer==3.5.3
-coloredlogs==15.0.1
+coloredlogs==15.0.2
 filelock==4.7.0
 flatbuffers==26.12.11
 fsspec==2026.9.0
