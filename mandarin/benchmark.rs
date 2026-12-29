@@ -1133,7 +1133,6 @@ mod tests {
     }
     #[test]
     fn exercises_onnx_search_and_warm_requests() -> anyhow::Result<()> {
-        use anyhow::ensure;
         use std::{fs, path::PathBuf};
         // The fixture has two dynamic input axes. Rank is mean token ID
         // minus 109. Reading and mask logits increase with the class ID.
@@ -1220,15 +1219,16 @@ mod tests {
             let predictions = super::parse_predictions(&output)?;
             for row in &rows {
                 let result = &predictions[&row.source];
-                ensure!(result.reading == row.readings[0]);
-                ensure!(!result.ranked.is_empty() && result.ranked.len() <= 5);
+                assert_that!(&result.reading, eq(&row.readings[0]));
+                assert_that!((1..=5).contains(&result.ranked.len()), eq(true));
                 if layout == "denoise" {
-                    ensure!(result.previous_ranked.is_some());
-                    ensure!(
+                    assert_that!(result.previous_ranked.is_some(), eq(true));
+                    assert_that!(
                         result
                             .ranked
                             .iter()
-                            .all(|s| result.pool.as_ref().is_some_and(|p| p.contains(s)))
+                            .all(|s| result.pool.as_ref().is_some_and(|p| p.contains(s))),
+                        eq(true)
                     );
                 }
             }
@@ -1252,21 +1252,30 @@ mod tests {
                 &mut output,
             )?;
             let report: super::Report = serde_json::from_slice(&output)?;
-            ensure!(!report.is_empty());
+            assert_that!(report.is_empty(), eq(false));
         }
         for layout in ["unknown", "reader"] {
             let mut args = params(layout);
             if layout == "reader" {
                 args.push(training.clone());
             }
-            ensure!(super::onnx(&rows, &root, args.into_iter(), true).is_err());
+            assert_that!(
+                super::onnx(&rows, &root, args.into_iter(), true),
+                googletest::prelude::err(googletest::prelude::anything())
+            );
         }
         let mut args = params("separate");
         args[0] = "unsupported".into();
-        ensure!(super::onnx(&rows, &root, args.into_iter(), false).is_err());
+        assert_that!(
+            super::onnx(&rows, &root, args.into_iter(), false),
+            googletest::prelude::err(googletest::prelude::anything())
+        );
         let mut args = params("shared");
         args.extend(["--compare-ranker".into(), fixture.clone()]);
-        ensure!(super::onnx(&rows, &root, args.into_iter(), false).is_err());
+        assert_that!(
+            super::onnx(&rows, &root, args.into_iter(), false),
+            googletest::prelude::err(googletest::prelude::anything())
+        );
         let mut args = vec![
             PathBuf::from("--validation"),
             refs,
@@ -1279,10 +1288,11 @@ mod tests {
         super::run(args.into_iter(), &mut output)?;
         let timings: Vec<serde_json::Value> = serde_json::from_slice(&output)?;
         assert_that!(timings.len(), eq(54));
-        ensure!(
+        assert_that!(
             timings
                 .iter()
-                .all(|sample| sample["bytes"].as_u64().unwrap_or_default() > 0)
+                .all(|sample| sample["bytes"].as_u64().unwrap_or_default() > 0),
+            eq(true)
         );
         Ok(())
     }
@@ -1312,7 +1322,7 @@ mod tests {
                 "mask", "mix", "list", "review", "expanded", "phrase", "cloze", "polish", "denoise",
             ] {
                 let key = format!("all/unique/{stage}_{expected}");
-                anyhow::ensure!(report.get(&key) == Some(&[1, 1]), "Missing {key}");
+                assert_that!(report.get(&key).copied(), eq(Some([1, 1])), "Missing {key}");
             }
         }
         Ok(())

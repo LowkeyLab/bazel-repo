@@ -99,23 +99,31 @@ fn correct_with(
     ) -> Result<Vec<Vec<mandarin::Unit<'a>>>, ()>,
 ) -> axum::response::Response {
     let [start, end] = request.selection;
-    let (mode, rows) = match infer(&dictionary, &request) {
-        Ok(rows) => ("contextual", rows),
+    let (mode, rows, predictions) = match infer(&dictionary, &request) {
+        Ok(rows) => ("contextual", rows, predictions.filter(|_| !request.reverse)),
         Err(()) => (
             "dictionary",
             dictionary.dictionary_only(&request.text, request.reverse, &request.locks, start..end),
+            None,
         ),
     };
-    let predictions = predictions.filter(|_| mode == "contextual" && !request.reverse);
     let Some(best) = rows.first() else {
         return axum::http::StatusCode::UNPROCESSABLE_ENTITY.into_response();
     };
+    // Preserve changes caused by a lock, including changes to neighboring readings.
+    let unlocked = (predictions.is_some() && !request.locks.is_empty())
+        .then(|| dictionary.convert(&request.text));
     let result: Vec<_> = best
         .iter()
         .enumerate()
         .map(|(i, unit)| {
             let value = predictions
-                .filter(|_| !request.locks.contains_key(&i))
+                .filter(|_| {
+                    !request.locks.contains_key(&i)
+                        && unlocked
+                            .as_ref()
+                            .is_none_or(|before| before[i] == unit.value)
+                })
                 .map_or(unit.value, |values| values[i].as_str());
             (unit.source, value, unit.gap)
         })
@@ -157,6 +165,15 @@ fn dictionary() -> anyhow::Result<Arc<Dictionary>> {
     Ok(Arc::clone(dictionary))
 }
 
+async fn private_response(response: axum::response::Response) -> axum::response::Response {
+    let status = response.status();
+    if status.is_client_error() || status.is_server_error() {
+        // Extractor errors can include submitted values.
+        return (status, [(CACHE_CONTROL, "no-store")]).into_response();
+    }
+    response
+}
+
 fn app() -> anyhow::Result<Router> {
     let dictionary = dictionary()?;
     let reader = Forward::load(
@@ -183,6 +200,7 @@ fn app() -> anyhow::Result<Router> {
         .route("/correct", post(correct))
         .route("/hanzi", post(hanzi))
         .route("/jieba", get(async || include_str!("data/LICENSE")))
+        .layer(axum::middleware::map_response(private_response))
         .layer(Extension(reader))
         .layer(DefaultBodyLimit::max(65536))
         .with_state(dictionary))
@@ -190,6 +208,12 @@ fn app() -> anyhow::Result<Router> {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    if std::env::var_os("MANDARIN_MODEL_DIR").is_some() {
+        anyhow::ensure!(
+            ort::init().with_telemetry(false).commit()?,
+            "ONNX Runtime already initialized"
+        );
+    }
     let ephemeral = std::env::args().nth(1).as_deref() == Some("--ephemeral");
     let listener = TcpListener::bind(("127.0.0.1", if ephemeral { 0 } else { 3000 })).await?;
     let site = app()?;
@@ -208,6 +232,48 @@ mod tests {
     use tower::ServiceExt;
 
     use super::app;
+
+    #[tokio::test]
+    async fn a_lock_can_change_a_neighbor_despite_model_predictions() -> anyhow::Result<()> {
+        let dictionary = mandarin::Dictionary::new(
+            "甲乙 甲乙 [jia1 yi1] /pair/\n甲 甲 [jia3] /first/\n乙 乙 [yi3] /second/",
+            "甲乙 100 n\n甲 1 n\n乙 1 n",
+        );
+        let predictions = ["jiā", "yī"].map(String::from);
+        let request = super::Correction {
+            text: "甲乙".to_owned(),
+            reverse: false,
+            locks: std::collections::HashMap::from([(0, "jiǎ".to_owned())]),
+            selection: [1, 2],
+        };
+        let response = super::correct_with(
+            axum::extract::State(std::sync::Arc::new(dictionary)),
+            axum::Json(request),
+            Some(&predictions),
+            |d, r| Ok(d.correct(&r.text, false, &r.locks, 1..2)),
+        );
+        let body = to_bytes(response.into_body(), 1024).await?;
+        assert_that!(
+            std::str::from_utf8(&body)?,
+            contains_substring(r#"["乙","yǐ",""]"#)
+        );
+        Ok(())
+    }
+    #[tokio::test]
+    async fn rejects_invalid_corrections_without_echoing_content() -> anyhow::Result<()> {
+        let request = Request::post("/correct")
+            .header("content-type", "application/json")
+            .body(Body::from(r#"{"reverse":"private sentence"}"#))?;
+        let response = app()?.oneshot(request).await?;
+        assert_that!(response.status(), eq(StatusCode::UNPROCESSABLE_ENTITY));
+        assert_that!(
+            response.headers()["cache-control"].to_str()?,
+            eq("no-store")
+        );
+        let body = to_bytes(response.into_body(), 1024).await?;
+        assert_that!(body.is_empty(), eq(true));
+        Ok(())
+    }
 
     #[tokio::test]
     async fn serves_the_reader_and_frequency_license() -> anyhow::Result<()> {
@@ -321,6 +387,10 @@ mod tests {
                 .body(Body::from(payload))?;
             let response = site.clone().oneshot(request).await?;
             assert_that!(response.status(), eq(StatusCode::UNPROCESSABLE_ENTITY));
+            assert_that!(
+                response.headers()["cache-control"].to_str()?,
+                eq("no-store")
+            );
         }
         Ok(())
     }
@@ -424,7 +494,10 @@ mod tests {
             }
         }
         fs::write(dir.join("vocab.txt"), "[UNK]")?;
-        anyhow::ensure!(super::Forward::load(&dictionary, Some(root)).is_err());
+        assert_that!(
+            super::Forward::load(&dictionary, Some(root)).is_err(),
+            eq(true)
+        );
         Ok(())
     }
 }
