@@ -93,7 +93,7 @@ bazel_dep(name = "aws-lc", version = "5.12.0")
 bazel_dep(name = "bazelrc-preset.bzl")
 git_override(
     module_name = "bazelrc-preset.bzl",
-    commit = "f1cc5404e1add00d576b2ebed43cf771c211344d",
+    commit = "29e948fce7a4fe2100bd8090a2387e88f6e50b83",
     remote = "https://github.com/bazel-contrib/bazelrc-preset.bzl.git",
 )
 
