@@ -1,0 +1,9 @@
+{
+  "all/multiple/top1": [19, 44],
+  "all/multiple/top5": [29, 44],
+  "all/unique/ambiguous": [706, 1138],
+  "all/unique/ambiguous_errors": [432, 1138],
+  "all/unique/tones": [1682, 2114],
+  "all/unique/top1": [76, 185],
+  "all/unique/top5": [112, 185]
+}

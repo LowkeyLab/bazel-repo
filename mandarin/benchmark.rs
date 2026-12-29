@@ -4,6 +4,9 @@ use std::io::Write;
 use anyhow::{Context, Result, ensure};
 use serde::Deserialize;
 
+#[path = "models/inference.rs"]
+mod inference;
+
 #[derive(Clone, Copy, Deserialize, PartialEq)]
 #[serde(rename_all = "lowercase")]
 enum Category {
@@ -37,9 +40,9 @@ struct Pair {
     local: String,
 }
 
-const fn is_hanzi(c: char) -> bool {
-    matches!(c,'㐀'..='䶿'|'一'..='鿿'|'〇'|'𠀀'..='𲎯')
-}
+#[path = "models/reading.rs"]
+mod reading;
+use mandarin::is_hanzi;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -149,6 +152,31 @@ struct Prediction {
     source: String,
     reading: Vec<String>,
     ranked: Vec<String>,
+    pool: Option<Vec<String>>,
+    original: Option<Vec<String>>,
+    previous_ranked: Option<Vec<String>>,
+    span_ranked: Option<Vec<String>>,
+    span_size: Option<usize>,
+    beam_size: Option<usize>,
+    wide_size: Option<usize>,
+    mix_size: Option<usize>,
+    mask_size: Option<usize>,
+    list_size: Option<usize>,
+    polish_size: Option<usize>,
+    polish_ranked: Option<Vec<String>>,
+    cloze_size: Option<usize>,
+    cloze_ranked: Option<Vec<String>>,
+    phrase_size: Option<usize>,
+    phrase_ranked: Option<Vec<String>>,
+    expanded_size: Option<usize>,
+    expanded_ranked: Option<Vec<String>>,
+    review_size: Option<usize>,
+    review_ranked: Option<Vec<String>>,
+    list_ranked: Option<Vec<String>>,
+    mask_ranked: Option<Vec<String>>,
+    mix_ranked: Option<Vec<String>>,
+    wide_ranked: Option<Vec<String>>,
+    beam_ranked: Option<Vec<String>>,
     masked: Option<Vec<String>>,
 }
 
@@ -203,6 +231,196 @@ fn best_reading<'a>(row: &'a Reference, values: &[String]) -> &'a [String] {
         .expect("validated readings")
 }
 
+fn record_reranking(
+    p: &Prediction,
+    pool: &[String],
+    top5: bool,
+    hit: impl Fn(&[String]) -> bool,
+    mut add: impl FnMut(&str, bool),
+) {
+    if let Some((old, n)) = p.polish_ranked.as_ref().zip(p.polish_size) {
+        let found = hit(&pool[..n.min(pool.len())]);
+        add("before_denoise_pool", found);
+        add("before_denoise_top5", hit(old));
+        if !found {
+            add("denoise_recovered", hit(pool));
+            add("denoise_missing/top5", top5);
+        } else if !hit(old) {
+            add("denoise_low/top5", top5);
+        } else {
+            add("denoise_retained/top5", top5);
+        }
+    }
+    if let Some((old, n)) = p.cloze_ranked.as_ref().zip(p.cloze_size) {
+        let found = hit(&pool[..n.min(pool.len())]);
+        add("before_polish_pool", found);
+        add("before_polish_top5", hit(old));
+        if !found {
+            add("polish_recovered", hit(pool));
+            add("polish_missing/top5", top5);
+        } else if !hit(old) {
+            add("polish_low/top5", top5);
+        } else {
+            add("polish_retained/top5", top5);
+        }
+    }
+    if let Some((old, n)) = p.phrase_ranked.as_ref().zip(p.phrase_size) {
+        let found = hit(&pool[..n.min(pool.len())]);
+        add("before_cloze_pool", found);
+        add("before_cloze_top5", hit(old));
+        if !found {
+            add("cloze_recovered", hit(pool));
+            add("cloze_missing/top5", top5);
+        } else if !hit(old) {
+            add("cloze_low/top5", top5);
+        } else {
+            add("cloze_retained/top5", top5);
+        }
+    }
+    if let Some((old, n)) = p.expanded_ranked.as_ref().zip(p.expanded_size) {
+        let found = hit(&pool[..n.min(pool.len())]);
+        add("before_phrases_pool", found);
+        add("before_phrases_top5", hit(old));
+        if !found {
+            add("phrase_recovered", hit(pool));
+            add("phrase_missing/top5", top5);
+        } else if !hit(old) {
+            add("phrase_low/top5", top5);
+        } else {
+            add("phrase_retained/top5", top5);
+        }
+    }
+    if let Some((prior, n)) = p.mask_ranked.as_ref().zip(p.mask_size) {
+        let present = hit(&pool[..n.min(pool.len())]);
+        if let Some((old, count)) = p.list_ranked.as_ref().zip(p.list_size) {
+            let covered = hit(&pool[..count.min(pool.len())]);
+            if let Some((prev, n)) = p.review_ranked.as_ref().zip(p.review_size) {
+                let found = hit(&pool[..n.min(pool.len())]);
+                add("review_pool", found);
+                add("review_top5", hit(prev));
+                if !found {
+                    add("expanded_recovered", hit(pool));
+                    add("expanded_missing/top5", top5);
+                } else if !hit(prev) {
+                    add("expanded_low/top5", top5);
+                    if hit(old) {
+                        add("expanded_regressed/top5", top5);
+                    }
+                } else {
+                    add("expanded_retained/top5", top5);
+                }
+            }
+            add("list_pool", covered);
+            add("list_top5", hit(old));
+            if !covered {
+                add("review_recovered", hit(pool));
+                add("review_missing/top5", top5);
+            } else if !hit(old) {
+                add("review_low/top5", top5);
+                if hit(prior) {
+                    add("review_regressed/top5", top5);
+                }
+            } else {
+                add("review_retained/top5", top5);
+            }
+        }
+        add("mask_pool", present);
+        add("mask_top5", hit(prior));
+        add("mask_top1", hit(&prior[..1.min(prior.len())]));
+        if !present {
+            add("list_recovered", hit(pool));
+            add("list_missing/top5", top5);
+        } else if !hit(prior) {
+            add("list_low/top5", top5);
+        } else {
+            add("list_retained/top5", top5);
+        }
+    }
+}
+
+fn record_search(report: &mut Report, row: &Reference, p: &Prediction, top5: bool) {
+    let (Some(pool), Some(original)) = (&p.pool, &p.original) else {
+        return;
+    };
+    let hit = |texts: &[String]| texts.iter().any(|answer| row.answers.contains(answer));
+    let prefix = group(row.answers.len());
+    let mut add = |metric: &str, success| record(report, format!("all/{prefix}/{metric}"), success);
+    record_reranking(p, pool, top5, hit, &mut add);
+    let Some((ranked, size)) = p.span_ranked.as_ref().zip(p.span_size) else {
+        return;
+    };
+    if let Some((beam, n)) = p.beam_ranked.as_ref().zip(p.beam_size) {
+        let present = hit(&pool[..n.min(pool.len())]);
+        let retained = hit(beam);
+        if let Some((prior, count)) = p.wide_ranked.as_ref().zip(p.wide_size) {
+            let found = hit(&pool[..count.min(pool.len())]);
+            if let Some((mixed, n)) = p.mix_ranked.as_ref().zip(p.mix_size) {
+                let present = hit(&pool[..n.min(pool.len())]);
+                add("mix_pool", present);
+                add("mix_top5", hit(mixed));
+                if !present {
+                    add("mask_recovered", hit(pool));
+                    add("mask_missing/top5", top5);
+                } else if !hit(mixed) {
+                    add("mask_low/top5", top5);
+                    if hit(prior) {
+                        add("mask_regressed/top5", top5);
+                    }
+                } else {
+                    add("mask_retained/top5", top5);
+                }
+            }
+            add("wide_pool", found);
+            add("wide_top5", hit(prior));
+            if !found {
+                add("mix_recovered", hit(pool));
+                add("mix_missing/top5", top5);
+            } else if !hit(prior) {
+                add("mix_low/top5", top5);
+                if retained {
+                    add("mix_regressed/top5", top5);
+                }
+            } else {
+                add("mix_retained/top5", top5);
+            }
+        }
+        add("beam_pool", present);
+        add("beam_top5", retained);
+        if !present {
+            add("wide_recovered", hit(pool));
+            add("wide_missing/top5", top5);
+        } else if !retained {
+            add("wide_low/top5", top5);
+            if hit(ranked) {
+                add("wide_regressed/top5", top5);
+            }
+        } else {
+            add("wide_retained/top5", top5);
+        }
+    }
+    let before = hit(&pool[..size.min(pool.len())]);
+    add("span_pool", before);
+    add("expanded_pool", hit(pool));
+    add("span_top5", hit(ranked));
+    let outcome = if !before {
+        "missing"
+    } else if !hit(ranked) {
+        "below_five"
+    } else {
+        "in_five"
+    };
+    add(&format!("{outcome}/now_top5"), top5);
+    if !before {
+        add("pool_recovered", hit(pool));
+    }
+    if before && !hit(ranked) && p.previous_ranked.as_ref().is_some_and(|old| hit(old)) {
+        add("regressed/now_top5", top5);
+    }
+    if !hit(ranked) {
+        add(&format!("{outcome}/in_original"), hit(original));
+    }
+}
+
 fn score(rows: &[Reference], data: &str) -> Result<Report> {
     let mut predictions = parse_predictions(data)?;
     let mut report = Report::new();
@@ -223,6 +441,7 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
         let tones_correct = tone_errors(row, &p.reading, reference) == 0;
         let top1 = p.ranked.first().is_some_and(|a| row.answers.contains(a));
         let top5 = p.ranked.iter().take(5).any(|a| row.answers.contains(a));
+        record_search(&mut report, row, &p, top5);
         if REGRESSIONS.iter().any(|(hanzi, _, _)| *hanzi == row.hanzi) {
             for (metric, hit) in [("tones", tones_correct), ("top1", top1), ("top5", top5)] {
                 record(
@@ -302,7 +521,52 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
     Ok(report)
 }
 
-fn baseline(rows: &[Reference], cedict: &str, counts: &str) -> Result<String> {
+fn accuracy(
+    candidate: &Report,
+    baseline: &Report,
+) -> Result<std::collections::BTreeMap<&'static str, bool>> {
+    let counts = |key: &str| -> Result<(usize, usize, usize)> {
+        let &[hits, total] = candidate.get(key).context("Missing candidate metric")?;
+        let &[prior, size] = baseline.get(key).context("Missing baseline metric")?;
+        ensure!(
+            size == total && total > 0 && hits <= total && prior <= total,
+            "Incompatible counts for {key}"
+        );
+        Ok((hits, prior, total))
+    };
+    let forward = |metric: &str| -> Result<_> {
+        let (unique, prior_unique, unique_total) = counts(&format!("all/unique/{metric}"))?;
+        let (multiple, prior_multiple, multiple_total) = counts(&format!("all/multiple/{metric}"))?;
+        Ok((
+            unique + multiple,
+            prior_unique + prior_multiple,
+            unique_total + multiple_total,
+        ))
+    };
+    let (tones, _, characters) = forward("tones")?;
+    let (correct, prior, ambiguous) = forward("ambiguous")?;
+    let (first, previous, unique) = counts("all/unique/top1")?;
+    let (five, _, sentences) = counts("all/unique/top5")?;
+    ensure!(unique == sentences, "Different reverse denominators");
+    Ok(std::collections::BTreeMap::from([
+        ("tones", 200 * tones >= 199 * characters),
+        ("ambiguous", 100 * correct >= 97 * ambiguous),
+        (
+            "error_reduction",
+            10 * (ambiguous - correct) <= 7 * (ambiguous - prior),
+        ),
+        ("top1", 10 * first >= 9 * unique),
+        ("top5", 50 * five >= 49 * unique),
+        ("top1_gain", 10 * first >= 10 * previous + unique),
+    ]))
+}
+
+fn dictionaries(
+    rows: &[Reference],
+    cedict: &str,
+    counts: &str,
+    training: Option<&str>,
+) -> Result<(mandarin::Dictionary, mandarin::Dictionary)> {
     let hidden: HashSet<char> = rows
         .iter()
         .flat_map(|row| {
@@ -322,8 +586,23 @@ fn baseline(rows: &[Reference], cedict: &str, counts: &str) -> Result<String> {
         })
         .collect::<Vec<_>>()
         .join("\n");
-    let dictionary = mandarin::Dictionary::new(cedict, counts);
-    let masked = mandarin::Dictionary::new(&filtered, counts);
+    let load = |data: &str| -> Result<_> {
+        let dictionary = mandarin::Dictionary::new(data, counts);
+        match training {
+            Some(samples) => Ok(dictionary.contextual(samples)?),
+            None => Ok(dictionary),
+        }
+    };
+    Ok((load(cedict)?, load(&filtered)?))
+}
+
+fn predict(
+    rows: &[Reference],
+    cedict: &str,
+    counts: &str,
+    training: Option<&str>,
+) -> Result<String> {
+    let (dictionary, masked) = dictionaries(rows, cedict, counts, training)?;
     let mut output = Vec::new();
     for row in rows {
         serde_json::to_writer(
@@ -373,34 +652,221 @@ fn warn_if_unreachable(
     Ok(())
 }
 
+fn validation(data: &str) -> Result<Vec<Reference>> {
+    let mut refs = String::new();
+    let mut count = 0;
+    for (index, line) in data.lines().enumerate() {
+        let mut row: serde_json::Value = serde_json::from_str(line)?;
+        ensure!(
+            row["split"] == "validation" && row["status"] == "AI-verified",
+            "Expected verified validation row"
+        );
+        let fields = row.as_object_mut().context("Expected validation object")?;
+        fields.retain(|name, _| {
+            matches!(
+                name.as_str(),
+                "source" | "hanzi" | "pinyin" | "readings" | "answers" | "ambiguous" | "sessions"
+            )
+        });
+        fields
+            .entry("source")
+            .or_insert_with(|| serde_json::json!(format!("sample/{index}")));
+        fields.insert("category".into(), serde_json::json!("everyday"));
+        refs.push_str(&row.to_string());
+        refs.push('\n');
+        count += 1;
+    }
+    ensure!(count > 0, "Empty validation set");
+    read(&refs, [count, 0, 0])
+}
+
+fn pool_coverage(rows: &[Reference], dictionary: &mandarin::Dictionary) -> Report {
+    let mut report = Report::new();
+    for row in rows {
+        let candidates = dictionary.reverse_candidates(&row.pinyin);
+        if row.answers.len() == 1 && !candidates.contains(&row.answers[0]) {
+            let mut chars = row.answers[0].chars().filter(|&c| is_hanzi(c));
+            let seed = dictionary.dictionary_only(&row.pinyin, true, &HashMap::new(), 0..0);
+            let locks = seed
+                .first()
+                .into_iter()
+                .flatten()
+                .enumerate()
+                .filter(|(_, unit)| unit.source.chars().next().is_some_and(char::is_lowercase))
+                .filter_map(|(i, _)| chars.next().map(|c| (i, c.to_string())))
+                .collect();
+            let possible = dictionary
+                .dictionary_only(&row.pinyin, true, &locks, 0..0)
+                .iter()
+                .any(|units| {
+                    units
+                        .iter()
+                        .flat_map(|u| [u.value, u.gap])
+                        .collect::<String>()
+                        == row.answers[0]
+                });
+            record(&mut report, "unique/missing_reachable".into(), possible);
+        }
+        for size in [5, 16] {
+            let found = candidates
+                .iter()
+                .take(size)
+                .any(|answer| row.answers.contains(answer));
+            record(
+                &mut report,
+                format!("{}/pool{size}", group(row.answers.len())),
+                found,
+            );
+        }
+    }
+    report
+}
+
 fn main() -> Result<()> {
+    tracing_subscriber::fmt()
+        .with_writer(std::io::stderr)
+        .init();
     run(
         std::env::args_os().skip(1).map(std::path::PathBuf::from),
         std::io::stdout(),
     )
 }
 
+fn onnx(
+    rows: &[Reference],
+    root: &std::path::Path,
+    args: impl Iterator<Item = std::path::PathBuf>,
+    warm: bool,
+) -> Result<String> {
+    let mut params = args
+        .map(|arg| arg.to_string_lossy().into_owned())
+        .collect::<Vec<_>>();
+    if let [architecture, layout, precision, cedict, counts, training] = params.as_slice()
+        && layout == "reader"
+    {
+        ensure!(
+            !warm && architecture == "bert" && precision == "fp32",
+            "Use the FP32 Chinese BERT reader in accuracy mode"
+        );
+        let (dictionary, masked) = dictionaries(
+            rows,
+            &std::fs::read_to_string(cedict)?,
+            &std::fs::read_to_string(counts)?,
+            Some(&std::fs::read_to_string(training)?),
+        )?;
+        return inference::reader_predictions(rows, &dictionary, &masked, root);
+    }
+    let previous = if params.len() == 8 && params[6] == "--compare-ranker" {
+        let file = params.pop();
+        params.pop();
+        file
+    } else {
+        None
+    };
+    let context = params.last().is_some_and(|arg| arg == "--context");
+    ensure!(
+        previous.is_none() || (context && !warm),
+        "Rank comparison requires contextual accuracy mode"
+    );
+    if context {
+        params.pop();
+    }
+    let [architecture, layout, precision, cedict, counts] = params.as_slice() else {
+        anyhow::bail!("Expected architecture, layout, precision, dictionary, counts");
+    };
+    let counts = std::fs::read_to_string(counts)?;
+    let (mut dictionary, masked) =
+        dictionaries(rows, &std::fs::read_to_string(cedict)?, &counts, None)?;
+    if context {
+        dictionary.index_pairs(&counts);
+    }
+    inference::predict(
+        rows,
+        &dictionary,
+        &masked,
+        root,
+        [architecture, layout, precision],
+        warm,
+        (context, previous.as_deref().map(std::path::Path::new)),
+    )
+}
+
 fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Write) -> Result<()> {
-    let rows = read(
-        &std::fs::read_to_string(args.next().context("Provide the reference file")?)?,
-        [6000, 3000, 1000],
-    )?;
-    check_coverage(&rows)?;
+    let first = args.next().context("Provide the reference file")?;
+    let sample = first == std::path::Path::new("--validation");
+    let (reference, frozen) = if sample {
+        (args.next().context("Provide the validation file")?, None)
+    } else if first == std::path::Path::new("--qualify") {
+        let file = args.next().context("Provide baseline scores")?;
+        (
+            args.next().context("Provide the reference file")?,
+            Some(serde_json::from_slice::<Report>(&std::fs::read(file)?)?),
+        )
+    } else {
+        (first, None)
+    };
+    let data = std::fs::read_to_string(reference)?;
+    let rows = if sample {
+        validation(&data)?
+    } else {
+        let rows = read(&data, [6000, 3000, 1000])?;
+        check_coverage(&rows)?;
+        rows
+    };
     let path = args
         .next()
         .context("Provide predictions or dictionary and counts")?;
     let counts_path = args.next();
-    let predictions = if let Some(counts) = &counts_path {
-        baseline(
+    if path == std::path::Path::new("--pool") {
+        let dict = mandarin::Dictionary::new(
+            &std::fs::read_to_string(counts_path.context("Provide dictionary")?)?,
+            &std::fs::read_to_string(args.next().context("Provide counts")?)?,
+        );
+        writeln!(
+            output,
+            "{}",
+            serde_json::to_string_pretty(&pool_coverage(&rows, &dict))?
+        )?;
+        return Ok(());
+    }
+    let warm = path == std::path::Path::new("--warm");
+    let predictions = if warm || path == std::path::Path::new("--onnx") {
+        let root = counts_path.as_ref().context("Provide model directory")?;
+        let data = onnx(&rows, root, args, warm)?;
+        if warm {
+            writeln!(output, "{data}")?;
+            return Ok(());
+        }
+        data
+    } else if let Some(counts) = &counts_path {
+        let training = args.next().map(std::fs::read_to_string).transpose()?;
+        ensure!(args.next().is_none(), "Unexpected benchmark argument");
+        predict(
             &rows,
-            &std::fs::read_to_string(path)?,
+            &std::fs::read_to_string(&path)?,
             &std::fs::read_to_string(counts)?,
+            training.as_deref(),
         )?
     } else {
-        std::fs::read_to_string(path)?
+        std::fs::read_to_string(&path)?
     };
-    let results = score(&rows, &predictions)?;
+    let mut results = score(&rows, &predictions)?;
+    if sample {
+        results.retain(|key, _| key.starts_with("all/"));
+    }
+    if let Some(frozen) = frozen {
+        let gates = accuracy(&results, &frozen)?;
+        let regressions = results
+            .iter()
+            .filter(|(key, _)| key.starts_with("regression/"))
+            .all(|(_, counts)| *counts == [1, 1]);
+        let qualified = regressions && gates.values().all(|passed| *passed);
+        let summary = serde_json::json!({"scores":results,"gates":gates,"regressions":regressions,"qualified":qualified});
+        writeln!(output, "{}", serde_json::to_string_pretty(&summary)?)?;
+        return Ok(());
+    }
     if counts_path.is_some()
+        && path != std::path::Path::new("--onnx")
         && let Some(&counts) = results.get("all/unique/top1")
     {
         warn_if_unreachable(counts, std::io::stderr())?;
@@ -414,6 +880,71 @@ mod tests {
     use googletest::prelude::{assert_that, eq};
 
     use super::read;
+
+    #[test]
+    fn compares_old_and_new_results_for_the_same_inputs() -> anyhow::Result<()> {
+        let data = r#"{"split":"validation","status":"AI-verified","sessions":["a","b","c","d"],"hanzi":"喝杯","readings":[["hē","bēi"]],"pinyin":"he bei","answers":["喝杯"]}"#;
+        let rows = super::validation(data)?;
+        let mut report = super::Report::new();
+        let mut prediction: super::Prediction = serde_json::from_str(
+            r#"{"source":"sample/0","reading":[],"ranked":["喝杯"],"original":["河北"],"pool":["河北","喝杯"],"previous_ranked":["河北"]}"#,
+        )?;
+        prediction.span_size = Some(1);
+        prediction.span_ranked = Some(vec!["河北".to_owned()]);
+        super::record_search(&mut report, &rows[0], &prediction, true);
+        prediction.span_size = Some(2);
+        prediction.previous_ranked = Some(vec!["喝杯".to_owned()]);
+        super::record_search(&mut report, &rows[0], &prediction, true);
+        prediction.span_ranked = Some(vec!["喝杯".to_owned()]);
+        super::record_search(&mut report, &rows[0], &prediction, false);
+        assert_that!(report["all/unique/pool_recovered"], eq([1, 1]));
+        assert_that!(report["all/unique/regressed/now_top5"], eq([1, 1]));
+        assert_that!(report["all/unique/below_five/now_top5"], eq([1, 1]));
+        assert_that!(report["all/unique/in_five/now_top5"], eq([0, 1]));
+        Ok(())
+    }
+
+    #[test]
+    fn distinguishes_a_pruned_path_from_an_unknown_character() -> anyhow::Result<()> {
+        let dictionary = mandarin::Dictionary::new(
+            "嘛 嘛 [ma5]\n媽 妈 [ma1]\n馬 马 [ma3]\n麻 麻 [ma2]\n罵 骂 [ma4]\n碼 码 [ma3]",
+            "",
+        );
+        let data = r#"{"split":"validation","status":"AI-verified","sessions":["a","b","c","d"],"hanzi":"麻麻","readings":[["má","má"]],"pinyin":"ma ma","answers":["麻麻"]}"#;
+        let report = super::pool_coverage(&super::validation(data)?, &dictionary);
+        assert_that!(report["unique/missing_reachable"], eq([1, 1]));
+        let missing = super::validation(&data.replace("麻麻", "玛玛").replace("má", "mǎ"))?;
+        let report = super::pool_coverage(&missing, &dictionary);
+        assert_that!(report["unique/missing_reachable"], eq([0, 1]));
+        Ok(())
+    }
+
+    #[test]
+    fn validation_excludes_training_examples_and_unverified_rows() -> anyhow::Result<()> {
+        let data = r#"{"split":"validation","status":"AI-verified","sessions":["a","b","c","d"],"hanzi":"马","readings":[["mǎ"]],"pinyin":"ma","answers":["马"]}"#;
+        let rows = super::validation(data)?;
+        assert_that!(rows.len(), eq(1));
+        assert_that!(
+            super::validation(&data.replace("validation", "train")).is_err(),
+            eq(true)
+        );
+        assert_that!(
+            super::validation(&data.replace("AI-verified", "unverified")).is_err(),
+            eq(true)
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn dictionary_misses_all_six_accuracy_targets() -> anyhow::Result<()> {
+        let baseline = serde_json::from_str(&std::fs::read_to_string(
+            "mandarin/evaluation/baseline-v1.json",
+        )?)?;
+        let gates = super::accuracy(&baseline, &baseline)?;
+        assert_that!(gates.len(), eq(6));
+        assert_that!(gates.values().any(|passed| *passed), eq(false));
+        Ok(())
+    }
     #[test]
     fn only_baselines_above_ninety_percent_need_review() -> anyhow::Result<()> {
         let mut warning = Vec::new();
@@ -477,6 +1008,20 @@ mod tests {
         let path =
             std::path::PathBuf::from(std::env::var("TEST_TMPDIR")?).join("predictions.jsonl");
         std::fs::write(&path, predictions)?;
+        let mut assessed = Vec::new();
+        super::run(
+            [
+                "--qualify".into(),
+                "mandarin/evaluation/baseline-v1.json".into(),
+                "mandarin/evaluation/v1/references.jsonl".into(),
+                path.clone(),
+            ]
+            .into_iter(),
+            &mut assessed,
+        )?;
+        let summary: serde_json::Value = serde_json::from_slice(&assessed)?;
+        assert_that!(summary["gates"]["tones"].as_bool(), eq(Some(true)));
+        assert_that!(summary["qualified"].as_bool(), eq(Some(false)));
         let mut output = Vec::new();
         super::run(
             ["mandarin/evaluation/v1/references.jsonl".into(), path].into_iter(),
@@ -574,15 +1119,202 @@ mod tests {
             [1, 0, 0],
         )?;
         assert_that!(super::check_coverage(&rows).is_err(), eq(true));
-        let predictions = super::baseline(
+        let predictions = super::predict(
             &rows,
             "銀 银 [yin2]\n行 行 [hang2]\n銀行 银行 [yin2 hang2]",
             "银行 100",
+            None,
         )?;
         let results = super::score(&rows, &predictions)?;
         assert_that!(results["all/unique/tones"], eq([2, 2]));
         assert_that!(results["all/unique/hidden"], eq([0, 1]));
         assert_that!(results["all/unique/top1"], eq([1, 1]));
+        Ok(())
+    }
+    #[test]
+    fn exercises_onnx_search_and_warm_requests() -> anyhow::Result<()> {
+        use anyhow::ensure;
+        use std::{fs, path::PathBuf};
+        // The fixture has two dynamic input axes. Rank is mean token ID
+        // minus 109. Reading and mask logits increase with the class ID.
+        let root = PathBuf::from(std::env::var("TEST_TMPDIR")?).join("models");
+        let mut vocab = (0..104).map(|i| format!("token{i}")).collect::<Vec<_>>();
+        let mut dictionary = String::new();
+        let mut counts = String::new();
+        for (chars, reading) in [
+            ("他她它塔踏塌", "ta1"),
+            ("是事市式世视", "shi4"),
+            ("好号豪浩耗毫", "hao3"),
+            ("人仁任忍认刃", "ren2"),
+        ] {
+            for c in chars.chars() {
+                vocab.push(c.to_string());
+                dictionary.push_str(&format!("{c} {c} [{reading}]\n"));
+                counts.push_str(&format!("{c} 10 n\n"));
+            }
+        }
+        for (word, pronunciation) in [
+            ("好人", "hao3 ren2"),
+            ("他是", "ta1 shi4"),
+            ("市好", "shi4 hao3"),
+        ] {
+            dictionary.push_str(&format!("{word} {word} [{pronunciation}]\n"));
+            counts.push_str(&format!("{word} 50 n\n"));
+        }
+        let fixture = PathBuf::from("mandarin/models/test.onnx");
+        for arch in ["bert", "macbert"] {
+            let dir = root.join(arch);
+            fs::create_dir_all(&dir)?;
+            fs::write(dir.join("vocab.txt"), vocab.join("\n"))?;
+            for head in [
+                "shared", "reading", "rank", "span", "list", "expanded", "denoise",
+            ] {
+                fs::copy(&fixture, dir.join(format!("{head}-fp32.onnx")))?;
+            }
+        }
+        let dict = root.join("cedict");
+        let freq = root.join("counts");
+        let training = root.join("training");
+        fs::write(&dict, dictionary)?;
+        fs::write(&freq, counts)?;
+        fs::write(&training, "")?;
+        fs::write(root.join("inventory.json"), r#"["hǎo","rén","shì","tā"]"#)?;
+        let refs = root.join("refs");
+        let mut data = String::new();
+        for (text, input, reading) in [
+            (
+                "他是好人",
+                "ta shi hao ren",
+                vec!["tā", "shì", "hǎo", "rén"],
+            ),
+            ("好人", "hao ren", vec!["hǎo", "rén"]),
+            ("他", "ta", vec!["tā"]),
+        ] {
+            data.push_str(&serde_json::json!({"split":"validation","status":"AI-verified","sessions":["a","b","c","d"],"hanzi":text,"pinyin":input,"answers":[text],"readings":[reading]}).to_string());
+            data.push('\n');
+        }
+        fs::write(&refs, &data)?;
+        let rows = super::validation(&data)?;
+        let params = |layout: &str| {
+            vec![
+                PathBuf::from("bert"),
+                layout.into(),
+                "fp32".into(),
+                dict.clone(),
+                freq.clone(),
+            ]
+        };
+        for layout in ["reader", "shared", "separate", "denoise"] {
+            let mut args = params(layout);
+            if layout == "reader" {
+                args.push(training.clone());
+            }
+            if layout == "denoise" {
+                args.extend([
+                    "--context".into(),
+                    "--compare-ranker".into(),
+                    fixture.clone(),
+                ]);
+            }
+            let output = super::onnx(&rows, &root, args.into_iter(), false)?;
+            let predictions = super::parse_predictions(&output)?;
+            for row in &rows {
+                let result = &predictions[&row.source];
+                ensure!(result.reading == row.readings[0]);
+                ensure!(!result.ranked.is_empty() && result.ranked.len() <= 5);
+                if layout == "denoise" {
+                    ensure!(result.previous_ranked.is_some());
+                    ensure!(
+                        result
+                            .ranked
+                            .iter()
+                            .all(|s| result.pool.as_ref().is_some_and(|p| p.contains(s)))
+                    );
+                }
+            }
+            let report = super::score(&rows, &output)?;
+            assert_that!(report["all/unique/tones"], eq([7, 7]));
+        }
+
+        for (mode, extra) in [
+            ("--pool", vec![dict.clone(), freq.clone()]),
+            ("--onnx", {
+                let mut args = vec![root.clone()];
+                args.extend(params("shared"));
+                args
+            }),
+        ] {
+            let mut output = Vec::new();
+            super::run(
+                [PathBuf::from("--validation"), refs.clone(), mode.into()]
+                    .into_iter()
+                    .chain(extra),
+                &mut output,
+            )?;
+            let report: super::Report = serde_json::from_slice(&output)?;
+            ensure!(!report.is_empty());
+        }
+        for layout in ["unknown", "reader"] {
+            let mut args = params(layout);
+            if layout == "reader" {
+                args.push(training.clone());
+            }
+            ensure!(super::onnx(&rows, &root, args.into_iter(), true).is_err());
+        }
+        let mut args = params("separate");
+        args[0] = "unsupported".into();
+        ensure!(super::onnx(&rows, &root, args.into_iter(), false).is_err());
+        let mut args = params("shared");
+        args.extend(["--compare-ranker".into(), fixture.clone()]);
+        ensure!(super::onnx(&rows, &root, args.into_iter(), false).is_err());
+        let mut args = vec![
+            PathBuf::from("--validation"),
+            refs,
+            "--warm".into(),
+            root.clone(),
+        ];
+        args.extend(params("denoise"));
+        args.push("--context".into());
+        let mut output = Vec::new();
+        super::run(args.into_iter(), &mut output)?;
+        let timings: Vec<serde_json::Value> = serde_json::from_slice(&output)?;
+        assert_that!(timings.len(), eq(54));
+        ensure!(
+            timings
+                .iter()
+                .all(|sample| sample["bytes"].as_u64().unwrap_or_default() > 0)
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn distinguishes_recovery_from_retention_at_each_reranker() -> anyhow::Result<()> {
+        let rows = super::validation(
+            r#"{"split":"validation","status":"AI-verified","sessions":["a","b","c","d"],"hanzi":"喝杯","readings":[["hē","bēi"]],"pinyin":"he bei","answers":["喝杯"]}"#,
+        )?;
+        for (size, expected) in [(1, "recovered"), (2, "retained/top5")] {
+            let mut data = serde_json::json!({"source":"sample/0","reading":[],"ranked":["喝杯"],"original":["河北"],"pool":["河北","喝杯"]});
+            for stage in [
+                "span", "beam", "wide", "mix", "mask", "list", "review", "expanded", "phrase",
+                "cloze", "polish",
+            ] {
+                data[format!("{stage}_size")] = serde_json::json!(size);
+                data[format!("{stage}_ranked")] = if size == 1 {
+                    serde_json::json!(["河北"])
+                } else {
+                    serde_json::json!(["喝杯"])
+                };
+            }
+            let prediction = serde_json::from_value(data)?;
+            let mut report = super::Report::new();
+            super::record_search(&mut report, &rows[0], &prediction, true);
+            for stage in [
+                "mask", "mix", "list", "review", "expanded", "phrase", "cloze", "polish", "denoise",
+            ] {
+                let key = format!("all/unique/{stage}_{expected}");
+                anyhow::ensure!(report.get(&key) == Some(&[1, 1]), "Missing {key}");
+            }
+        }
         Ok(())
     }
 }

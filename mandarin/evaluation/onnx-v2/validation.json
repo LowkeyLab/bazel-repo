@@ -1,0 +1,92 @@
+{
+  "bert-separate-fp32": {
+    "all/multiple/top1": [4, 44],
+    "all/multiple/top5": [17, 44],
+    "all/unique/ambiguous": [706, 1138],
+    "all/unique/ambiguous_errors": [432, 1138],
+    "all/unique/tones": [1682, 2114],
+    "all/unique/top1": [16, 185],
+    "all/unique/top5": [80, 185]
+  },
+  "bert-separate-int8": {
+    "all/multiple/top1": [5, 44],
+    "all/multiple/top5": [16, 44],
+    "all/unique/ambiguous": [760, 1138],
+    "all/unique/ambiguous_errors": [378, 1138],
+    "all/unique/tones": [1736, 2114],
+    "all/unique/top1": [13, 185],
+    "all/unique/top5": [69, 185]
+  },
+  "bert-shared-fp32": {
+    "all/multiple/top1": [3, 44],
+    "all/multiple/top5": [24, 44],
+    "all/unique/ambiguous": [723, 1138],
+    "all/unique/ambiguous_errors": [415, 1138],
+    "all/unique/tones": [1699, 2114],
+    "all/unique/top1": [13, 185],
+    "all/unique/top5": [64, 185]
+  },
+  "bert-shared-int8": {
+    "all/multiple/top1": [3, 44],
+    "all/multiple/top5": [16, 44],
+    "all/unique/ambiguous": [761, 1138],
+    "all/unique/ambiguous_errors": [377, 1138],
+    "all/unique/tones": [1737, 2114],
+    "all/unique/top1": [15, 185],
+    "all/unique/top5": [65, 185]
+  },
+  "dictionary": {
+    "all/multiple/top1": [19, 44],
+    "all/multiple/top5": [28, 44],
+    "all/unique/ambiguous": [1059, 1138],
+    "all/unique/ambiguous_errors": [79, 1138],
+    "all/unique/tones": [2035, 2114],
+    "all/unique/top1": [75, 185],
+    "all/unique/top5": [110, 185]
+  },
+  "macbert-separate-fp32": {
+    "all/multiple/top1": [3, 44],
+    "all/multiple/top5": [18, 44],
+    "all/unique/ambiguous": [705, 1138],
+    "all/unique/ambiguous_errors": [433, 1138],
+    "all/unique/tones": [1681, 2114],
+    "all/unique/top1": [7, 185],
+    "all/unique/top5": [60, 185]
+  },
+  "macbert-separate-int8": {
+    "all/multiple/top1": [4, 44],
+    "all/multiple/top5": [17, 44],
+    "all/unique/ambiguous": [761, 1138],
+    "all/unique/ambiguous_errors": [377, 1138],
+    "all/unique/tones": [1737, 2114],
+    "all/unique/top1": [8, 185],
+    "all/unique/top5": [49, 185]
+  },
+  "macbert-shared-fp32": {
+    "all/multiple/top1": [6, 44],
+    "all/multiple/top5": [23, 44],
+    "all/unique/ambiguous": [679, 1138],
+    "all/unique/ambiguous_errors": [459, 1138],
+    "all/unique/tones": [1655, 2114],
+    "all/unique/top1": [13, 185],
+    "all/unique/top5": [60, 185]
+  },
+  "macbert-shared-int8": {
+    "all/multiple/top1": [6, 44],
+    "all/multiple/top5": [22, 44],
+    "all/unique/ambiguous": [732, 1138],
+    "all/unique/ambiguous_errors": [406, 1138],
+    "all/unique/tones": [1708, 2114],
+    "all/unique/top1": [10, 185],
+    "all/unique/top5": [61, 185]
+  },
+  "original-bert-separate-fp32": {
+    "all/multiple/top1": [5, 44],
+    "all/multiple/top5": [21, 44],
+    "all/unique/ambiguous": [573, 1138],
+    "all/unique/ambiguous_errors": [565, 1138],
+    "all/unique/tones": [1549, 2114],
+    "all/unique/top1": [13, 185],
+    "all/unique/top5": [61, 185]
+  }
+}

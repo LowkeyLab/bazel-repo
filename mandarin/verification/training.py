@@ -144,3 +144,60 @@ def replay(root: Path, directory: Path) -> dict[str, str]:
     report = {"generator": sessions[0], "accepted": len(rows), "rejected": counts}
     outputs["report.json"] = json.dumps(report, sort_keys=True, indent=2) + "\n"
     return outputs
+
+
+def expand(
+    candidates: Iterable[Row],
+    reserved: Iterable[Row],
+    substitutes: dict[str, list[str]],
+) -> Iterable[Row]:
+    """Build new pairs only from surplus four-session decisions."""
+    blocked = set()
+    sources = set()
+    for row in reserved:
+        sources.add(row.get("source"))
+        answers = [*row["answers"], row.get("negative", "")]
+        blocked.update(signatures({**row, "answers": answers}))
+    count = 0
+    for row in candidates:
+        if row["status"] != "AI-verified" or row["source"] in sources:
+            continue
+        sessions = row["sessions"]
+        if len(sessions) != 4 or len(set(sessions)) != 4 or not all(sessions):
+            continue
+        text = row["hanzi"]
+        if not 4 <= len(HANZI.findall(text)) <= 32 or text not in row["answers"]:
+            continue
+        sounds = re.findall("[a-zü]+", row["pinyin"])
+        positions = [m.start() for m in HANZI.finditer(text)]
+        if len(sounds) != len(positions) or len(row["readings"]) != 1:
+            continue
+        if len(row["readings"][0]) != len(text) or signatures(row) & blocked:
+            continue
+        # Rotate the changed position so a ranker can't rely on a fixed offset.
+        for offset in range(len(positions)):
+            j = (count + offset) % len(positions)
+            i = positions[j]
+            choices = substitutes.get(sounds[j], [])
+            negative = next(
+                (
+                    text[:i] + c + text[i + 1 :]
+                    for c in choices
+                    if all(c != answer[i] for answer in row["answers"])
+                ),
+                None,
+            )
+            if negative is None:
+                continue
+            keys = signatures({**row, "answers": [*row["answers"], negative]})
+            if keys & blocked:
+                continue
+            blocked.update(keys)
+            sources.add(row["source"])
+            count += 1
+            yield {
+                **row,
+                "negative": negative,
+                "split": "validation" if count % 5 == 0 else "train",
+            }
+            break

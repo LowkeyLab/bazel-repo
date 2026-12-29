@@ -1,10 +1,11 @@
+import json
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-from mandarin.verification.generate import main
-from mandarin.verification.training import Row, build, replay
+from mandarin.verification.generate import expand_archive, main
+from mandarin.verification.training import Row, build, expand, replay, signatures
 
 
 def example_pair() -> tuple[list[str], list[str], list[str], dict[str, set[str]]]:
@@ -153,3 +154,117 @@ def test_incomplete_batches(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
             pytest.raises(ValueError, match=f"Incomplete {label}"),
         ):
             main()
+
+
+def test_new_examples_block_negatives_and_all_previous_splits() -> None:
+    row: Row = {
+        "source": "Tatoeba/1",
+        "sessions": list("abcd"),
+        "status": "AI-verified",
+        "hanzi": "银行开门",
+        "pinyin": "yin hang kai men",
+        "answers": ["银行开门"],
+        "readings": [["yín", "háng", "kāi", "mén"]],
+    }
+    assert not list(expand([row], [row], {"hang": ["航"]}))
+    near = {"answers": ["银航开店"], "pinyin": "yin huang kai dian"}
+    assert not list(expand([row], [near], {"hang": ["航"]}))
+    outputs = list(expand([row, row], [], {"hang": ["航"]}))
+    assert len(outputs) == 1
+    assert outputs[0]["negative"] == "银航开门"
+    assert not list(expand([dict(row, sessions=list("aabc"))], [], {"hang": ["航"]}))
+
+
+def test_rebuild_expanded_corpus(tmp_path: Path) -> None:
+    root = Path(__file__).parent.parent
+    expand_archive(root, tmp_path)
+    blocked = set()
+    for line in (root / "evaluation/v1/references.jsonl").read_text().splitlines():
+        blocked.update(signatures(json.loads(line)))
+    for split in ("validation", "train"):
+        name = f"{split}-v2.jsonl"
+        assert (tmp_path / name).read_bytes() == (root / "training" / name).read_bytes()
+        for line in (tmp_path / name).read_text().splitlines():
+            row = json.loads(line)
+            assert row["split"] == split
+            assert row["negative"] not in row["answers"]
+            assert len(set(row["sessions"])) == 4
+            keys = signatures({**row, "answers": [*row["answers"], row["negative"]]})
+            assert not blocked.intersection(keys)
+            blocked.update(keys)
+
+
+def test_extra_reverse_examples_are_verified_and_disjoint() -> None:
+    root = Path(__file__).parent.parent
+    blocked = set()
+    sources = set()
+    for name in (
+        "evaluation/v1/references.jsonl",
+        "training/train-v2.jsonl",
+        "training/validation-v2.jsonl",
+    ):
+        for line in (root / name).read_text().splitlines():
+            row = json.loads(line)
+            sources.add(row.get("source"))
+            blocked.update(
+                signatures(
+                    {**row, "answers": [*row["answers"], row.get("negative", "")]}
+                )
+            )
+    extra = (root / "training/reverse-extra.jsonl").read_text().splitlines()
+    assert extra
+    for line in extra:
+        row = json.loads(line)
+        assert row["split"] == "train" and row["status"] == "AI-verified"
+        assert len(row["sessions"]) == len(set(row["sessions"])) == 4
+        assert all(row["sessions"])
+        assert row["hanzi"] in row["answers"]
+        assert all(len(a) == len(row["hanzi"]) for a in row["answers"])
+        assert row["source"] not in sources
+        sources.add(row["source"])
+        keys = signatures(row)
+        assert not keys.intersection(blocked)
+        blocked.update(keys)
+
+
+def test_fresh_evaluation_is_independent() -> None:
+    root = Path(__file__).parent.parent
+    blocked = set()
+    sources = set()
+    previous = set()
+    for name in (
+        "evaluation/v1/references.jsonl",
+        "training/train.jsonl",
+        "training/validation.jsonl",
+        "training/train-v2.jsonl",
+        "training/validation-v2.jsonl",
+        "training/reverse-extra.jsonl",
+    ):
+        for line in (root / name).read_text().splitlines():
+            row = json.loads(line)
+            sources.add(row.get("source"))
+            previous.update(row.get("sessions", []))
+            blocked.update(
+                signatures(
+                    {**row, "answers": [*row["answers"], row.get("negative", "")]}
+                )
+            )
+    sessions = set()
+    fresh = (root / "evaluation/fresh/references.jsonl").read_text().splitlines()
+    assert len(fresh) == 1294
+    for line in fresh:
+        row = json.loads(line)
+        assert row["split"] == "validation" and row["status"] == "AI-verified"
+        assert len(row["sessions"]) == len(set(row["sessions"])) == 4
+        assert all(row["sessions"])
+        sessions.update(row["sessions"])
+        assert row["source"].startswith("Tatoeba/") and row["owner"]
+        assert row["source"] not in sources
+        sources.add(row["source"])
+        assert row["hanzi"] in row["answers"]
+        assert all(len(a) == len(row["hanzi"]) for a in row["answers"])
+        keys = signatures(row)
+        assert not keys.intersection(blocked)
+        blocked.update(keys)
+    assert len(sessions) == 80
+    assert sessions.isdisjoint(previous)

@@ -1,6 +1,22 @@
 # Mandarin dictionary
 
-Run `bazel run //mandarin:server` and open <http://localhost:3000>.
+Run `nix develop --command bazel run //mandarin:trained_server` and open
+<http://localhost:3000>. This server uses Chinese BERT for Hanzi readings.
+Pinyin to Hanzi keeps the existing dictionary and count model.
+
+Use the [version 3 exports](benchmark.md#train-and-export-the-models) in
+`$HOME/.cache/mandarin-v3` or set `MANDARIN_MODEL_DIR` to an absolute path.
+The launcher checks the hashes of `inventory.json`, `bert/vocab.txt`, and
+`bert/reading-fp32.onnx` before startup. It looks for ONNX Runtime 1.22.1
+in the Python 3.12 training environment under `env`. To use another installation,
+set `ORT_DYLIB_PATH` to the absolute path of the shared library.
+
+The reader reserves two tokens for sentence boundaries. If inference fails
+or the input exceeds 510 Unicode scalar values, the server falls back to
+the dictionary. Explicit corrections take priority over predictions.
+To run without BERT, unset `MANDARIN_MODEL_DIR` and run
+`bazel run //mandarin:server`.
+
 The server loads the dictionary at startup. It keeps text and readings only
 for the request and sends responses with `Cache-Control: no-store`.
 
@@ -67,6 +83,38 @@ See [rejection counts](training/report.json).
 The sample contains no copied benchmark sentences. CC-CEDICT supplies
 reading checks under the [CC-CEDICT license](#frozen-baseline).
 The [repository license](../LICENSE) covers the original project files.
+
+## Expanded training data for the ONNX models
+
+Run the following commands from the repository root to rebuild the
+[training split](training/train-v2.jsonl) and
+[validation split](training/validation-v2.jsonl).
+
+```sh
+nix develop --command bazel run //mandarin/verification:generate -- \
+  "$PWD/mandarin" "$PWD/mandarin/training" --expand
+nix develop --command aspect test //mandarin/verification:training_test
+```
+
+The second experiment retains the original 16 training and four validation
+examples. It adds 902 training and 225 validation pairs from the archived
+[blind reviews](evaluation/inputs/) that the frozen benchmark didn't use.
+Each accepted sentence has four distinct verification sessions and one
+agreed reading. These reviews can share model biases.
+
+The generator checks the source ID and screens the Hanzi, pinyin,
+alternative answers, and proposed negatives against the frozen references
+and both existing splits. It skips near matches after deleting at most one
+unit from each input. For each new sentence, it rotates the substitution position and
+uses a frequent character with the same unmarked syllable. It excludes
+all verified alternatives. The negative is synthetic and could still be
+plausible. Every fifth accepted example goes to validation.
+
+The new records retain the sentence ID, owner, and transcription credit.
+Use the numeric part of `source` in `https://tatoeba.org/en/sentences/show/ID`.
+The [source license and attribution](benchmark.md#candidate-sources)
+apply to the original sentences. Adaptations include aligning tone marks,
+selecting verified alternatives, and generating homophone substitutions.
 
 ## Contextual readings
 

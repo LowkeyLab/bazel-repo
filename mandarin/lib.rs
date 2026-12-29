@@ -1,6 +1,8 @@
 use std::collections::HashMap;
 
-const fn is_hanzi(c: char) -> bool {
+/// Returns whether the converter treats this character as Hanzi.
+#[must_use]
+pub const fn is_hanzi(c: char) -> bool {
     matches!(c,'㐀'..='䶿'|'一'..='鿿'|'〇'|'𠀀'..='𲎯')
 }
 
@@ -78,6 +80,7 @@ type Index = HashMap<String, Vec<Entry>>;
 
 pub struct Dictionary {
     model: Option<Model>,
+    pair_counts: HashMap<(char, char), f64>,
     hanzi: Index,
     words: Index,
     log_unit_probability: f64,
@@ -88,6 +91,7 @@ impl Dictionary {
     pub fn new(cedict: &str, counts: &str) -> Self {
         let mut total = 0.0_f64;
         let mut frequencies = HashMap::new();
+
         for line in counts.lines() {
             let mut fields = line.split_whitespace();
             if let (Some(word), Some(count)) = (
@@ -95,6 +99,7 @@ impl Dictionary {
                 fields.next().and_then(|v| v.parse::<f64>().ok()),
             ) {
                 total += count;
+
                 frequencies.insert(word, count);
             }
         }
@@ -153,6 +158,7 @@ impl Dictionary {
         }
         Self {
             model: None,
+            pair_counts: HashMap::new(),
             hanzi,
             words,
             log_unit_probability,
@@ -161,9 +167,66 @@ impl Dictionary {
     }
 
     #[must_use]
+    pub fn readings(&self) -> std::collections::BTreeMap<char, std::collections::BTreeSet<&str>> {
+        let mut options = std::collections::BTreeMap::new();
+        for (key, entries) in &self.words {
+            for entry in entries {
+                for (character, reading) in key.chars().rev().zip(&entry.units) {
+                    options
+                        .entry(character)
+                        .or_insert_with(std::collections::BTreeSet::new)
+                        .insert(reading.as_str());
+                }
+            }
+        }
+        options
+    }
+
+    /// Preserve the result complement in words such as 睡着 when the
+    /// encoder predicts the neutral aspect particle. Require a unique
+    /// dictionary reading and agreement on the rest of the word.
+    pub fn restore_resultatives(&self, text: &str, values: &mut [String]) {
+        if !text.contains('着') {
+            return;
+        }
+        let chars = text.chars().collect::<Vec<_>>();
+        if chars.len() != values.len() {
+            return;
+        }
+        for (i, &c) in chars.iter().enumerate() {
+            if c != '着' || values[i] != "zhe" {
+                continue;
+            }
+            let mut key = String::from("着");
+            for j in ((i + 1).saturating_sub(self.longest)..i).rev() {
+                if !is_hanzi(chars[j]) {
+                    break;
+                }
+                key.push(chars[j]);
+                if let Some([entry]) = self.words.get(&key).map(Vec::as_slice)
+                    && entry.units.last().is_some_and(|s| s == "zháo")
+                    && entry.units[..i - j] == values[j..i]
+                {
+                    values[i] = String::from("zháo");
+                    break;
+                }
+            }
+        }
+    }
+
+    #[must_use]
     pub fn reverse(&self, text: &str) -> Vec<String> {
+        self.reverse_with_limit::<RESULT_LIMIT>(text)
+    }
+
+    #[must_use]
+    pub fn reverse_candidates(&self, text: &str) -> Vec<String> {
+        self.reverse_with_limit::<16>(text)
+    }
+
+    fn reverse_with_limit<const LIMIT: usize>(&self, text: &str) -> Vec<String> {
         let tokens = tokenize(text, true);
-        self.rank(
+        self.rank::<LIMIT>(
             &tokens,
             true,
             &HashMap::new(),
@@ -181,7 +244,7 @@ impl Dictionary {
 
     #[must_use]
     pub fn convert<'a>(&'a self, text: &'a str) -> Vec<&'a str> {
-        self.rank(
+        self.rank::<RESULT_LIMIT>(
             &tokenize(text, false),
             false,
             &HashMap::new(),
@@ -231,7 +294,7 @@ impl Dictionary {
         {
             return Vec::new();
         }
-        self.rank(&tokens, reverse, locks, selection, model)
+        self.rank::<RESULT_LIMIT>(&tokens, reverse, locks, selection, model)
     }
 
     fn unknown_reading<'a>(
@@ -242,21 +305,26 @@ impl Dictionary {
         index: usize,
         lock: Option<&String>,
     ) -> Option<&'a String> {
-        if !source.starts_with(is_hanzi) || self.words.contains_key(source) {
+        let c = source.chars().next().filter(|&c| is_hanzi(c))?;
+        if let Some(value) = lock {
+            let trained = self.model.as_ref()?;
+            // A reading can occur only in a phrase. It is still a valid
+            // individual choice when the user locks a model prediction.
+            if let Some(readings) = trained.allowed.get(&c) {
+                return readings.get(value);
+            }
+            return trained
+                .inventory
+                .get_key_value(value)
+                .map(|(reading, _)| reading);
+        }
+        if self.words.contains_key(source) {
             return None;
         }
-        if let Some(model) = model {
-            return model.predict(chars, index);
-        }
-        // Keep a locked prediction even when the dictionary lacks this character.
-        self.model
-            .as_ref()?
-            .inventory
-            .get_key_value(lock?)
-            .map(|(reading, _)| reading)
+        model?.predict(chars, index)
     }
 
-    fn rank<'a>(
+    fn rank<'a, const LIMIT: usize>(
         &'a self,
         tokens: &[(&'a str, &'a str)],
         reverse: bool,
@@ -264,13 +332,138 @@ impl Dictionary {
         selection: std::ops::Range<usize>,
         model: Option<&'a Model>,
     ) -> Vec<Vec<Unit<'a>>> {
-        let dictionary = if reverse { &self.hanzi } else { &self.words };
-
         let (chars, evidence) = match model {
             Some(m) if reverse => (Vec::new(), m.reverse.score(tokens)),
             Some(m) => m.score_tokens(tokens),
             None => Default::default(),
         };
+        self.search::<LIMIT>(
+            tokens,
+            reverse,
+            locks,
+            selection,
+            model,
+            (&chars, &evidence),
+        )
+    }
+
+    /// Replace one contiguous span of an aligned candidate. A copied token
+    /// or punctuation boundary ends the current dictionary lookup.
+    #[must_use]
+    pub fn substitutions(&self, text: &str, seed: &str) -> Vec<String> {
+        let paths = self.dictionary_only(text, true, &HashMap::new(), 0..0);
+        let Some(units) = paths.first() else {
+            return Vec::new();
+        };
+        let offsets = seed
+            .char_indices()
+            .map(|(i, _)| i)
+            .chain([seed.len()])
+            .collect::<Vec<_>>();
+        let mut result = Vec::new();
+        let mut pos = 0;
+        for (i, unit) in units.iter().enumerate() {
+            let start = pos;
+            pos += unit.value.chars().count() + unit.gap.chars().count();
+            let mut key = String::new();
+            for (j, next) in units[i..].iter().take(self.longest).enumerate() {
+                if !next.value.starts_with(is_hanzi) || (j > 0 && !units[i + j - 1].gap.is_empty())
+                {
+                    break;
+                }
+                if j > 0 {
+                    key.insert(0, ' ');
+                }
+                key.insert_str(0, next.source);
+                let Some(entries) = self.hanzi.get(&key) else {
+                    continue;
+                };
+                let Some(&end) = offsets.get(start + j + 1) else {
+                    break;
+                };
+                for entry in entries.iter().take(4) {
+                    let mut candidate = seed.to_owned();
+                    candidate.replace_range(offsets[start]..end, &entry.units.concat());
+                    if candidate != seed && !result.contains(&candidate) {
+                        result.push(candidate);
+                    }
+                }
+            }
+        }
+        result
+    }
+
+    pub fn index_pairs(&mut self, counts: &str) {
+        self.pair_counts.clear();
+        for line in counts.lines() {
+            let mut fields = line.split_whitespace();
+            if let (Some(word), Some(count)) = (
+                fields.next(),
+                fields.next().and_then(|s| s.parse::<f64>().ok()),
+            ) {
+                for pair in word.chars().zip(word.chars().skip(1)) {
+                    *self.pair_counts.entry(pair).or_default() += count;
+                }
+            }
+        }
+    }
+
+    #[must_use]
+    pub fn pair_support(&self, left: char, right: char) -> f64 {
+        self.pair_counts
+            .get(&(left, right))
+            .copied()
+            .unwrap_or_default()
+            .ln_1p()
+    }
+
+    /// Look up words by their syllables in reverse order, as used by the reverse index.
+    pub fn phrases(&self, reversed: &str) -> impl Iterator<Item = String> {
+        self.hanzi
+            .get(reversed)
+            .into_iter()
+            .flatten()
+            .map(|entry| entry.units.concat())
+    }
+
+    pub fn homophones(&self, syllable: &str) -> impl Iterator<Item = &str> {
+        self.hanzi
+            .get(syllable)
+            .into_iter()
+            .flatten()
+            .map(|entry| entry.units[0].as_str())
+    }
+
+    #[must_use]
+    pub fn context_candidates(&self, text: &str, evidence: &[HashMap<String, f64>]) -> Vec<String> {
+        let tokens = tokenize(text, true);
+        self.search::<16>(
+            &tokens,
+            true,
+            &HashMap::new(),
+            0..tokens.len(),
+            None,
+            (&[], evidence),
+        )
+        .into_iter()
+        .map(|row| {
+            row.into_iter()
+                .flat_map(|unit| [unit.value, unit.gap])
+                .collect()
+        })
+        .collect()
+    }
+
+    fn search<'a, const LIMIT: usize>(
+        &'a self,
+        tokens: &[(&'a str, &'a str)],
+        reverse: bool,
+        locks: &HashMap<usize, String>,
+        selection: std::ops::Range<usize>,
+        model: Option<&'a Model>,
+        (chars, evidence): (&[char], &[Votes]),
+    ) -> Vec<Vec<Unit<'a>>> {
+        let dictionary = if reverse { &self.hanzi } else { &self.words };
         let mut paths: Vec<Vec<Sentence>> = (0..=tokens.len()).map(|_| Vec::new()).collect();
         paths[tokens.len()].push(Sentence::default());
         let mut pending = Vec::new();
@@ -293,7 +486,7 @@ impl Dictionary {
                     if start >= selection.end || index < selection.start || selection.is_empty() {
                         1
                     } else if selection.start <= start && index < selection.end {
-                        RESULT_LIMIT
+                        LIMIT
                     } else {
                         matches.len()
                     };
@@ -306,7 +499,7 @@ impl Dictionary {
                         usize::MAX
                     })
                 {
-                    let bonus = entry.context_score(start, &evidence);
+                    let bonus = entry.context_score(start, evidence);
                     for (slot, ending) in paths[index + 1].iter().enumerate() {
                         pending.push((
                             entry.units.iter(),
@@ -332,12 +525,12 @@ impl Dictionary {
             let copy_rank = if reverse {
                 0
             } else {
-                RESULT_LIMIT + pending.len() + 1
+                LIMIT + pending.len() + 1
             };
-            let mut best = advance(&mut pending, selection.contains(&index));
+            let mut best = advance::<LIMIT>(&mut pending, selection.contains(&index));
             if best.is_empty() {
                 let reading =
-                    self.unknown_reading(tokens[index].0, model, &chars, index, locks.get(&index));
+                    self.unknown_reading(tokens[index].0, model, chars, index, locks.get(&index));
                 if locks.get(&index).is_some_and(|lock| Some(lock) != reading) {
                     continue;
                 }
@@ -359,7 +552,7 @@ impl Dictionary {
                     });
                 }
             }
-            paths[index] = Sentence::top_results(best);
+            paths[index] = Sentence::top_results::<LIMIT>(best);
         }
         paths[0]
             .iter()
@@ -372,6 +565,14 @@ pub struct Unit<'a> {
     pub source: &'a str,
     pub value: &'a str,
     pub gap: &'a str,
+}
+
+#[must_use]
+pub fn syllable_count(text: &str) -> usize {
+    tokenize(text, true)
+        .iter()
+        .filter(|(word, _)| !word.is_empty() && word.chars().all(char::is_lowercase))
+        .count()
 }
 
 fn tokenize(text: &str, reverse: bool) -> Vec<(&str, &str)> {
@@ -418,14 +619,14 @@ struct Sentence<'a> {
     segments: usize,
 }
 
-fn advance<'a>(
+fn advance<'a, const LIMIT: usize>(
     pending: &mut Vec<(std::slice::Iter<'a, String>, Sentence<'a>)>,
     selected: bool,
 ) -> Vec<Sentence<'a>> {
     // Rank full outputs for Unicode ties, and selected outputs separately
     // so an unrelated ambiguity cannot crowd out a correction.
     pending.sort_unstable_by_key(|(units, path)| (units.clone().next_back(), path.rank));
-    let mut rank = RESULT_LIMIT;
+    let mut rank = LIMIT;
     let mut previous = None;
     let mut projections = HashMap::new();
     let mut best = Vec::new();
@@ -438,7 +639,7 @@ fn advance<'a>(
         }
         path.rank = OutputRank(rank);
         if selected {
-            let id = SelectionId(projections.len() + RESULT_LIMIT);
+            let id = SelectionId(projections.len() + LIMIT);
             path.selection_id = *projections.entry((unit, path.selection_id)).or_insert(id);
         }
         if units.len() == 0 {
@@ -471,7 +672,7 @@ impl<'a> Sentence<'a> {
         row
     }
 
-    fn top_results(mut candidates: Vec<Self>) -> Vec<Self> {
+    fn top_results<const LIMIT: usize>(mut candidates: Vec<Self>) -> Vec<Self> {
         // Anchor rounding at the best remaining score. Pairwise tolerances
         // would make the sort order nontransitive.
         candidates.sort_by(|a, b| b.score.total_cmp(&a.score));
@@ -489,7 +690,7 @@ impl<'a> Sentence<'a> {
                     continue;
                 }
                 results.push(candidate);
-                if results.len() == RESULT_LIMIT {
+                if results.len() == LIMIT {
                     return results;
                 }
             }
@@ -621,6 +822,7 @@ struct Model {
     adjacent: HashMap<(char, Side, char), Votes>,
     sentence: HashMap<char, HashMap<char, Votes>>,
     inventory: Votes,
+    allowed: HashMap<char, std::collections::HashSet<String>>,
     prior: Option<String>,
     learned: HashMap<char, Votes>,
     neighbors: HashMap<(Side, char), Votes>,
@@ -661,6 +863,12 @@ impl Model {
     fn observe(&mut self, chars: &[char], readings: &[String], verified: bool) {
         for (i, (&target, reading)) in chars.iter().zip(readings).enumerate() {
             let weight = if verified { 8.0 } else { 1.0 };
+            if !verified {
+                self.allowed
+                    .entry(target)
+                    .or_default()
+                    .insert(reading.clone());
+            }
             vote(&mut self.inventory, reading, weight);
             for (side, other) in neighbors(chars, i) {
                 vote(
@@ -788,6 +996,46 @@ mod tests {
     use super::Dictionary;
 
     #[test]
+    fn locks_inventory_readings_on_an_unknown_character() -> Result<(), serde_json::Error> {
+        let dictionary =
+            Dictionary::new("甲 甲 [jia3] /first/\n乙 乙 [yi3] /second/", "").contextual("")?;
+        for reading in ["jiǎ", "yǐ"] {
+            let locks = std::collections::HashMap::from([(0, reading.to_owned())]);
+            let rows = dictionary.correct("丙", false, &locks, 0..1);
+            assert_that!(rows[0][0].value, eq(reading));
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn accepts_a_phrase_reading_in_isolation_but_rejects_an_unrelated_lock()
+    -> Result<(), serde_json::Error> {
+        let d = Dictionary::new("個 个 [ge4] /individual/\n一個 一个 [yi1 ge5] /one/", "")
+            .contextual("")?;
+        for value in ["ge", "yī"] {
+            let locks = std::collections::HashMap::from([(0, value.to_owned())]);
+            for rows in [
+                d.correct("个", false, &locks, 0..1),
+                d.dictionary_only("个", false, &locks, 0..1),
+            ] {
+                assert_that!(rows.is_empty(), eq(value == "yī"));
+                if value == "ge" {
+                    assert_that!(rows[0][0].value, eq("ge"));
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn distinguishes_a_result_from_an_ongoing_action() {
+        let dictionary = Dictionary::new("找著 找着 [zhao3 zhao2] /find/", "");
+        let mut readings = ["zhǎo", "zhe", "kàn", "zhe"].map(String::from);
+        dictionary.restore_resultatives("找着看着", &mut readings);
+        assert_that!(readings.join(" "), eq("zhǎo zháo kàn zhe"));
+    }
+
+    #[test]
     fn uses_distant_context_to_rank_known_readings() -> Result<(), serde_json::Error> {
         let dictionary = Dictionary::new("行 行 [xing2] /walk/\n行 行 [hang2] /bank/", "")
             .contextual(
@@ -857,6 +1105,47 @@ mod tests {
         let entries = "甲 甲 [jia3] /first/\n乙丙 乙丙 [yi3 bing3] /pair/\n甲乙 甲乙 [jia3 yi4] /pair/\n丙 丙 [bing3] /third/";
         let dictionary = Dictionary::new(entries, "甲 1 n\n乙丙 1 n\n甲乙 1 n\n丙 1 n");
         assert_that!(dictionary.convert("甲乙丙"), eq(&vec!["jiǎ", "yì", "bǐng"]));
+    }
+
+    #[test]
+    fn substitutes_whole_phrases_without_crossing_gaps() {
+        let dictionary = Dictionary::new(
+            "河北 河北 [He2 bei3]\n喝杯 喝杯 [he1 bei1]\n河 河 [he2]\n北 北 [bei3]",
+            "",
+        );
+        let variants = dictionary.substitutions("AI he bei。", "AI 河北。");
+        assert_that!(variants.contains(&"AI 喝杯。".to_owned()), eq(true));
+        assert_that!(
+            dictionary.substitutions("he，bei", "河，北").is_empty(),
+            eq(true)
+        );
+    }
+
+    #[test]
+    fn context_can_recover_a_homophone_below_the_search_limit() {
+        let entries = "甲加家假价架佳嘉贾夹嫁驾稼钾颊伽荚"
+            .chars()
+            .map(|c| format!("{c} {c} [jia1]"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        let dictionary = Dictionary::new(&entries, "");
+        let original = dictionary.reverse_candidates("jia");
+        let target = "驾".to_owned();
+        assert_that!(original.contains(&target), eq(false));
+        let votes = [super::Votes::from([(target.clone(), 10.0)])];
+        let ranked = dictionary.context_candidates("jia", &votes);
+        assert_that!(ranked.first(), eq(Some(&target)));
+    }
+
+    #[test]
+    fn wider_search_keeps_the_five_result_interface() {
+        let dictionary = Dictionary::new(
+            "嘛 嘛 [ma5]\n媽 妈 [ma1]\n馬 马 [ma3]\n麻 麻 [ma2]\n罵 骂 [ma4]\n碼 码 [ma3]",
+            "",
+        );
+        let wide = dictionary.reverse_candidates("ma ma");
+        assert_that!(wide.len(), eq(16));
+        assert_that!(dictionary.reverse("ma ma"), eq(&wide[..5].to_vec()));
     }
 
     #[test]
