@@ -352,6 +352,16 @@ http_jar = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_j
 
 http_file = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_file")
 
+# Test-only Linux CPU runtime. The server uses the operator's installation.
+http_archive(
+    name = "onnxruntime_test",
+    build_file_content = 'exports_files(["libonnxruntime.so.1.22.1"])',
+    sha256 = "2d39a530aff1ec8d02e365f35e503193991417788641b184f5b1e8c9a6d5ce8d",
+    strip_prefix = "onnxruntime/capi",
+    type = "zip",
+    url = "https://files.pythonhosted.org/packages/0a/50/519828a5292a6ccd8d5cd6d2f72c6b36ea528a2ef68eca69647732539ffa/onnxruntime-1.22.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+)
+
 http_archive(
     name = "net_sourceforge_pmd",
     build_file_content = "\n".join([

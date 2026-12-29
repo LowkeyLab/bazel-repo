@@ -67,6 +67,11 @@ rust_binary(
 rust_test(
     name = "service_test",
     crate = ":server",
+    data = [
+        "models/test.onnx",  # keep
+        "@onnxruntime_test//:libonnxruntime.so.1.22.1",  # keep
+    ],
+    env = {"ORT_DYLIB_PATH": "$(rootpath @onnxruntime_test//:libonnxruntime.so.1.22.1)"},
     deps = [
         "@crates//:googletest",
         "@crates//:tower",
@@ -125,7 +130,10 @@ rust_test(
         "data/dict.txt",
         "evaluation/baseline-v1.json",  # keep
         "evaluation/v1/references.jsonl",
+        "models/test.onnx",  # keep
+        "@onnxruntime_test//:libonnxruntime.so.1.22.1",  # keep
     ],
+    env = {"ORT_DYLIB_PATH": "$(rootpath @onnxruntime_test//:libonnxruntime.so.1.22.1)"},
     deps = ["@crates//:googletest"],
 )
 
@@ -184,6 +192,7 @@ rust_binary(
 py_library(
     name = "fit",
     srcs = ["models/fit.py"],
+    visibility = ["//mandarin/verification:__pkg__"],
 )  # keep
 
 sh_binary(

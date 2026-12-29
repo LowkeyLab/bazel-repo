@@ -1131,4 +1131,190 @@ mod tests {
         assert_that!(results["all/unique/top1"], eq([1, 1]));
         Ok(())
     }
+    #[test]
+    fn exercises_onnx_search_and_warm_requests() -> anyhow::Result<()> {
+        use anyhow::ensure;
+        use std::{fs, path::PathBuf};
+        // The fixture has two dynamic input axes. Rank is mean token ID
+        // minus 109. Reading and mask logits increase with the class ID.
+        let root = PathBuf::from(std::env::var("TEST_TMPDIR")?).join("models");
+        let mut vocab = (0..104).map(|i| format!("token{i}")).collect::<Vec<_>>();
+        let mut dictionary = String::new();
+        let mut counts = String::new();
+        for (chars, reading) in [
+            ("他她它塔踏塌", "ta1"),
+            ("是事市式世视", "shi4"),
+            ("好号豪浩耗毫", "hao3"),
+            ("人仁任忍认刃", "ren2"),
+        ] {
+            for c in chars.chars() {
+                vocab.push(c.to_string());
+                dictionary.push_str(&format!("{c} {c} [{reading}]\n"));
+                counts.push_str(&format!("{c} 10 n\n"));
+            }
+        }
+        for (word, pronunciation) in [
+            ("好人", "hao3 ren2"),
+            ("他是", "ta1 shi4"),
+            ("市好", "shi4 hao3"),
+        ] {
+            dictionary.push_str(&format!("{word} {word} [{pronunciation}]\n"));
+            counts.push_str(&format!("{word} 50 n\n"));
+        }
+        let fixture = PathBuf::from("mandarin/models/test.onnx");
+        for arch in ["bert", "macbert"] {
+            let dir = root.join(arch);
+            fs::create_dir_all(&dir)?;
+            fs::write(dir.join("vocab.txt"), vocab.join("\n"))?;
+            for head in [
+                "shared", "reading", "rank", "span", "list", "expanded", "denoise",
+            ] {
+                fs::copy(&fixture, dir.join(format!("{head}-fp32.onnx")))?;
+            }
+        }
+        let dict = root.join("cedict");
+        let freq = root.join("counts");
+        let training = root.join("training");
+        fs::write(&dict, dictionary)?;
+        fs::write(&freq, counts)?;
+        fs::write(&training, "")?;
+        fs::write(root.join("inventory.json"), r#"["hǎo","rén","shì","tā"]"#)?;
+        let refs = root.join("refs");
+        let mut data = String::new();
+        for (text, input, reading) in [
+            (
+                "他是好人",
+                "ta shi hao ren",
+                vec!["tā", "shì", "hǎo", "rén"],
+            ),
+            ("好人", "hao ren", vec!["hǎo", "rén"]),
+            ("他", "ta", vec!["tā"]),
+        ] {
+            data.push_str(&serde_json::json!({"split":"validation","status":"AI-verified","sessions":["a","b","c","d"],"hanzi":text,"pinyin":input,"answers":[text],"readings":[reading]}).to_string());
+            data.push('\n');
+        }
+        fs::write(&refs, &data)?;
+        let rows = super::validation(&data)?;
+        let params = |layout: &str| {
+            vec![
+                PathBuf::from("bert"),
+                layout.into(),
+                "fp32".into(),
+                dict.clone(),
+                freq.clone(),
+            ]
+        };
+        for layout in ["reader", "shared", "separate", "denoise"] {
+            let mut args = params(layout);
+            if layout == "reader" {
+                args.push(training.clone());
+            }
+            if layout == "denoise" {
+                args.extend([
+                    "--context".into(),
+                    "--compare-ranker".into(),
+                    fixture.clone(),
+                ]);
+            }
+            let output = super::onnx(&rows, &root, args.into_iter(), false)?;
+            let predictions = super::parse_predictions(&output)?;
+            for row in &rows {
+                let result = &predictions[&row.source];
+                ensure!(result.reading == row.readings[0]);
+                ensure!(!result.ranked.is_empty() && result.ranked.len() <= 5);
+                if layout == "denoise" {
+                    ensure!(result.previous_ranked.is_some());
+                    ensure!(
+                        result
+                            .ranked
+                            .iter()
+                            .all(|s| result.pool.as_ref().is_some_and(|p| p.contains(s)))
+                    );
+                }
+            }
+            let report = super::score(&rows, &output)?;
+            assert_that!(report["all/unique/tones"], eq([7, 7]));
+        }
+
+        for (mode, extra) in [
+            ("--pool", vec![dict.clone(), freq.clone()]),
+            ("--onnx", {
+                let mut args = vec![root.clone()];
+                args.extend(params("shared"));
+                args
+            }),
+        ] {
+            let mut output = Vec::new();
+            super::run(
+                [PathBuf::from("--validation"), refs.clone(), mode.into()]
+                    .into_iter()
+                    .chain(extra),
+                &mut output,
+            )?;
+            let report: super::Report = serde_json::from_slice(&output)?;
+            ensure!(!report.is_empty());
+        }
+        for layout in ["unknown", "reader"] {
+            let mut args = params(layout);
+            if layout == "reader" {
+                args.push(training.clone());
+            }
+            ensure!(super::onnx(&rows, &root, args.into_iter(), true).is_err());
+        }
+        let mut args = params("separate");
+        args[0] = "unsupported".into();
+        ensure!(super::onnx(&rows, &root, args.into_iter(), false).is_err());
+        let mut args = params("shared");
+        args.extend(["--compare-ranker".into(), fixture.clone()]);
+        ensure!(super::onnx(&rows, &root, args.into_iter(), false).is_err());
+        let mut args = vec![
+            PathBuf::from("--validation"),
+            refs,
+            "--warm".into(),
+            root.clone(),
+        ];
+        args.extend(params("denoise"));
+        args.push("--context".into());
+        let mut output = Vec::new();
+        super::run(args.into_iter(), &mut output)?;
+        let timings: Vec<serde_json::Value> = serde_json::from_slice(&output)?;
+        assert_that!(timings.len(), eq(54));
+        ensure!(
+            timings
+                .iter()
+                .all(|sample| sample["bytes"].as_u64().unwrap_or_default() > 0)
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn distinguishes_recovery_from_retention_at_each_reranker() -> anyhow::Result<()> {
+        let rows = super::validation(
+            r#"{"split":"validation","status":"AI-verified","sessions":["a","b","c","d"],"hanzi":"喝杯","readings":[["hē","bēi"]],"pinyin":"he bei","answers":["喝杯"]}"#,
+        )?;
+        for (size, expected) in [(1, "recovered"), (2, "retained/top5")] {
+            let mut data = serde_json::json!({"source":"sample/0","reading":[],"ranked":["喝杯"],"original":["河北"],"pool":["河北","喝杯"]});
+            for stage in [
+                "span", "beam", "wide", "mix", "mask", "list", "review", "expanded", "phrase",
+                "cloze", "polish",
+            ] {
+                data[format!("{stage}_size")] = serde_json::json!(size);
+                data[format!("{stage}_ranked")] = if size == 1 {
+                    serde_json::json!(["河北"])
+                } else {
+                    serde_json::json!(["喝杯"])
+                };
+            }
+            let prediction = serde_json::from_value(data)?;
+            let mut report = super::Report::new();
+            super::record_search(&mut report, &rows[0], &prediction, true);
+            for stage in [
+                "mask", "mix", "list", "review", "expanded", "phrase", "cloze", "polish", "denoise",
+            ] {
+                let key = format!("all/unique/{stage}_{expected}");
+                anyhow::ensure!(report.get(&key) == Some(&[1, 1]), "Missing {key}");
+            }
+        }
+        Ok(())
+    }
 }

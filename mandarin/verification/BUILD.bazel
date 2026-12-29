@@ -86,3 +86,10 @@ py_binary(
         ":verify",
     ],
 )
+
+py_test(
+    name = "fit_test",
+    srcs = ["fit_test.py"],
+    data = ["//mandarin:fit"],  # keep
+    deps = ["@pypi//pytest"],
+)

@@ -159,7 +159,10 @@ fn dictionary() -> anyhow::Result<Arc<Dictionary>> {
 
 fn app() -> anyhow::Result<Router> {
     let dictionary = dictionary()?;
-    let reader = Forward::load(&dictionary)?;
+    let reader = Forward::load(
+        &dictionary,
+        std::env::var_os("MANDARIN_MODEL_DIR").map(Into::into),
+    )?;
     Ok(Router::new()
         .route(
             "/",
@@ -381,6 +384,47 @@ mod tests {
             ranked.iter().all(|name| name.chars().count() == 3),
             eq(true)
         );
+        Ok(())
+    }
+
+    #[tokio::test]
+    async fn serves_tone_predictions_and_falls_back_beyond_the_window() -> anyhow::Result<()> {
+        use axum::response::IntoResponse;
+        use std::{fs, path::PathBuf};
+        let root = PathBuf::from(std::env::var("TEST_TMPDIR")?).join("reader");
+        let dir = root.join("bert");
+        fs::create_dir_all(&dir)?;
+        fs::write(root.join("inventory.json"), r#"["hǎo","rén","shì","tā"]"#)?;
+        let mut tokens = (0..100).map(|i| format!("token{i}")).collect::<Vec<_>>();
+        tokens.extend(
+            ["[UNK]", "[CLS]", "[SEP]", "[MASK]", "他", "是", "好", "人"].map(str::to_owned),
+        );
+        fs::write(dir.join("vocab.txt"), tokens.join("\n"))?;
+        fs::copy("mandarin/models/test.onnx", dir.join("reading-fp32.onnx"))?;
+        let dictionary = super::dictionary()?;
+        let reader = super::Forward::load(&dictionary, Some(root.clone()))?;
+        for (text, mode) in [
+            ("他是好人!".to_owned(), "contextual"),
+            ("好".repeat(510), "contextual"),
+            ("好".repeat(511), "dictionary"),
+        ] {
+            let response = super::convert(
+                axum::extract::State(dictionary.clone()),
+                axum::Extension(reader.clone()),
+                text.clone(),
+            )
+            .await
+            .into_response();
+            assert_that!(response.headers()["x-conversion-mode"].to_str()?, eq(mode));
+            let values: Vec<String> =
+                serde_json::from_slice(&to_bytes(response.into_body(), 16384).await?)?;
+            assert_that!(values.len(), eq(text.chars().count()));
+            if text.ends_with('!') {
+                assert_that!(values.join(" ").as_str(), eq("tā shì hǎo rén !"));
+            }
+        }
+        fs::write(dir.join("vocab.txt"), "[UNK]")?;
+        anyhow::ensure!(super::Forward::load(&dictionary, Some(root)).is_err());
         Ok(())
     }
 }

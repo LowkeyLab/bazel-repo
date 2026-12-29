@@ -18,8 +18,8 @@ struct Reader {
 }
 
 impl Forward {
-    pub fn load(dictionary: &mandarin::Dictionary) -> Result<Self> {
-        let Some(root) = std::env::var_os("MANDARIN_MODEL_DIR").map(PathBuf::from) else {
+    pub fn load(dictionary: &mandarin::Dictionary, root: Option<PathBuf>) -> Result<Self> {
+        let Some(root) = root else {
             return Ok(Self(None));
         };
         let dir = root.join("bert");
