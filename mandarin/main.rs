@@ -157,6 +157,15 @@ fn dictionary() -> anyhow::Result<Arc<Dictionary>> {
     Ok(Arc::clone(dictionary))
 }
 
+async fn private_response(response: axum::response::Response) -> axum::response::Response {
+    let status = response.status();
+    if status.is_client_error() || status.is_server_error() {
+        // Extractor errors can include submitted values.
+        return (status, [(CACHE_CONTROL, "no-store")]).into_response();
+    }
+    response
+}
+
 fn app() -> anyhow::Result<Router> {
     let dictionary = dictionary()?;
     let reader = Forward::load(
@@ -183,6 +192,7 @@ fn app() -> anyhow::Result<Router> {
         .route("/correct", post(correct))
         .route("/hanzi", post(hanzi))
         .route("/jieba", get(async || include_str!("data/LICENSE")))
+        .layer(axum::middleware::map_response(private_response))
         .layer(Extension(reader))
         .layer(DefaultBodyLimit::max(65536))
         .with_state(dictionary))
@@ -190,6 +200,12 @@ fn app() -> anyhow::Result<Router> {
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    if std::env::var_os("MANDARIN_MODEL_DIR").is_some() {
+        anyhow::ensure!(
+            ort::init().with_telemetry(false).commit()?,
+            "ONNX Runtime already initialized"
+        );
+    }
     let ephemeral = std::env::args().nth(1).as_deref() == Some("--ephemeral");
     let listener = TcpListener::bind(("127.0.0.1", if ephemeral { 0 } else { 3000 })).await?;
     let site = app()?;
@@ -208,6 +224,21 @@ mod tests {
     use tower::ServiceExt;
 
     use super::app;
+    #[tokio::test]
+    async fn rejects_invalid_corrections_without_echoing_content() -> anyhow::Result<()> {
+        let request = Request::post("/correct")
+            .header("content-type", "application/json")
+            .body(Body::from(r#"{"reverse":"private sentence"}"#))?;
+        let response = app()?.oneshot(request).await?;
+        assert_that!(response.status(), eq(StatusCode::UNPROCESSABLE_ENTITY));
+        assert_that!(
+            response.headers()["cache-control"].to_str()?,
+            eq("no-store")
+        );
+        let body = to_bytes(response.into_body(), 1024).await?;
+        assert_that!(body.is_empty(), eq(true));
+        Ok(())
+    }
 
     #[tokio::test]
     async fn serves_the_reader_and_frequency_license() -> anyhow::Result<()> {
@@ -321,6 +352,10 @@ mod tests {
                 .body(Body::from(payload))?;
             let response = site.clone().oneshot(request).await?;
             assert_that!(response.status(), eq(StatusCode::UNPROCESSABLE_ENTITY));
+            assert_that!(
+                response.headers()["cache-control"].to_str()?,
+                eq("no-store")
+            );
         }
         Ok(())
     }
