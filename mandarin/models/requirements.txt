@@ -20,7 +20,7 @@ protobuf==7.37.1
 pyyaml==6.0.5
 regex==2026.12.32
 requests==2.34.2
-safetensors==0.6.2
+safetensors==0.8.0
 setuptools==84.1.0
 sympy==1.14.0
 tokenizers==0.21.4
