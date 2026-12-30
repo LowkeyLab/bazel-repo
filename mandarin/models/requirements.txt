@@ -23,7 +23,7 @@ requests==2.34.2
 safetensors==0.8.0
 setuptools==84.1.0
 sympy==1.14.0
-tokenizers==0.21.4
+tokenizers==0.23.3
 torch==2.8.0+cpu
 tqdm==4.70.2
 transformers==5.25.0
