@@ -212,6 +212,13 @@ fn parse_predictions(data: &str) -> Result<HashMap<String, Prediction>> {
             "Duplicate prediction"
         );
     }
+    let mut rankings = predictions.values().map(|p| p.ranked.is_some());
+    if let Some(expected) = rankings.next() {
+        ensure!(
+            rankings.all(|present| present == expected),
+            "Provide rankings for every prediction or omit them entirely"
+        );
+    }
     Ok(predictions)
 }
 
@@ -1075,6 +1082,8 @@ mod tests {
         let results = super::score(&rows, data)?;
         assert_that!(results["pairs/unique/top1"], eq([0, 1]));
         assert_that!(results["pairs/unique/top5"], eq([1, 1]));
+        let partial = data.replace(r#","ranked":["是我"]"#, "");
+        assert_that!(super::score(&rows, &partial).is_err(), eq(true));
         let sixth = super::score(&rows, &data.replace("\"d\"", "\"d\",\"e\""))?;
         assert_that!(sixth["pairs/unique/top5"], eq([0, 1]));
         Ok(())

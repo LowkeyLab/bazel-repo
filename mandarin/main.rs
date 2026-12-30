@@ -52,6 +52,8 @@ struct Correction {
     selection: [usize; 2],
 }
 
+const REVERSE: bool = false;
+
 async fn correct(
     state: State<Arc<Dictionary>>,
     Extension(reader): Extension<Forward>,
@@ -69,7 +71,7 @@ async fn correct(
             }
             let [start, end] = request.selection;
             std::panic::catch_unwind(|| {
-                dictionary.correct(&request.text, false, &request.locks, start..end)
+                dictionary.correct(&request.text, REVERSE, &request.locks, start..end)
             })
             .map_err(|_| ())
         },
@@ -90,7 +92,7 @@ fn correct_with(
         Ok(rows) => ("contextual", rows, predictions),
         Err(()) => (
             "dictionary",
-            dictionary.dictionary_only(&request.text, false, &request.locks, start..end),
+            dictionary.dictionary_only(&request.text, REVERSE, &request.locks, start..end),
             None,
         ),
     };
