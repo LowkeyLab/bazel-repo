@@ -3,8 +3,10 @@
 [Issue #3864](https://github.com/LowkeyLab/bazel-repo/issues/3864)
 tracks the standalone website. Keep the release on hold.
 The [selected configuration](benchmark.md#selected-server-configuration)
-misses five of the six accuracy targets in
+misses the overall tone and ambiguous reading targets in
 [the specification](https://github.com/LowkeyLab/bazel-repo/issues/3711).
+Only Hanzi-to-pinyin conversion affects release. The website accepts
+Hanzi from the keyboard and lets readers correct individual readings.
 The local latency measurements don't establish Railway performance or cost.
 
 ## Sources and notices
@@ -33,7 +35,7 @@ training other models in the applicable [terms of use](https://openai.com/polici
 or [services agreement](https://openai.com/policies/services-agreement/).
 The saved transcripts alone don't establish commercial clearance.
 
-## Local acceptance evidence
+## Earlier local acceptance evidence
 
 The December 29 check used the version 3 launcher and the selected model
 from commit `c06f0534` with the privacy changes for #3864. All 10 Mandarin
@@ -60,7 +62,7 @@ Before opening the site to users, verify the following on the release replica.
 
 1. Check the model hashes with the [trained launcher](models/serve.sh).
    Keep the model and runtime files read-only.
-2. Run the five examples from the specification in both directions.
+2. Enter the five Hanzi examples from the specification. Check the pinyin.
    Check mixed text, lock a correction, unlock it, and repeat after a
    dictionary fallback. Verify that retry preserves the input and lock.
 3. Send unique synthetic phrases through normal, fallback, and invalid

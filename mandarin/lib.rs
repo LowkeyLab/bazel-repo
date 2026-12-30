@@ -88,7 +88,18 @@ pub struct Dictionary {
 }
 
 impl Dictionary {
+    #[must_use]
     pub fn new(cedict: &str, counts: &str) -> Self {
+        Self::load(cedict, counts, true)
+    }
+
+    /// Load the reading index without building the pinyin-to-Hanzi index.
+    #[must_use]
+    pub fn reader(cedict: &str, counts: &str) -> Self {
+        Self::load(cedict, counts, false)
+    }
+
+    fn load(cedict: &str, counts: &str, include_reverse: bool) -> Self {
         let mut total = 0.0_f64;
         let mut frequencies = HashMap::new();
 
@@ -131,18 +142,20 @@ impl Dictionary {
                 longest = longest.max(syllables.len());
                 let score =
                     frequencies.get(word).copied().unwrap_or(1.0).ln() + log_unit_probability;
-                // Reverse lookup walks backward from each phrase ending.
-                let key = reading
-                    .split_whitespace()
-                    .rev()
-                    .map(|raw| raw[..raw.len() - 1].to_lowercase().replace("u:", "ü"))
-                    .collect::<Vec<_>>()
-                    .join(" ");
+                if include_reverse {
+                    // Reverse lookup walks backward from each phrase ending.
+                    let key = reading
+                        .split_whitespace()
+                        .rev()
+                        .map(|raw| raw[..raw.len() - 1].to_lowercase().replace("u:", "ü"))
+                        .collect::<Vec<_>>()
+                        .join(" ");
 
-                hanzi.entry(key).or_default().push(Entry {
-                    units: word.chars().map(|c| c.to_string()).collect(),
-                    score,
-                });
+                    hanzi.entry(key).or_default().push(Entry {
+                        units: word.chars().map(|c| c.to_string()).collect(),
+                        score,
+                    });
+                }
                 words
                     .entry(word.chars().rev().collect())
                     .or_default()
@@ -971,7 +984,9 @@ impl Dictionary {
         }
         for line in training.lines() {
             let example: Example = serde_json::from_str(line)?;
-            model.reverse.observe(&example);
+            if !self.hanzi.is_empty() {
+                model.reverse.observe(&example);
+            }
             let chars: Vec<_> = example.hanzi.chars().collect();
             for readings in example.readings {
                 model.observe(&chars, &readings, true);

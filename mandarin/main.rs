@@ -44,19 +44,10 @@ async fn convert(
     )
 }
 
-async fn hanzi(State(dictionary): State<Arc<Dictionary>>, input: String) -> impl IntoResponse {
-    let best = dictionary
-        .reverse(&input)
-        .into_iter()
-        .next()
-        .unwrap_or(input);
-    ([(CACHE_CONTROL, "no-store")], Json(best))
-}
-
 #[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
 struct Correction {
     text: String,
-    reverse: bool,
     locks: HashMap<usize, String>,
     selection: [usize; 2],
 }
@@ -66,11 +57,7 @@ async fn correct(
     Extension(reader): Extension<Forward>,
     request: Json<Correction>,
 ) -> impl IntoResponse {
-    let predictions = if request.reverse {
-        Ok(None)
-    } else {
-        reader.predict(&state.0, &request.text).await
-    };
+    let predictions = reader.predict(&state.0, &request.text).await;
     let failed = predictions.is_err();
     correct_with(
         state,
@@ -82,7 +69,7 @@ async fn correct(
             }
             let [start, end] = request.selection;
             std::panic::catch_unwind(|| {
-                dictionary.correct(&request.text, request.reverse, &request.locks, start..end)
+                dictionary.correct(&request.text, false, &request.locks, start..end)
             })
             .map_err(|_| ())
         },
@@ -100,10 +87,10 @@ fn correct_with(
 ) -> axum::response::Response {
     let [start, end] = request.selection;
     let (mode, rows, predictions) = match infer(&dictionary, &request) {
-        Ok(rows) => ("contextual", rows, predictions.filter(|_| !request.reverse)),
+        Ok(rows) => ("contextual", rows, predictions),
         Err(()) => (
             "dictionary",
-            dictionary.dictionary_only(&request.text, request.reverse, &request.locks, start..end),
+            dictionary.dictionary_only(&request.text, false, &request.locks, start..end),
             None,
         ),
     };
@@ -153,7 +140,7 @@ fn dictionary() -> anyhow::Result<Arc<Dictionary>> {
         std::sync::OnceLock::new();
     let dictionary = DICTIONARY
         .get_or_init(|| {
-            let dictionary = Dictionary::new(
+            let dictionary = Dictionary::reader(
                 include_str!("data/cedict.txt"),
                 include_str!("data/dict.txt"),
             )
@@ -198,7 +185,6 @@ fn app() -> anyhow::Result<Router> {
             }),
         )
         .route("/correct", post(correct))
-        .route("/hanzi", post(hanzi))
         .route("/jieba", get(async || include_str!("data/LICENSE")))
         .layer(axum::middleware::map_response(private_response))
         .layer(Extension(reader))
@@ -242,7 +228,6 @@ mod tests {
         let predictions = ["jiā", "yī"].map(String::from);
         let request = super::Correction {
             text: "甲乙".to_owned(),
-            reverse: false,
             locks: std::collections::HashMap::from([(0, "jiǎ".to_owned())]),
             selection: [1, 2],
         };
@@ -263,7 +248,9 @@ mod tests {
     async fn rejects_invalid_corrections_without_echoing_content() -> anyhow::Result<()> {
         let request = Request::post("/correct")
             .header("content-type", "application/json")
-            .body(Body::from(r#"{"reverse":"private sentence"}"#))?;
+            .body(Body::from(
+                r#"{"text":"睡觉","locks":{},"selection":["private sentence",1]}"#,
+            ))?;
         let response = app()?.oneshot(request).await?;
         assert_that!(response.status(), eq(StatusCode::UNPROCESSABLE_ENTITY));
         assert_that!(
@@ -297,7 +284,7 @@ mod tests {
         let request = Request::post("/correct")
             .header("content-type", "application/json")
             .body(Body::from(
-                r#"{"text":"睡觉。觉","reverse":false,"locks":{"3":"jué"},"selection":[1,2]}"#,
+                r#"{"text":"睡觉。觉","locks":{"3":"jué"},"selection":[1,2]}"#,
             ))?;
         let response = app()?.oneshot(request).await?;
         assert_that!(response.status(), eq(StatusCode::OK));
@@ -320,7 +307,6 @@ mod tests {
         let predictions = ["jué", "jiào"].map(String::from);
         let request = super::Correction {
             text: "觉觉".to_owned(),
-            reverse: false,
             locks: std::collections::HashMap::from([(1, "jué".to_owned())]),
             selection: [0, 1],
         };
@@ -348,28 +334,21 @@ mod tests {
                 }),
             )
             .with_state(super::dictionary()?);
-        for (body, expected) in [
-            (
-                r#"{"text":"睡觉𠀀","reverse":false,"locks":{"1":"jué"},"selection":[1,2]}"#,
-                r#"[[["睡","shuì",""],["觉","jué",""],["𠀀","𠀀",""]],[["jué"]]]"#,
-            ),
-            (
-                r#"{"text":"shui jiao xyz!","reverse":true,"locks":{"0":"水"},"selection":[0,1]}"#,
-                r#"[[["shui","水",""],["jiao","饺"," "],["xyz","xyz","!"]],[["水"]]]"#,
-            ),
-        ] {
-            let request = Request::post("/correct")
-                .header("content-type", "application/json")
-                .body(Body::from(body))?;
-            let response = site.clone().oneshot(request).await?;
-            assert_that!(response.status(), eq(StatusCode::OK));
-            assert_that!(
-                response.headers()["x-conversion-mode"].to_str()?,
-                eq("dictionary")
-            );
-            let bytes = to_bytes(response.into_body(), 1024).await?;
-            assert_that!(std::str::from_utf8(&bytes)?, eq(expected));
-        }
+        let (body, expected) = (
+            r#"{"text":"睡觉𠀀","locks":{"1":"jué"},"selection":[1,2]}"#,
+            r#"[[["睡","shuì",""],["觉","jué",""],["𠀀","𠀀",""]],[["jué"]]]"#,
+        );
+        let request = Request::post("/correct")
+            .header("content-type", "application/json")
+            .body(Body::from(body))?;
+        let response = site.clone().oneshot(request).await?;
+        assert_that!(response.status(), eq(StatusCode::OK));
+        assert_that!(
+            response.headers()["x-conversion-mode"].to_str()?,
+            eq("dictionary")
+        );
+        let bytes = to_bytes(response.into_body(), 1024).await?;
+        assert_that!(std::str::from_utf8(&bytes)?, eq(expected));
         Ok(())
     }
 
@@ -377,10 +356,10 @@ mod tests {
     async fn rejects_invalid_spans_and_incompatible_locks() -> anyhow::Result<()> {
         let site = app()?;
         for payload in [
-            r#"{"text":"shui jiao","reverse":true,"locks":{},"selection":[1,0]}"#,
-            r#"{"text":"shui jiao","reverse":true,"locks":{},"selection":[0,3]}"#,
-            r#"{"text":"shui jiao","reverse":true,"locks":{"2":"水"},"selection":[0,1]}"#,
-            r#"{"text":"shui jiao","reverse":true,"locks":{"0":"觉"},"selection":[0,1]}"#,
+            r#"{"text":"睡觉","locks":{},"selection":[1,0]}"#,
+            r#"{"text":"睡觉","locks":{},"selection":[0,3]}"#,
+            r#"{"text":"睡觉","locks":{"2":"水"},"selection":[0,1]}"#,
+            r#"{"text":"睡觉","locks":{"0":"觉"},"selection":[0,1]}"#,
         ] {
             let request = Request::post("/correct")
                 .header("content-type", "application/json")
@@ -396,16 +375,22 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn serves_only_the_best_sentence_without_caching() -> anyhow::Result<()> {
-        let request = Request::post("/hanzi").body(Body::from("AI 2: shui jiao!"))?;
-        let response = app()?.oneshot(request).await?;
-        assert_that!(response.status(), eq(StatusCode::OK));
+    async fn rejects_reverse_conversion() -> anyhow::Result<()> {
+        let site = app()?;
+        let request = Request::post("/hanzi").body(Body::from("shui jiao"))?;
         assert_that!(
-            response.headers()["cache-control"].to_str()?,
-            eq("no-store")
+            site.clone().oneshot(request).await?.status(),
+            eq(StatusCode::NOT_FOUND)
         );
-        let body = to_bytes(response.into_body(), 1024).await?;
-        assert_that!(std::str::from_utf8(&body)?, eq(r#""AI 2: 睡觉!""#));
+        let request = Request::post("/correct")
+            .header("content-type", "application/json")
+            .body(Body::from(
+                r#"{"text":"shui jiao","reverse":true,"locks":{},"selection":[0,0]}"#,
+            ))?;
+        assert_that!(
+            site.oneshot(request).await?.status(),
+            eq(StatusCode::UNPROCESSABLE_ENTITY)
+        );
         Ok(())
     }
 
@@ -426,33 +411,6 @@ mod tests {
             eq(
                 r#"["wǒ","xiǎng","shuì","jiào"," ","A","I","2","，","jué","de","\n","tā","shuì","zháo","le","。","wǒ","jīn","wǎn","shuì","de","zháo","！","kàn","zhe"]"#
             )
-        );
-        Ok(())
-    }
-
-    #[tokio::test]
-    async fn ranks_unmarked_sentences() -> anyhow::Result<()> {
-        let request = Request::post("/hanzi").body(Body::from(
-            "wo xiang shui jiao AI2，jue de\nta shui zhao le。wo jin wan shui de zhao！kan zhe",
-        ))?;
-        let response = app()?.oneshot(request).await?;
-        let body = to_bytes(response.into_body(), 1024).await?;
-        assert_that!(
-            std::str::from_utf8(&body)?,
-            eq(r#""我想睡觉 AI2，觉得\n他睡着了。我今晚睡得着！看着""#)
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn offers_distinct_spellings_for_an_unfamiliar_name() -> anyhow::Result<()> {
-        let ranked = super::dictionary()?.reverse("luo xin yu");
-        let unique: std::collections::HashSet<_> = ranked.iter().collect();
-        assert_that!(ranked.len(), eq(5));
-        assert_that!(unique.len(), eq(5));
-        assert_that!(
-            ranked.iter().all(|name| name.chars().count() == 3),
-            eq(true)
         );
         Ok(())
     }

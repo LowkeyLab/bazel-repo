@@ -1,8 +1,11 @@
-# Mandarin dictionary
+# Hanzi to pinyin
 
 Run `nix develop --command bazel run //mandarin:trained_server` and open
 <http://localhost:3000>. This server uses Chinese BERT for Hanzi readings.
-Pinyin to Hanzi keeps the existing dictionary and count model.
+Enter simplified Hanzi and select **Show readings**. Select a character
+to choose another reading. Select it again and choose **Unlock** to restore
+automatic ranking. Corrections change only the pinyin. The reader preserves
+the original Hanzi, Latin text, punctuation, and line breaks.
 
 Use the [version 3 exports](benchmark.md#train-and-export-the-models) in
 `$HOME/.cache/mandarin-v3` or set `MANDARIN_MODEL_DIR` to an absolute path.
@@ -135,14 +138,14 @@ the four validation sentences before it trains the model. It retains the
 verified training split. The model predicted 4 of 31 hidden readings correctly
 (12.90%). This small sample provides little evidence about accuracy on new text.
 
-## Ranking Hanzi sentences
+## Offline reverse experiments
 
-At startup, the server counts character choices for adjacent syllables in
+The offline benchmark counts character choices for adjacent syllables in
 dictionary phrases. For each verified answer and its negative example, the
-server learns which characters to favor or penalize where the answers differ.
+benchmark learns which characters to favor or penalize where the answers differ.
 It uses each surrounding syllable and its position to the left or right.
 
-The server adds these scores to the dictionary log probabilities before
+The benchmark adds these scores to the dictionary log probabilities before
 selecting up to five distinct sentences. Only dictionary entries that match
 the input syllables can contribute characters. The model can change the
 order of unfamiliar names, but the spelling alone might be ambiguous.

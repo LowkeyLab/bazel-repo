@@ -151,7 +151,7 @@ fn read(data: &str, counts: [usize; 3]) -> Result<Vec<Reference>> {
 struct Prediction {
     source: String,
     reading: Vec<String>,
-    ranked: Vec<String>,
+    ranked: Option<Vec<String>>,
     pool: Option<Vec<String>>,
     original: Option<Vec<String>>,
     previous_ranked: Option<Vec<String>>,
@@ -439,16 +439,24 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
         let reverse = group(row.answers.len());
         let reference = best_reading(row, &p.reading);
         let tones_correct = tone_errors(row, &p.reading, reference) == 0;
-        let top1 = p.ranked.first().is_some_and(|a| row.answers.contains(a));
-        let top5 = p.ranked.iter().take(5).any(|a| row.answers.contains(a));
+        let ranked = p.ranked.as_deref().unwrap_or_default();
+        let top1 = ranked.first().is_some_and(|a| row.answers.contains(a));
+        let top5 = ranked.iter().take(5).any(|a| row.answers.contains(a));
         record_search(&mut report, row, &p, top5);
         if REGRESSIONS.iter().any(|(hanzi, _, _)| *hanzi == row.hanzi) {
-            for (metric, hit) in [("tones", tones_correct), ("top1", top1), ("top5", top5)] {
-                record(
-                    &mut report,
-                    format!("regression/{}/{metric}", row.hanzi),
-                    hit,
-                );
+            record(
+                &mut report,
+                format!("regression/{}/tones", row.hanzi),
+                tones_correct,
+            );
+            if p.ranked.is_some() {
+                for (metric, hit) in [("top1", top1), ("top5", top5)] {
+                    record(
+                        &mut report,
+                        format!("regression/{}/{metric}", row.hanzi),
+                        hit,
+                    );
+                }
             }
         }
         for category in [row.category.name(), "all"] {
@@ -492,8 +500,10 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
                     );
                 }
             }
-            record(&mut report, format!("{category}/{reverse}/top1"), top1);
-            record(&mut report, format!("{category}/{reverse}/top5"), top5);
+            if p.ranked.is_some() {
+                record(&mut report, format!("{category}/{reverse}/top1"), top1);
+                record(&mut report, format!("{category}/{reverse}/top5"), top5);
+            }
         }
         if let Some(pair) = &row.pair {
             let mut include = |metric, correct: bool, count: usize| {
@@ -503,6 +513,7 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
             };
             match pair.input {
                 Input::Hanzi => include("tones", tones_correct, row.readings.len()),
+                Input::Pinyin if p.ranked.is_none() => (),
                 Input::Pinyin => {
                     include("top1", top1, row.answers.len());
                     include("top5", top5, row.answers.len());
@@ -545,9 +556,6 @@ fn accuracy(
     };
     let (tones, _, characters) = forward("tones")?;
     let (correct, prior, ambiguous) = forward("ambiguous")?;
-    let (first, previous, unique) = counts("all/unique/top1")?;
-    let (five, _, sentences) = counts("all/unique/top5")?;
-    ensure!(unique == sentences, "Different reverse denominators");
     Ok(std::collections::BTreeMap::from([
         ("tones", 200 * tones >= 199 * characters),
         ("ambiguous", 100 * correct >= 97 * ambiguous),
@@ -555,9 +563,6 @@ fn accuracy(
             "error_reduction",
             10 * (ambiguous - correct) <= 7 * (ambiguous - prior),
         ),
-        ("top1", 10 * first >= 9 * unique),
-        ("top5", 50 * five >= 49 * unique),
-        ("top1_gain", 10 * first >= 10 * previous + unique),
     ]))
 }
 
@@ -858,7 +863,7 @@ fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Writ
         let gates = accuracy(&results, &frozen)?;
         let regressions = results
             .iter()
-            .filter(|(key, _)| key.starts_with("regression/"))
+            .filter(|(key, _)| key.starts_with("regression/") && key.ends_with("/tones"))
             .all(|(_, counts)| *counts == [1, 1]);
         let qualified = regressions && gates.values().all(|passed| *passed);
         let summary = serde_json::json!({"scores":results,"gates":gates,"regressions":regressions,"qualified":qualified});
@@ -936,12 +941,12 @@ mod tests {
     }
 
     #[test]
-    fn dictionary_misses_all_six_accuracy_targets() -> anyhow::Result<()> {
+    fn dictionary_misses_all_three_reading_targets() -> anyhow::Result<()> {
         let baseline = serde_json::from_str(&std::fs::read_to_string(
             "mandarin/evaluation/baseline-v1.json",
         )?)?;
         let gates = super::accuracy(&baseline, &baseline)?;
-        assert_that!(gates.len(), eq(6));
+        assert_that!(gates.len(), eq(3));
         assert_that!(gates.values().any(|passed| *passed), eq(false));
         Ok(())
     }
@@ -1220,12 +1225,16 @@ mod tests {
             for row in &rows {
                 let result = &predictions[&row.source];
                 assert_that!(&result.reading, eq(&row.readings[0]));
-                assert_that!((1..=5).contains(&result.ranked.len()), eq(true));
+                if layout == "reader" {
+                    assert_that!(result.ranked.is_none(), eq(true));
+                    continue;
+                }
+                let ranked = result.ranked.as_deref().unwrap_or_default();
+                assert_that!((1..=5).contains(&ranked.len()), eq(true));
                 if layout == "denoise" {
                     assert_that!(result.previous_ranked.is_some(), eq(true));
                     assert_that!(
-                        result
-                            .ranked
+                        ranked
                             .iter()
                             .all(|s| result.pool.as_ref().is_some_and(|p| p.contains(s))),
                         eq(true)
