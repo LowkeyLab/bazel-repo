@@ -146,7 +146,6 @@ The dictionary produced the correct reading and tone for 88,556 of 91,945
 Hanzi (96.31%). It missed 3,389 of 50,051 ambiguous readings. For the
 8,011 unmarked inputs with one accepted sentence, it returned the exact
 sentence first 39.95% of the time and within five results 59.87% of the time.
-The required gain of 10 percentage points remains possible.
 
 The [complete results](evaluation/baseline-v1.json) include contrast pairs,
 hidden characters, and regressions. The table groups each direction by
@@ -163,8 +162,7 @@ total. Copied Hanzi and unmatched syllables count as errors.
 | Edge     | Multiple | 51/51         | 0/32                     | 62/178                | 89/178            |
 
 Run `bazel test //mandarin:benchmark_test --nocache_test_results` to compare
-a fresh run with all recorded counts. The dictionary command warns on
-standard error if rank-one accuracy for unique reverse inputs exceeds 90%.
+a fresh run with all recorded counts.
 
 ## Run the benchmark
 
@@ -216,8 +214,6 @@ The scorer separates unique and multiple answers by direction. It uses
 the closest complete reading by character matches, with the last reference
 winning ties. A pair passes a metric only when both sentences pass.
 The offline reverse experiments report ranks 1 and 1–5.
-Flag baseline rank-one accuracy greater than 90% for review because a gain of
-10 percentage points would exceed 100%.
 
 ## Production accuracy checks
 

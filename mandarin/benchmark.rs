@@ -436,26 +436,40 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
             row.source
         );
         let forward = group(row.readings.len());
-        let reverse = group(row.answers.len());
         let reference = best_reading(row, &p.reading);
         let tones_correct = tone_errors(row, &p.reading, reference) == 0;
-        let ranked = p.ranked.as_deref().unwrap_or_default();
-        let top1 = ranked.first().is_some_and(|a| row.answers.contains(a));
-        let top5 = ranked.iter().take(5).any(|a| row.answers.contains(a));
-        record_search(&mut report, row, &p, top5);
-        if REGRESSIONS.iter().any(|(hanzi, _, _)| *hanzi == row.hanzi) {
+        let regression = REGRESSIONS.iter().any(|(hanzi, _, _)| *hanzi == row.hanzi);
+        let mut include_pair = |input, metric, correct: bool, count: usize| {
+            if let Some(pair) = row.pair.as_ref().filter(|pair| pair.input == input) {
+                let (both, alternatives) = pairs.entry((&pair.id, metric)).or_insert((true, 1));
+                *both &= correct;
+                *alternatives = (*alternatives).max(count);
+            }
+        };
+        include_pair(Input::Hanzi, "tones", tones_correct, row.readings.len());
+        if regression {
             record(
                 &mut report,
                 format!("regression/{}/tones", row.hanzi),
                 tones_correct,
             );
-            if p.ranked.is_some() {
-                for (metric, hit) in [("top1", top1), ("top5", top5)] {
+        }
+        if let Some(ranked) = &p.ranked {
+            let reverse = group(row.answers.len());
+            let top1 = ranked.first().is_some_and(|a| row.answers.contains(a));
+            let top5 = ranked.iter().take(5).any(|a| row.answers.contains(a));
+            record_search(&mut report, row, &p, top5);
+            for (metric, hit) in [("top1", top1), ("top5", top5)] {
+                include_pair(Input::Pinyin, metric, hit, row.answers.len());
+                if regression {
                     record(
                         &mut report,
                         format!("regression/{}/{metric}", row.hanzi),
                         hit,
                     );
+                }
+                for category in [row.category.name(), "all"] {
+                    record(&mut report, format!("{category}/{reverse}/{metric}"), hit);
                 }
             }
         }
@@ -498,25 +512,6 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
                         format!("{category}/{forward}/hidden"),
                         masked[i] == expected[i],
                     );
-                }
-            }
-            if p.ranked.is_some() {
-                record(&mut report, format!("{category}/{reverse}/top1"), top1);
-                record(&mut report, format!("{category}/{reverse}/top5"), top5);
-            }
-        }
-        if let Some(pair) = &row.pair {
-            let mut include = |metric, correct: bool, count: usize| {
-                let (both, alternatives) = pairs.entry((&pair.id, metric)).or_insert((true, 1));
-                *both &= correct;
-                *alternatives = (*alternatives).max(count);
-            };
-            match pair.input {
-                Input::Hanzi => include("tones", tones_correct, row.readings.len()),
-                Input::Pinyin if p.ranked.is_none() => (),
-                Input::Pinyin => {
-                    include("top1", top1, row.answers.len());
-                    include("top5", top5, row.answers.len());
                 }
             }
         }
@@ -640,19 +635,6 @@ fn check_coverage(rows: &[Reference]) -> Result<()> {
                 && r.readings.iter().any(|a| a.join(" ") == reading)),
             "Missing regression for {hanzi}"
         );
-    }
-    Ok(())
-}
-
-fn warn_if_unreachable(
-    [correct, total]: [usize; 2],
-    mut diagnostics: impl Write,
-) -> std::io::Result<()> {
-    if correct * 10 > total * 9 {
-        writeln!(
-            diagnostics,
-            "Review the baseline. Unique reverse rank-one accuracy exceeds 90%. A gain of 10 percentage points would exceed 100%."
-        )?;
     }
     Ok(())
 }
@@ -870,12 +852,6 @@ fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Writ
         writeln!(output, "{}", serde_json::to_string_pretty(&summary)?)?;
         return Ok(());
     }
-    if counts_path.is_some()
-        && path != std::path::Path::new("--onnx")
-        && let Some(&counts) = results.get("all/unique/top1")
-    {
-        warn_if_unreachable(counts, std::io::stderr())?;
-    }
     writeln!(output, "{}", serde_json::to_string_pretty(&results)?)?;
     Ok(())
 }
@@ -948,19 +924,6 @@ mod tests {
         let gates = super::accuracy(&baseline, &baseline)?;
         assert_that!(gates.len(), eq(3));
         assert_that!(gates.values().any(|passed| *passed), eq(false));
-        Ok(())
-    }
-    #[test]
-    fn only_baselines_above_ninety_percent_need_review() -> anyhow::Result<()> {
-        let mut warning = Vec::new();
-        super::warn_if_unreachable([9, 10], &mut warning)?;
-        assert_that!(warning.is_empty(), eq(true));
-        super::warn_if_unreachable([901, 1000], &mut warning)?;
-        assert_that!(
-            String::from_utf8(warning)?
-                .contains("A gain of 10 percentage points would exceed 100%."),
-            eq(true)
-        );
         Ok(())
     }
     #[test]

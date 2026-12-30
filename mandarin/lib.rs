@@ -78,7 +78,14 @@ impl Entry {
 
 type Index = HashMap<String, Vec<Entry>>;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum IndexMode {
+    Readings,
+    Both,
+}
+
 pub struct Dictionary {
+    mode: IndexMode,
     model: Option<Model>,
     pair_counts: HashMap<(char, char), f64>,
     hanzi: Index,
@@ -90,16 +97,16 @@ pub struct Dictionary {
 impl Dictionary {
     #[must_use]
     pub fn new(cedict: &str, counts: &str) -> Self {
-        Self::load(cedict, counts, true)
+        Self::load(cedict, counts, IndexMode::Both)
     }
 
     /// Load the reading index without building the pinyin-to-Hanzi index.
     #[must_use]
     pub fn reader(cedict: &str, counts: &str) -> Self {
-        Self::load(cedict, counts, false)
+        Self::load(cedict, counts, IndexMode::Readings)
     }
 
-    fn load(cedict: &str, counts: &str, include_reverse: bool) -> Self {
+    fn load(cedict: &str, counts: &str, mode: IndexMode) -> Self {
         let mut total = 0.0_f64;
         let mut frequencies = HashMap::new();
 
@@ -142,7 +149,7 @@ impl Dictionary {
                 longest = longest.max(syllables.len());
                 let score =
                     frequencies.get(word).copied().unwrap_or(1.0).ln() + log_unit_probability;
-                if include_reverse {
+                if mode == IndexMode::Both {
                     // Reverse lookup walks backward from each phrase ending.
                     let key = reading
                         .split_whitespace()
@@ -170,6 +177,7 @@ impl Dictionary {
             matches.dedup();
         }
         Self {
+            mode,
             model: None,
             pair_counts: HashMap::new(),
             hanzi,
@@ -966,7 +974,7 @@ impl Model {
 }
 
 impl Dictionary {
-    /// Trains both conversion models from dictionary phrases and aligned examples.
+    /// Trains the enabled conversion models from dictionary phrases and aligned examples.
     ///
     /// # Errors
     ///
@@ -984,7 +992,7 @@ impl Dictionary {
         }
         for line in training.lines() {
             let example: Example = serde_json::from_str(line)?;
-            if !self.hanzi.is_empty() {
+            if self.mode == IndexMode::Both {
                 model.reverse.observe(&example);
             }
             let chars: Vec<_> = example.hanzi.chars().collect();
