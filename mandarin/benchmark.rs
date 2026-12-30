@@ -151,7 +151,7 @@ fn read(data: &str, counts: [usize; 3]) -> Result<Vec<Reference>> {
 struct Prediction {
     source: String,
     reading: Vec<String>,
-    ranked: Vec<String>,
+    ranked: Option<Vec<String>>,
     pool: Option<Vec<String>>,
     original: Option<Vec<String>>,
     previous_ranked: Option<Vec<String>>,
@@ -210,6 +210,13 @@ fn parse_predictions(data: &str) -> Result<HashMap<String, Prediction>> {
         ensure!(
             predictions.insert(p.source.clone(), p).is_none(),
             "Duplicate prediction"
+        );
+    }
+    let mut rankings = predictions.values().map(|p| p.ranked.is_some());
+    if let Some(expected) = rankings.next() {
+        ensure!(
+            rankings.all(|present| present == expected),
+            "Provide rankings for every prediction or omit them entirely"
         );
     }
     Ok(predictions)
@@ -436,19 +443,41 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
             row.source
         );
         let forward = group(row.readings.len());
-        let reverse = group(row.answers.len());
         let reference = best_reading(row, &p.reading);
         let tones_correct = tone_errors(row, &p.reading, reference) == 0;
-        let top1 = p.ranked.first().is_some_and(|a| row.answers.contains(a));
-        let top5 = p.ranked.iter().take(5).any(|a| row.answers.contains(a));
-        record_search(&mut report, row, &p, top5);
-        if REGRESSIONS.iter().any(|(hanzi, _, _)| *hanzi == row.hanzi) {
-            for (metric, hit) in [("tones", tones_correct), ("top1", top1), ("top5", top5)] {
-                record(
-                    &mut report,
-                    format!("regression/{}/{metric}", row.hanzi),
-                    hit,
-                );
+        let regression = REGRESSIONS.iter().any(|(hanzi, _, _)| *hanzi == row.hanzi);
+        let mut include_pair = |input, metric, correct: bool, count: usize| {
+            if let Some(pair) = row.pair.as_ref().filter(|pair| pair.input == input) {
+                let (both, alternatives) = pairs.entry((&pair.id, metric)).or_insert((true, 1));
+                *both &= correct;
+                *alternatives = (*alternatives).max(count);
+            }
+        };
+        include_pair(Input::Hanzi, "tones", tones_correct, row.readings.len());
+        if regression {
+            record(
+                &mut report,
+                format!("regression/{}/tones", row.hanzi),
+                tones_correct,
+            );
+        }
+        if let Some(ranked) = &p.ranked {
+            let reverse = group(row.answers.len());
+            let top1 = ranked.first().is_some_and(|a| row.answers.contains(a));
+            let top5 = ranked.iter().take(5).any(|a| row.answers.contains(a));
+            record_search(&mut report, row, &p, top5);
+            for (metric, hit) in [("top1", top1), ("top5", top5)] {
+                include_pair(Input::Pinyin, metric, hit, row.answers.len());
+                if regression {
+                    record(
+                        &mut report,
+                        format!("regression/{}/{metric}", row.hanzi),
+                        hit,
+                    );
+                }
+                for category in [row.category.name(), "all"] {
+                    record(&mut report, format!("{category}/{reverse}/{metric}"), hit);
+                }
             }
         }
         for category in [row.category.name(), "all"] {
@@ -492,22 +521,6 @@ fn score(rows: &[Reference], data: &str) -> Result<Report> {
                     );
                 }
             }
-            record(&mut report, format!("{category}/{reverse}/top1"), top1);
-            record(&mut report, format!("{category}/{reverse}/top5"), top5);
-        }
-        if let Some(pair) = &row.pair {
-            let mut include = |metric, correct: bool, count: usize| {
-                let (both, alternatives) = pairs.entry((&pair.id, metric)).or_insert((true, 1));
-                *both &= correct;
-                *alternatives = (*alternatives).max(count);
-            };
-            match pair.input {
-                Input::Hanzi => include("tones", tones_correct, row.readings.len()),
-                Input::Pinyin => {
-                    include("top1", top1, row.answers.len());
-                    include("top5", top5, row.answers.len());
-                }
-            }
         }
     }
     ensure!(predictions.is_empty(), "Unexpected predictions");
@@ -545,9 +558,6 @@ fn accuracy(
     };
     let (tones, _, characters) = forward("tones")?;
     let (correct, prior, ambiguous) = forward("ambiguous")?;
-    let (first, previous, unique) = counts("all/unique/top1")?;
-    let (five, _, sentences) = counts("all/unique/top5")?;
-    ensure!(unique == sentences, "Different reverse denominators");
     Ok(std::collections::BTreeMap::from([
         ("tones", 200 * tones >= 199 * characters),
         ("ambiguous", 100 * correct >= 97 * ambiguous),
@@ -555,9 +565,6 @@ fn accuracy(
             "error_reduction",
             10 * (ambiguous - correct) <= 7 * (ambiguous - prior),
         ),
-        ("top1", 10 * first >= 9 * unique),
-        ("top5", 50 * five >= 49 * unique),
-        ("top1_gain", 10 * first >= 10 * previous + unique),
     ]))
 }
 
@@ -635,19 +642,6 @@ fn check_coverage(rows: &[Reference]) -> Result<()> {
                 && r.readings.iter().any(|a| a.join(" ") == reading)),
             "Missing regression for {hanzi}"
         );
-    }
-    Ok(())
-}
-
-fn warn_if_unreachable(
-    [correct, total]: [usize; 2],
-    mut diagnostics: impl Write,
-) -> std::io::Result<()> {
-    if correct * 10 > total * 9 {
-        writeln!(
-            diagnostics,
-            "Review the baseline. Unique reverse rank-one accuracy exceeds 90%. A gain of 10 percentage points would exceed 100%."
-        )?;
     }
     Ok(())
 }
@@ -858,18 +852,12 @@ fn run(mut args: impl Iterator<Item = std::path::PathBuf>, mut output: impl Writ
         let gates = accuracy(&results, &frozen)?;
         let regressions = results
             .iter()
-            .filter(|(key, _)| key.starts_with("regression/"))
+            .filter(|(key, _)| key.starts_with("regression/") && key.ends_with("/tones"))
             .all(|(_, counts)| *counts == [1, 1]);
         let qualified = regressions && gates.values().all(|passed| *passed);
         let summary = serde_json::json!({"scores":results,"gates":gates,"regressions":regressions,"qualified":qualified});
         writeln!(output, "{}", serde_json::to_string_pretty(&summary)?)?;
         return Ok(());
-    }
-    if counts_path.is_some()
-        && path != std::path::Path::new("--onnx")
-        && let Some(&counts) = results.get("all/unique/top1")
-    {
-        warn_if_unreachable(counts, std::io::stderr())?;
     }
     writeln!(output, "{}", serde_json::to_string_pretty(&results)?)?;
     Ok(())
@@ -936,26 +924,13 @@ mod tests {
     }
 
     #[test]
-    fn dictionary_misses_all_six_accuracy_targets() -> anyhow::Result<()> {
+    fn dictionary_misses_all_three_reading_targets() -> anyhow::Result<()> {
         let baseline = serde_json::from_str(&std::fs::read_to_string(
             "mandarin/evaluation/baseline-v1.json",
         )?)?;
         let gates = super::accuracy(&baseline, &baseline)?;
-        assert_that!(gates.len(), eq(6));
+        assert_that!(gates.len(), eq(3));
         assert_that!(gates.values().any(|passed| *passed), eq(false));
-        Ok(())
-    }
-    #[test]
-    fn only_baselines_above_ninety_percent_need_review() -> anyhow::Result<()> {
-        let mut warning = Vec::new();
-        super::warn_if_unreachable([9, 10], &mut warning)?;
-        assert_that!(warning.is_empty(), eq(true));
-        super::warn_if_unreachable([901, 1000], &mut warning)?;
-        assert_that!(
-            String::from_utf8(warning)?
-                .contains("A gain of 10 percentage points would exceed 100%."),
-            eq(true)
-        );
         Ok(())
     }
     #[test]
@@ -1107,6 +1082,8 @@ mod tests {
         let results = super::score(&rows, data)?;
         assert_that!(results["pairs/unique/top1"], eq([0, 1]));
         assert_that!(results["pairs/unique/top5"], eq([1, 1]));
+        let partial = data.replace(r#","ranked":["是我"]"#, "");
+        assert_that!(super::score(&rows, &partial).is_err(), eq(true));
         let sixth = super::score(&rows, &data.replace("\"d\"", "\"d\",\"e\""))?;
         assert_that!(sixth["pairs/unique/top5"], eq([0, 1]));
         Ok(())
@@ -1220,12 +1197,16 @@ mod tests {
             for row in &rows {
                 let result = &predictions[&row.source];
                 assert_that!(&result.reading, eq(&row.readings[0]));
-                assert_that!((1..=5).contains(&result.ranked.len()), eq(true));
+                if layout == "reader" {
+                    assert_that!(result.ranked.is_none(), eq(true));
+                    continue;
+                }
+                let ranked = result.ranked.as_deref().unwrap_or_default();
+                assert_that!((1..=5).contains(&ranked.len()), eq(true));
                 if layout == "denoise" {
                     assert_that!(result.previous_ranked.is_some(), eq(true));
                     assert_that!(
-                        result
-                            .ranked
+                        ranked
                             .iter()
                             .all(|s| result.pool.as_ref().is_some_and(|p| p.contains(s))),
                         eq(true)

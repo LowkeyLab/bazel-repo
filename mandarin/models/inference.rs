@@ -383,7 +383,6 @@ pub fn reader_predictions(
                 &mut output,
                 &serde_json::json!({
                     "source":row.source,"reading":reading,"masked":fallback,
-                    "ranked":dictionary.reverse(&row.pinyin),
                 }),
             )?;
             output.push(b'\n');

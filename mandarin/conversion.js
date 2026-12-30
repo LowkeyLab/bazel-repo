@@ -2,19 +2,7 @@
 const form = document.querySelector("form");
 const output = document.querySelector("output");
 const input = document.querySelector("textarea");
-const direction = document.querySelector("select");
 const button = form.querySelector("button");
-direction.onchange = () => {
-  const reverse = direction.value === "/hanzi";
-  document.querySelector('label[for="text"]').textContent = reverse
-    ? "Enter lowercase pinyin without tones. Separate syllables with spaces."
-    : "Enter simplified Chinese";
-  input.placeholder = reverse ? "wo xiang shui jiao" : "我想睡觉";
-  input.lang = reverse ? "zh-Latn" : "zh-Hans";
-  button.textContent = reverse ? "Show Hanzi" : "Show readings";
-  reset();
-};
-
 const panel = document.querySelector("section");
 const message = document.querySelector("#status");
 const retry = control("Retry", () => update(locks));
@@ -71,13 +59,11 @@ function render(changed, start, end) {
       const lock = locks.get(index);
       update(locks, lock?.start ?? index, lock?.end ?? index + 1);
     });
-    if (direction.value === "/") {
-      const ruby = document.createElement("ruby");
-      const tone = document.createElement("rt");
-      tone.textContent = value;
-      ruby.append(source, tone);
-      item.replaceChildren(ruby);
-    }
+    const ruby = document.createElement("ruby");
+    const tone = document.createElement("rt");
+    tone.textContent = value;
+    ruby.append(source, tone);
+    item.replaceChildren(ruby);
     item.dataset.index = index;
     item.setAttribute("aria-pressed", index >= start && index < end);
     if (locks.has(index)) {
@@ -101,10 +87,9 @@ function choices(start, end, alternatives) {
   }
   if (rows.slice(start, end).some(([source, value]) => source === value))
     return;
-  const joiner = direction.value === "/" ? " " : "";
   for (const values of alternatives) {
     panel.append(
-      control(values.join(joiner), () => {
+      control(values.join(" "), () => {
         values.forEach((value, i) =>
           next.set(start + i, { start, end, value }),
         );
@@ -136,7 +121,6 @@ async function update(next, start = 0, end = 0, focusIndex) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         text: input.value,
-        reverse: direction.value === "/hanzi",
         locks: Object.fromEntries(
           Array.from(next, ([i, lock]) => [i, lock.value]),
         ),
@@ -161,7 +145,7 @@ async function update(next, start = 0, end = 0, focusIndex) {
     else retry.remove();
     message.textContent =
       (fallback ? "Dictionary result. Retry to use sentence context. " : "") +
-      "Select a result to correct it. Underlines show locks. Yellow highlights show changes.";
+      "Select a character to correct its pinyin. Underlines show locks. Yellow highlights show changes.";
     render(changes, start, end);
     choices(start, end, alternatives);
     focusTarget =

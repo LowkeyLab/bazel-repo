@@ -2,7 +2,8 @@
 
 ## Frozen evaluation set
 
-Use [version 1](evaluation/v1/references.jsonl) for both directions.
+Use [version 1](evaluation/v1/references.jsonl) for Hanzi reading accuracy.
+The frozen set also supports historical reverse experiments.
 Each line has four independent Codex session IDs. The
 [attribution file](evaluation/v1/sources.tsv) follows the same order. Its
 columns contain the source ID, sentence owner, transcription contributor,
@@ -145,7 +146,6 @@ The dictionary produced the correct reading and tone for 88,556 of 91,945
 Hanzi (96.31%). It missed 3,389 of 50,051 ambiguous readings. For the
 8,011 unmarked inputs with one accepted sentence, it returned the exact
 sentence first 39.95% of the time and within five results 59.87% of the time.
-The required gain of 10 percentage points remains possible.
 
 The [complete results](evaluation/baseline-v1.json) include contrast pairs,
 hidden characters, and regressions. The table groups each direction by
@@ -162,8 +162,7 @@ total. Copied Hanzi and unmatched syllables count as errors.
 | Edge     | Multiple | 51/51         | 0/32                     | 62/178                | 89/178            |
 
 Run `bazel test //mandarin:benchmark_test --nocache_test_results` to compare
-a fresh run with all recorded counts. The dictionary command warns on
-standard error if rank-one accuracy for unique reverse inputs exceeds 90%.
+a fresh run with all recorded counts.
 
 ## Run the benchmark
 
@@ -214,26 +213,18 @@ Each value contains the correct count followed by the total, except for
 The scorer separates unique and multiple answers by direction. It uses
 the closest complete reading by character matches, with the last reference
 winning ties. A pair passes a metric only when both sentences pass.
-Compare unique reverse results at ranks 1 and 1–5 with the
-[acceptance targets](https://github.com/LowkeyLab/bazel-repo/issues/3705).
-Flag baseline rank-one accuracy greater than 90% for review because a gain of
-10 percentage points would exceed 100%.
+The offline reverse experiments report ranks 1 and 1–5.
 
 ## Production accuracy checks
 
-The [count model](evaluation/count-v1.json) passed all five examples in
-both directions but missed all six targets on the frozen set. It returned
-681 fewer correct first choices than the dictionary for the 8,011 unique
-pinyin inputs. Exclude this model from production.
+The [count model](evaluation/count-v1.json) passed all five Hanzi examples
+but missed all three reading targets on the frozen set.
 
-| Metric                            |             Count model |              Minimum |
-| --------------------------------- | ----------------------: | -------------------: |
-| Characters with correct tones     |                  96.81% |                99.5% |
-| Correct ambiguous readings        |                  94.14% |                  97% |
-| Reduction in ambiguous errors     |                  13.48% |                  30% |
-| Unique inputs correct at rank one |                  31.44% |                  90% |
-| Unique inputs correct within five |                  55.00% |                  98% |
-| Gain at rank one                  | −8.50 percentage points | 10 percentage points |
+| Metric                        | Count model | Minimum |
+| ----------------------------- | ----------: | ------: |
+| Characters with correct tones |      96.81% |   99.5% |
+| Correct ambiguous readings    |      94.14% |     97% |
+| Reduction in ambiguous errors |      13.48% |     30% |
 
 Run the count model from the repository root.
 
@@ -247,10 +238,10 @@ nix develop --command bazel run //mandarin:benchmark -- \
 
 To score another model, replace the last three paths with its prediction
 file. Run each variant separately. The scorer pools character counts across
-both answer groups for forward accuracy. It checks the reverse targets only
-on unique inputs. It compares integer counts before rounding. A result of
+both answer groups for forward accuracy. It compares integer counts
+before rounding. A result of
 `"qualified": true` means the model passed the accuracy checks and all five
-examples in both directions.
+Hanzi examples. Reverse metrics never affect qualification.
 
 The [model plan](https://github.com/LowkeyLab/bazel-repo/issues/3706)
 links to base checkpoints for
@@ -363,24 +354,21 @@ nix develop --command bazel run //mandarin:benchmark -- \
 ### Selected server configuration
 
 Use the separate FP32 Chinese BERT reading model with four inference threads.
-Keep the existing count model and dictionary for reverse conversion. This
-choice prioritizes reverse latency. It doesn't meet the accuracy requirements
-for production. The experimental neural reverse models remain offline.
+The server builds only the reading index. The archived reports include
+reverse experiments from the original scope. The website uses only Hanzi
+input, and the reader benchmark skips reverse inference.
 
-The [frozen results](evaluation/reader/qualified.json) cover 10,000 sentences.
+The [reading results](evaluation/reader/readings.json) cover 10,000 sentences.
+All 37 reading metrics match the [earlier report](evaluation/reader/qualified.json).
 The reader restores _zháo_ when the model predicts neutral `zhe` and the
 other readings identify a dictionary phrase with that ending. This corrected
-seven readings and passed all five mandatory examples. The HTTP comparison
-found identical reverse responses to the previous server on all 10,000 inputs.
+seven readings and passed all five mandatory examples.
 
-| Metric                            |                    Result |                Target |
-| --------------------------------- | ------------------------: | --------------------: |
-| Characters including tones        | 90,175 of 91,945 (98.07%) |                 99.5% |
-| Ambiguous characters              | 48,281 of 50,051 (96.46%) |                   97% |
-| Reduction in ambiguous errors     |                    47.77% |                   30% |
-| Unique reverse inputs at rank one |   2,519 of 8,011 (31.44%) |                   90% |
-| Unique reverse inputs within five |   4,406 of 8,011 (55.00%) |                   98% |
-| Rank-one gain over the dictionary |   −8.50 percentage points | +10 percentage points |
+| Metric                        |                    Result | Target |
+| ----------------------------- | ------------------------: | -----: |
+| Characters including tones    | 90,175 of 91,945 (98.07%) |  99.5% |
+| Ambiguous characters          | 48,281 of 50,051 (96.46%) |    97% |
+| Reduction in ambiguous errors |                    47.77% |    30% |
 
 To repeat the accuracy check, use the preceding ONNX environment and run
 the following command.
@@ -410,6 +398,11 @@ requests remain unverified for this server. On December 29, 2026, the
 workspace had used $1.85 of its $20 shared allowance, leaving $18.15
 before further usage. No models met the accuracy requirements, so
 there's no break-even volume to compare.
+
+## Historical reverse experiments
+
+The remaining experiments describe the earlier two-way converter.
+Their reverse accuracy and latency targets no longer apply to the reader.
 
 ### Railway runtime target
 

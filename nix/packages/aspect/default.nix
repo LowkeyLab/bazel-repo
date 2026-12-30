@@ -35,6 +35,7 @@ pkgs.rustPackages_1_100.rustPlatform.buildRustPackage (
       # cargo patch-crate. Stage the source already patched by Nix.
       mkdir -p target/patch
       cp -RL --no-preserve=mode "${patchedCrate "starlark" "0.14.2"}" target/patch/starlark-0.14.2
+      cp -RL --no-preserve=mode "${patchedCrate "starlark_derive" "0.14.2"}" target/patch/starlark_derive-0.14.2
       cp -RL --no-preserve=mode "${patchedCrate "wiggle-macro" "34.0.2"}" target/patch/wiggle-macro-34.0.2
       cp -RL --no-preserve=mode "${patchedCrate "witx" "0.9.1"}" target/patch/witx-0.9.1
 

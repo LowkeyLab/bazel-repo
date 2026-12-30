@@ -60,30 +60,24 @@ test("lock a reading in only the selected sentence", async (t) => {
     .waitFor();
 });
 
-test("rerank around a character and retain a separate phrase lock", async (t) => {
+test("show readings for Hanzi and preserve typed pinyin as text", async (t) => {
   const page = await reader(t);
-  await page.selectOption("select", "/hanzi");
-  await page.fill("textarea", "shui jiao shui jiao! shui jiao");
+  assert.equal(await page.getByRole("combobox").count(), 0);
+  await page.fill("textarea", "shui jiao 睡觉");
   await page.click("form button");
   const units = page.locator("output button");
+  await units.first().click();
   const choose = (name) =>
     page.locator("section").getByRole("button", { name, exact: true }).click();
-  await units.nth(0).click();
-  await choose("水");
-  await page
-    .locator("output .changed:not(.locked)", { hasText: "饺" })
-    .waitFor();
-  await units.nth(2).click();
   await choose("Extend phrase");
-  await choose("水饺");
-  await page.locator("output .locked").nth(2).waitFor();
-  await units.nth(0).click();
-  await t.waitFor(
-    async () => (await units.nth(0).getAttribute("aria-pressed")) === "true",
-  );
-  await choose("Unlock");
-  await page.getByText("睡觉水饺! 睡觉", { exact: true }).waitFor();
+  await choose("shuì jiào");
   await page.locator("output .locked").nth(1).waitFor();
+  assert.equal(await units.count(), 2);
+  assert.match(await page.locator("output").textContent(), /^shui jiao /);
+  await units.nth(1).click();
+  await choose("Unlock");
+  await page.locator("output button:not(.locked)").nth(1).waitFor();
+  assert.equal(await page.inputValue("textarea"), "shui jiao 睡觉");
 });
 
 test("retry keeps the input and the correction made during fallback", async (t) => {
@@ -118,7 +112,6 @@ test("retry keeps the input and the correction made during fallback", async (t) 
   assert.equal(await page.inputValue("textarea"), text);
   assert.deepEqual(requests[1], {
     text,
-    reverse: false,
     locks: { 1: "jué" },
     selection: [0, 0],
   });
