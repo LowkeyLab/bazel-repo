@@ -127,7 +127,7 @@ git_override(
 bazel_dep(name = "bazel_skylib")
 git_override(
     module_name = "bazel_skylib",
-    commit = "f624b844552cd70daa9737ce7e2c07bd0f6c0ccf",
+    commit = "692e747d876ae6bc234fa114bbfcc52d3017be9f",
     remote = "https://github.com/bazelbuild/bazel-skylib.git",
 )
 
