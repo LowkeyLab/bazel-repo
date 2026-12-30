@@ -2,7 +2,7 @@
   description = "Dev shell for bazel-repo";
 
   inputs = {
-    nixpkgs.url = "git+https://github.com/NixOS/nixpkgs?shallow=1&ref=nixpkgs-unstable&rev=f4b8fa8a823ecf1d03837dc35ddc407cd65b441e";
+    nixpkgs.url = "git+https://github.com/NixOS/nixpkgs?shallow=1&ref=nixpkgs-unstable&rev=6c59ec34264d197018d9025e28ee7dbfca99c74b";
     aspect-cli-src = {
       url = "github:aspect-build/aspect-cli?rev=90f2f54289c2f14bf28ae4d7d92a67f50d24dd2d";
       flake = false;
