@@ -102,7 +102,7 @@ git_override(
 bazel_dep(name = "rules_nodejs")
 git_override(
     module_name = "rules_nodejs",
-    commit = "ebc3586744d23f30007fdf11dcfbb12543fb4879",
+    commit = "687bca92ee0b936b235c044eb9f710e7d54d4baf",
     remote = "https://github.com/bazel-contrib/rules_nodejs.git",
 )
 
