@@ -162,7 +162,7 @@ git_override(
 bazel_dep(name = "rules_oci")
 git_override(
     module_name = "rules_oci",
-    commit = "b08db23806ae39a7ca37369f23f814e3a788bdf9",
+    commit = "35ddf5c9e6e889dcae35d6d410a106d82ef2e095",
     remote = "https://github.com/bazel-contrib/rules_oci.git",
 )
 
