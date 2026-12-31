@@ -275,7 +275,7 @@ git_override(
 bazel_dep(name = "tar.bzl")
 git_override(
     module_name = "tar.bzl",
-    commit = "53cf304af13be8583d119fb2dac97f932c730302",
+    commit = "8dac89f36d56c1bafd126c90b2b4812a71a8c519",
     remote = "https://github.com/bazel-contrib/tar.bzl.git",
 )
 
