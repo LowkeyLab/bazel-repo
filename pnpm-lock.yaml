@@ -112,8 +112,8 @@ catalogs:
       specifier: ^14.0.0
       version: 14.2.0
     astro:
-      specifier: 7.5.4
-      version: 7.5.4
+      specifier: 7.5.5
+      version: 7.5.5
     canvas-confetti:
       specifier: ^1.9.4
       version: 1.9.4
@@ -219,7 +219,7 @@ importers:
         version: 5.1.0
       astro:
         specifier: 'catalog:'
-        version: 7.5.4(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1)
+        version: 7.5.5(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1)
       sharp:
         specifier: 'catalog:'
         version: 0.35.6(@types/node@26.6.12)
@@ -460,7 +460,7 @@ importers:
         version: 4.3.5
       astro:
         specifier: 'catalog:'
-        version: 7.5.4(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1)
+        version: 7.5.5(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1)
 
 packages:
 
@@ -3528,8 +3528,8 @@ packages:
     resolution: {integrity: sha512-WavQUarfgwSbpCq4xsdcIBdX5KArfI2d6DD8EIloJIMthnB1508iNpx4C77EhUyMd03LpEt8HAPzwF/cG0V39g==}
     engines: {node: ^22.22.3 || ^24.16.0 || >=26.3.0}
 
-  astro@7.5.4:
-    resolution: {integrity: sha512-q+je61ewsDfRQDfDWuK2SUetcvRPvmu93o8w89wuk7NePVxePsj9bthwViUsTmeLIdJ3rtBiPu8sAPdx/fGdaw==}
+  astro@7.5.5:
+    resolution: {integrity: sha512-vPxGQhnruSR17WgLkh49xVuyiJsj6FIhF/QYocqws2H4yK1I5td9LVAUOeVPORxXkw7s4qtsnzr9n7IXk6vgsw==}
     engines: {node: '>=22.23.4', npm: '>=9.6.5', pnpm: '>=7.1.0'}
     hasBin: true
     peerDependencies:
@@ -8879,7 +8879,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  astro@7.5.4(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1):
+  astro@7.5.5(@types/node@26.6.12)(@typescript-eslint/types@8.79.0)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1):
     dependencies:
       '@astrojs/compiler-rs': 0.6.0(@typescript-eslint/types@8.79.0)
       '@astrojs/internal-helpers': 0.14.1
