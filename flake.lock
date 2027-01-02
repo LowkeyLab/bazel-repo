@@ -77,17 +77,17 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1798829552,
-        "narHash": "sha256-RN2W0jlPq9/sqqHjgzC6jRPpadm5V2zvR7YKg2M3z8g=",
+        "lastModified": 1798849492,
+        "narHash": "sha256-hLNXmU4lqx4qXcF0/ApidAKJLG28IutRlCq/4XVsHwg=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "f747fac774366404683ad8551e1dd9e72112c24d",
+        "rev": "6c1486b23384a790883c44c9a272abec4bc9f756",
         "type": "github"
       },
       "original": {
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "f747fac774366404683ad8551e1dd9e72112c24d",
+        "rev": "6c1486b23384a790883c44c9a272abec4bc9f756",
         "type": "github"
       }
     },
