@@ -292,7 +292,7 @@ git_override(
 bazel_dep(name = "rules_python")
 git_override(
     module_name = "rules_python",
-    commit = "34fd9c32489ceb96df56349c70d9dee170cbc156",
+    commit = "2fc02ec8840482208c664ea2bf66964dde49bf20",
     remote = "https://github.com/bazel-contrib/rules_python.git",
 )
 
