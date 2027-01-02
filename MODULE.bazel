@@ -120,7 +120,7 @@ git_override(
 bazel_dep(name = "rules_kotlin")
 git_override(
     module_name = "rules_kotlin",
-    commit = "ddf094a061b333259be438f38afb215d1f71de3f",
+    commit = "fa8666f4751f17418c365a7862c3fa02f2830e29",
     remote = "https://github.com/bazel-contrib/rules_kotlin.git",
 )
 
